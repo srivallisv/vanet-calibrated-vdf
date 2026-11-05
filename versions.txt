@@ -1,0 +1,20 @@
+# Toolchain Versions and Manifest
+
+## System Hardware & OS Specifications
+- OS: Windows 11 Home Single Language (Build 26300.9818, DisplayVersion 26H2, 64-bit)
+- CPU: 13th Gen Intel(R) Core(TM) i5-1335U (10 Cores: 2P + 8E, 12 Logical Processors)
+- RAM: 15.65 GB Total
+- Storage: Drive D: (NTFS), 291 GB available
+
+## Toolchain Archive Manifest (Saved in tools\_downloads\)
+| Tool | Target Version | Archive Filename | Size (Bytes) | SHA-256 Checksum | Source URL | Integrity Test |
+|---|---|---|---|---|---|---|
+| OMNeT++ | 6.0.2 | omnetpp-6.0.2-windows-x86_64.zip | 885,140,187 | 0F277D39201F09742D1DFB8BE28E2D7B27E1A5799A5D8EDE094E75C97AB03DE5 | https://github.com/omnetpp/omnetpp/releases/download/omnetpp-6.0.2/omnetpp-6.0.2-windows-x86_64.zip | PASS (17,033 files verified) |
+| SUMO | 1.20.0 | sumo-win64-1.20.0.zip | 122,830,549 | ADB43702A011050C62794EA4F4520BA02134EBF328357B938513F32592882621 | https://sumo.dlr.de/releases/1.20.0/sumo-win64-1.20.0.zip | PASS (3,700 files verified) |
+| Veins | 5.3.1 | veins-5.3.1.zip | 2,286,258 | 96C2C7CEC948F882498CDC5CAFD579CD861E19C1CD1531A2C354674716527E88 | https://github.com/sommer/veins/archive/refs/tags/veins-5.3.1.zip | PASS (591 files verified) |
+
+## Installed Host Tools
+- Python: 3.11.9 (at C:\Users\SRIVALLI\AppData\Local\Programs\Python\Python311\python.exe)
+- Git: 2.45.2.windows.1 (at C:\Program Files\Git\cmd\git.exe)
+- Tar: bsdtar 3.5.2 (at C:\WINDOWS\system32\tar.exe)
+- Curl: curl 8.4.0 (at C:\WINDOWS\system32\curl.exe)

@@ -1,0 +1,28 @@
+# Toolchain binaries and downloads
+tools/*
+!tools/README.md
+!tools/env.ps1
+!tools/env.cmd
+!tools/env.sh
+!tools/omnet_bash.cmd
+!tools/start_launchd.cmd
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Simulation & processing logs
+logs/
+
+# Generated dataset and simulation artifacts
+data/
+
+# Trained machine learning and RL models
+models/
+
+# OS and Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
