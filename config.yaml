@@ -1,86 +1,95 @@
-# ==============================================================================
-# VANET C1 + C2 Implementation Configuration
-# Specification: docs/VANET_C1C2_Implementation_Guide.md (Appendix A)
-# Prompt: docs/ANTIGRAVITY_PROMPT.md (Section 5A)
-#
-# Rule 8: Every parameter of Guide Appendix A lives in config.yaml. Code reads from it.
-# No Appendix A number may be hard-coded in python or simulation modules.
-# ==============================================================================
-
 simulation:
-  # Road Network & SUMO Grid Settings (Guide Step 1)
-  grid_number: 4                      # 4 x 4 junctions (750 m x 750 m)
-  grid_length: 250.0                  # 250 m between junctions (approx 750 m x 750 m)
-  speed_limit: 13.9                   # Default speed limit in m/s (50 km/h)
-  tls_guess: true                     # Automatic traffic light generation
-
-  # Traffic densities (N vehicles in the network)
-  n_values: [50, 100, 150, 200, 250, 300]
-  n_default: 150                      # Default density for pilot experiments
-  sim_time: 600.0                     # Total simulation time in seconds
-  warmup_time: 60.0                   # Warm-up period in seconds (excluded from dataset)
-  beacon_interval: 1.0                # Nominal beacon interval in seconds
-  beacon_jitter_max: 0.005            # Maximum random per-beacon jitter in seconds (0 to 5 ms)
-  v2v_snapshot_period: 5.0            # Snapshot period in seconds for neighbour table
-  log_full_v2v_receptions: false      # Full raw V2V reception logging switch (debug only)
-
-  # PHY/MAC Radio Settings (IEEE 802.11p at 5.89 GHz)
-  radio_range: 300.0                  # Nominal communication range in meters
-  carrier_frequency: 5.89e9           # Carrier frequency in Hz (802.11p)
-  tx_power_mw: 20.0                   # Transmit power in mW
-  bitrate_bps: 6.0e6                  # Data bitrate in bps (6 Mbps)
-
-  # Roadside Units (RSUs) & Fog Infrastructure
-  rsu_count: 3                        # Three roadside units
-  rsu_ids: [0, 1, 2]                  # Fixed RSU identifiers
-  rsu_coverage_min: 0.90              # RSU circles must cover at least 90% of road length
-  fog_link_delay: 0.002               # Wired link delay between RSUs and fog node (2 ms)
-
-  # Simulation Seeds & Splits (Guide Step 0, Step 11, Defect X4)
-  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  train_val_seeds: [1, 2, 3, 4, 5, 6, 7]  # Environment seeds for training and validation
-  test_seeds: [8, 9, 10]                  # Unseen environment seeds for final testing
-  val_ratio: 0.15                         # Hold out 15% physical vehicles for validation
-
+  grid_number: 4
+  grid_length: 250.0
+  speed_limit: 13.9
+  tls_guess: true
+  n_values:
+  - 50
+  - 100
+  - 150
+  - 200
+  - 250
+  - 300
+  n_default: 150
+  sim_time: 600.0
+  warmup_time: 60.0
+  beacon_interval: 1.0
+  beacon_jitter_max: 0.005
+  v2v_snapshot_period: 5.0
+  log_full_v2v_receptions: false
+  radio_range: 300.0
+  carrier_frequency: 5.89e9
+  tx_power_mw: 20.0
+  bitrate_bps: 6.0e6
+  rsu_count: 3
+  rsu_ids:
+  - 0
+  - 1
+  - 2
+  rsu_coverage_min: 0.9
+  fog_link_delay: 0.002
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  train_val_seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  test_seeds:
+  - 8
+  - 9
+  - 10
+  val_ratio: 0.15
 attackers:
-  # Attacker proportions (rho: share of compromised physical vehicles)
-  rho_values: [0.05, 0.10, 0.20, 0.30]
-  rho_default: 0.20
-
-  # Threat scenarios & mixed run shares (Guide Step 3)
-  # S1: Sybil only, S2: Black-hole only, S3: Combined Sybil + Black-hole
+  rho_values:
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+  rho_default: 0.2
   scenario_shares:
     S1: 0.25
     S2: 0.25
-    S3: 0.50
-
-  # Attack parameters
-  k_values: [2, 3, 5]                 # Sybil identities per compromised vehicle
-  p_values: [0.3, 0.5, 0.7, 1.0]      # Black-hole / gray-hole packet drop probabilities
-  p_default: 1.0                      # Default full black-hole drop rate
-
-  # Sybil deception offsets (Guide Step 3.4)
-  sybil_pos_offset: 30.0              # Position offset in meters
-  sybil_speed_noise: 2.0              # Speed noise standard deviation in m/s
-  sybil_beacon_delay_step: 0.2        # Beacon transmission offset per identity (0.2 s * (j - 1))
-
+    S3: 0.5
+  k_values:
+  - 2
+  - 3
+  - 5
+  p_values:
+  - 0.3
+  - 0.5
+  - 0.7
+  - 1.0
+  p_default: 1.0
+  sybil_pos_offset: 30.0
+  sybil_speed_noise: 2.0
+  sybil_beacon_delay_step: 0.2
 devices:
-  # Device hardware classes (s = speed factor relative to H=1.0, c = processor cores)
   classes:
     H:
       s: 1.0
       c: 4
-      description: "High-tier OBU (reference device)"
+      description: High-tier OBU (reference device)
     M:
       s: 0.5
       c: 2
-      description: "Mid-tier OBU"
+      description: Mid-tier OBU
     L:
       s: 0.25
       c: 1
-      description: "Low-tier OBU"
-
-  # Fleet Mix distributions (percentages of H / M / L devices)
+      description: Low-tier OBU
   mixes:
     Mix-0:
       H: 100
@@ -94,81 +103,74 @@ devices:
       H: 20
       M: 30
       L: 50
-
-  # Hardware noise and cryptographic settings
-  sigma_dev: 0.10                     # Inter-device manufacturing variation (10%)
-  sigma_L: 0.08                       # Real-time background load noise (8%)
-  modulus_bits: 2048                  # RSA modulus length for VDF
-  t_ref: 0.00000839                   # Provisional reference modular squaring time (8.39 us from Phase 1C Snippet 1; set definitively in Step 2)
-  t_ref_is_provisional: true          # Flag marking t_ref as provisional until Step 2
-
+  sigma_dev: 0.1
+  sigma_L: 0.08
+  modulus_bits: 2048
+  t_ref: 8.39e-06
+  t_ref_is_provisional: true
 vdf:
-  # Verifiable Delay Function parameters (Guide Step 4, Equations E1-E7)
-  T_min: 500                          # Minimum difficulty (squarings)
-  T_max: 3000                         # Maximum difficulty (squarings)
-  broadcast_period: 10.0              # Periodic puzzle issue interval in seconds
-  timeout: 2.0                        # Puzzle response timeout in seconds
-  active_method: "CAL"                # Default VDF method is CAL (Guide Step 6.7); FIX is used only by V0 runs as a run-level override
-
-  # Adaptive difficulty weights (Equation E3)
-  weight_density: 0.45                # Weight for local vehicle density (D_n)
-  weight_threat: 0.35                 # Weight for moving threat level (L_n)
-  weight_speed: 0.20                  # Weight for inverted speed factor (1 - S_n)
-  N_max: 300                          # Normalization ceiling for density
-  v_max: 13.9                         # Normalization ceiling for speed (m/s)
-
+  T_min: 500
+  T_max: 3000
+  broadcast_period: 10.0
+  timeout: 2.0
+  active_method: CAL
+  weight_density: 0.45
+  weight_threat: 0.35
+  weight_speed: 0.2
+  N_max: 300
+  v_max: 13.9
+  t_ref: 7.2635e-06
+  t_ref_is_provisional: false
 calibration:
-  # Device Calibration Protocol (Contribution C1, Guide Step 5, Equations E8-E11)
-  T_cal: [100, 200, 400]              # Calibration puzzle difficulties
-  repeats: 2                          # Each calibration difficulty is measured twice
-  m_cal: 6                            # Total calibration measurements (3 x 2)
-  recalibration_period: 300.0         # Recalibration interval in seconds (5 minutes)
-  ewma_weight_gamma_p: 0.3            # EWMA smoothing weight for profile updates
-  drift_limit: 0.5                    # Threshold for flagging suspicious clock drift
-  r_v_range: [0.0, 0.5]               # Valid intercept / RTT range in seconds
-
-  # Tolerance and scoring parameters (Equations E14-E15)
-  delta_0: 0.05                       # Baseline tolerance (5%)
-  z_tol: 2.0                          # Number of standard deviations allowed for noise
-  epsilon: 1.0e-6                     # Numerical stability constant
-
+  T_cal:
+  - 100
+  - 200
+  - 400
+  repeats: 2
+  m_cal: 6
+  recalibration_period: 300.0
+  ewma_weight_gamma_p: 0.3
+  drift_limit: 0.5
+  r_v_range:
+  - 0.0
+  - 0.5
+  delta_0: 0.05
+  z_tol: 2.0
+  epsilon: 1.0e-06
 layer1:
-  # Multi-Factor Suspicion Scoring (Guide Step 7, Equations E18-E24)
-  window_W: 7                         # Beacon history window length
-  lambda_hist: 0.3                    # Exponential decay factor for history score
-  k_g: 1.5                            # Category threshold multiplier for MAD
-  clip_T_g: [0.10, 0.95]              # Clipping limits for category thresholds
-  buffer_B: 200                       # Circular buffer size for suspicion scores
-  clip_T_ss: [0.20, 0.80]             # Clipping limits for moving suspicion threshold T_ss
-  cv_max_percentile: 95               # Percentile for temporal jitter normalization
-  cv_max_window_s: 100.0              # Rolling window for CV_max in seconds
-  cv_max_floor: 0.05                  # Minimum floor for CV_max
-
+  window_W: 7
+  lambda_hist: 0.3
+  k_g: 1.5
+  clip_T_g:
+  - 0.1
+  - 0.95
+  buffer_B: 200
+  clip_T_ss:
+  - 0.2
+  - 0.8
+  cv_max_percentile: 95
+  cv_max_window_s: 100.0
+  cv_max_floor: 0.05
 black_hole:
-  # Black-Hole Forwarding & Monitoring (Contribution C2, Guide Steps 8-9, Equations E25-E33)
-  packet_interval: 2.0                # Data packet generation interval in seconds
-  packet_size_bytes: 512              # Data packet payload size in bytes
-  dest_change_interval: 30.0          # Destination re-selection interval in seconds
-  tau_fw: 0.3                         # Overhearing forwarding window timeout in seconds
-  hop_cap: 15                         # Maximum hop limit for greedy geographic routing
-  forwarding_window_W_f: 10.0         # Monitoring history window in seconds
-
-  # Bayesian forwarding ratio estimation
-  beta_prior_alpha: 1.0               # Beta prior alpha
-  beta_prior_beta: 1.0                # Beta prior beta
-  n_0: 5                              # Minimum observation scale for confidence weighting
-  floor_FRexp: 0.05                   # Minimum floor for expected forwarding ratio
-  clip_T_bh: [0.20, 0.80]             # Clipping limits for moving black-hole threshold T_bh
-  buffer_B_BH: 200                    # Circular buffer size for black-hole scores
-
+  packet_interval: 2.0
+  packet_size_bytes: 512
+  dest_change_interval: 30.0
+  tau_fw: 0.3
+  hop_cap: 15
+  forwarding_window_W_f: 10.0
+  beta_prior_alpha: 1.0
+  beta_prior_beta: 1.0
+  n_0: 5
+  floor_FRexp: 0.05
+  clip_T_bh:
+  - 0.2
+  - 0.8
+  buffer_B_BH: 200
 detector:
-  # Hybrid CNN-LSTM Neural Network (Guide Step 12, Equations E34-E37)
-  inputs_F: 29                        # Total feature dimensionality (13 raw + 10 layer1 + 6 C1/C2)
-  inputs_base_F: 23                   # Base V0 feature dimensionality (13 raw + 10 layer1)
-  outputs: 2                          # C1+C2 multi-task outputs: [P_Sybil, P_BlackHole]
-  outputs_base: 1                     # Base V0 single output: [P_Sybil]
-
-  # Model architecture hyper-parameters
+  inputs_F: 29
+  inputs_base_F: 23
+  outputs: 2
+  outputs_base: 1
   conv1d_filters: 64
   conv1d_kernel: 3
   maxpool_size: 2
@@ -176,57 +178,44 @@ detector:
   lstm_units: 64
   lstm_dropout: 0.3
   dense_units: 32
-
-  # Training hyperparameters
   learning_rate: 0.001
   batch_size: 256
   epochs: 100
-  patience: 10                        # Early stopping patience
-  beta_fbeta: 1.5                     # F-beta weighting favoring recall over precision
-  class_weight_cap: 10.0              # Maximum cap on inverse frequency class weights
-
-  # Trust score update (Equation E38)
-  trust_past_weight: 0.7              # Past trust weight
-  trust_new_weight: 0.3               # New observation weight (1 - P_mal)
-
+  patience: 10
+  beta_fbeta: 1.5
+  class_weight_cap: 10.0
+  trust_past_weight: 0.7
+  trust_new_weight: 0.3
 router:
-  # Deep Q-Network Secure Forwarding (Guide Step 13, Equations E39-E41)
-  state_size: 11                      # 11-dimensional routing candidate state
-  base_state_size: 9                  # Base routing state
-  hidden_layers: [64, 64]
-  gamma: 0.95                         # Reinforcement learning discount factor
-  epsilon_start: 0.10                 # Exploration rate start
-  epsilon_end: 0.01                   # Exploration rate minimum
-  epsilon_decay: 0.999                # Per-episode multiplicative epsilon decay
-  replay_buffer_size: 20000           # Experience replay capacity
-  batch_size: 64                      # Mini-batch size
-  target_update_steps: 200            # Target network synchronization frequency
-  episodes: 3000                      # Training episodes
-
-  # Multi-objective reward coefficients (Equation E40)
-  reward_pdr: 0.40                    # Packet delivery ratio reward weight
-  reward_delay: 0.25                  # Latency penalty weight
-  reward_baseline: 0.15               # Constant progress reward weight
-  reward_sec_risk: 0.20               # Security risk penalty weight
-  end_reward_success: 1.0             # Terminal reward on delivery
-  end_reward_failure: -1.0            # Terminal penalty on drop or loop
-  test_journeys: 500                  # Test journeys per evaluation configuration
-
+  state_size: 11
+  base_state_size: 9
+  hidden_layers:
+  - 64
+  - 64
+  gamma: 0.95
+  epsilon_start: 0.1
+  epsilon_end: 0.01
+  epsilon_decay: 0.999
+  replay_buffer_size: 20000
+  batch_size: 64
+  target_update_steps: 200
+  episodes: 3000
+  reward_pdr: 0.4
+  reward_delay: 0.25
+  reward_baseline: 0.15
+  reward_sec_risk: 0.2
+  end_reward_success: 1.0
+  end_reward_failure: -1.0
+  test_journeys: 500
 statistics:
-  # Empirical Evaluation & Significance Testing (Guide Step 15, Equation E45)
-  seeds_per_comparison: 10            # Full seed count for primary comparisons
-  grid_seeds_small: 3                 # Seed count for coarse grid exploratory runs
-  grid_seeds_medium: 5                # Seed count for intermediate grid runs
-  significance_alpha: 0.05            # Standard alpha for significance
-  p_adjust_method: "holm"             # Holm-Bonferroni correction for multiple comparisons
-  bootstrap_resamples: 1000           # Resamples for AUC confidence intervals
-
+  seeds_per_comparison: 10
+  grid_seeds_small: 3
+  grid_seeds_medium: 5
+  significance_alpha: 0.05
+  p_adjust_method: holm
+  bootstrap_resamples: 1000
 reproducibility:
-  # Random seeds for deep learning, scientific computing, and hashing (Prompt Rule 14)
   numpy_seed: 42
   tensorflow_seed: 42
   pythonhashseed: 42
-
-  # Standard run ID format template string (Guide Step 16)
-  run_id_format: "s{seed:02d}_n{N:03d}_r{rho_percent:02d}_m{mix}_a{scenario}_p{p_percent:03d}"
-
+  run_id_format: s{seed:02d}_n{N:03d}_r{rho_percent:02d}_m{mix}_a{scenario}_p{p_percent:03d}
