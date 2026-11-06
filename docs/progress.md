@@ -61,3 +61,39 @@
   7. **Test 7 (Python Packages & Step 12 Architecture):** PASS (Imports verified, TensorFlow 2.21.0 CPU computation verified, Full CNN-LSTM model with input $7 \times 29$ reports exactly **40,930** trainable parameters; Base model with input $7 \times 23$ reports exactly **39,745** trainable parameters).
   8. **Test 8 (Guide Appendix D Snippet 1 Benchmark):** PASS (VDF squaring benchmark on host CPU achieved median $8.39\ \mu\text{s}$ per squaring with repeat spread $8.0\% < 10\%$; saved to `docs/benchmark_my-laptop.txt`).
   9. **Test 9 (Guide Appendix D Snippet 2 Calibration & VDF):** PASS (Slope 0.04, Intercept 0.0, speed estimate 0.5, genuine-M score 0.0, Sybil-M score 0.95, slowdown ratio 2.0 all match expected outputs exactly).
+
+
+## Step 0: Freeze Base Project & Prepare Workspace (From-Scratch Mode)
+- **Status:** COMPLETED (Step 0 Gate reported)
+- **Date:** 2026-11-06
+- **Workspace Layout (Guide Step 16):**
+  - Created directories: `sim/`, `src/`, `tests/`, `data/`, `profiles/`, `models/`, `results/`, `paper_artifacts/`, `docs/`.
+- **Master Configuration (`config.yaml`):**
+  - Populated all parameters from Guide Appendix A under standard groups: `simulation`, `attackers`, `devices`, `vdf`, `calibration`, `layer1`, `black_hole`, `detector`, `router`, `statistics`.
+  - Defined seeds 1 to 10 (`train_val_seeds: [1..7]`, `test_seeds: [8..10]`, `val_ratio: 0.15`).
+  - Set default active VDF method to `FIX` (base V0 configuration).
+- **Decisions Log (`docs/decisions.md`):**
+  - Verified Decision D0.1: *"No conference-paper code was available. V0 is a reimplementation from the paper's description, so absolute numbers may differ from the conference paper."*
+- **Built-in Architectural Rules (`docs/defects.md`):**
+  - Formulated defects X1 to X6 as design requirements with enforcing tests:
+    - X1: SUMO-frame distance test (`dist_to_rsu`).
+    - X2: No `Ta = Te` fallback test.
+    - X3: Only E15 for the VDF score.
+    - X4: Split by seed and group by physical vehicle (`phys_id`).
+    - X5: One definition of every baseline.
+    - X6: Report every ablation result.
+- **Data Dictionary Generator (`src/data_dictionary.py`):**
+  - Implemented generator producing `docs/data_dictionary.csv` (72 columns registered).
+  - Explicitly registered the 13 base raw features (Section 5A.2) and 10 base Layer-1 columns (Section 5A.3).
+  - Registered the 6 new C1/C2 inputs (Step 10), giving full model input dimensionality $F = 29$ (and base $F = 23$).
+  - Ensured strict separation of ground-truth columns (`scenario`, `k_v`, `p_drop`, `device_class_true`, `true_speed_factor`).
+  - Added meta columns `rsu_id` and `warmup_flag`.
+- **Configuration Loader (`src/config_loader.py`):**
+  - Created centralized configuration access module to enforce Rule 8 across codebase.
+- **Test Suite (`tests/`):**
+  - `tests/test_config.py` (12 tests): verified all Appendix A parameters and verified zero hardcoded magic numbers in `src/`.
+  - `tests/test_data_dictionary.py` (8 tests): verified column counts, naming, base 23 columns, full 29 inputs, and ground truth isolation.
+  - `tests/test_defects.py` (7 tests): verified math and static code enforcement for X1 to X6.
+  - Test run: 27 / 27 PASSED (`pytest`).
+- **Git Version Control:**
+  - Tagged: `v0-scratch`.
