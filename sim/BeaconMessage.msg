@@ -17,3 +17,4 @@ packet BeaconMessage {
     simtime_t beaconTime;
     int sequenceNumber;
 }
+

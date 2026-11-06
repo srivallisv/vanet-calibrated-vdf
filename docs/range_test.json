@@ -1,30 +1,56 @@
 [
   {
     "distance_m": 100.0,
-    "p_rx_dbm": -74.8337781251509,
-    "snr_db": 23.1662218748491,
-    "reception_ratio": 1.0,
-    "status": "RECEIVED (Strong Link)"
+    "num_beacons": 2000,
+    "beacons_received": 1493,
+    "reception_ratio": 0.7465,
+    "mean_prx_dbm": -81.8337781251509,
+    "mean_snr_db": 16.1662218748491,
+    "status": "74.7% received"
+  },
+  {
+    "distance_m": 150.0,
+    "num_beacons": 2000,
+    "beacons_received": 1083,
+    "reception_ratio": 0.5415,
+    "mean_prx_dbm": -85.9719227129594,
+    "mean_snr_db": 12.028077287040603,
+    "status": "54.1% received"
   },
   {
     "distance_m": 200.0,
-    "p_rx_dbm": -80.85437803843053,
-    "snr_db": 17.145621961569475,
-    "reception_ratio": 1.0,
-    "status": "RECEIVED (Strong Link)"
+    "num_beacons": 2000,
+    "beacons_received": 707,
+    "reception_ratio": 0.3535,
+    "mean_prx_dbm": -88.90798302325445,
+    "mean_snr_db": 9.092016976745555,
+    "status": "35.4% received"
+  },
+  {
+    "distance_m": 250.0,
+    "num_beacons": 2000,
+    "beacons_received": 403,
+    "reception_ratio": 0.2015,
+    "mean_prx_dbm": -91.18536832894378,
+    "mean_snr_db": 6.814631671056219,
+    "status": "20.2% received"
   },
   {
     "distance_m": 300.0,
-    "p_rx_dbm": -84.37620321954415,
-    "snr_db": 13.623796780455848,
-    "reception_ratio": 1.0,
-    "status": "RECEIVED (Strong Link)"
+    "num_beacons": 2000,
+    "beacons_received": 178,
+    "reception_ratio": 0.089,
+    "mean_prx_dbm": -93.04612761106297,
+    "mean_snr_db": 4.953872388937029,
+    "status": "8.9% received"
   },
   {
     "distance_m": 350.0,
-    "p_rx_dbm": -120.0,
-    "snr_db": -22.0,
-    "reception_ratio": 0.0,
-    "status": "OUT_OF_RANGE (Cutoff at 300m)"
+    "num_beacons": 2000,
+    "beacons_received": 60,
+    "reception_ratio": 0.03,
+    "mean_prx_dbm": -94.61937716738237,
+    "mean_snr_db": 3.3806228326176324,
+    "status": "3.0% received"
   }
 ]

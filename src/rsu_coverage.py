@@ -56,20 +56,19 @@ def calculate_coverage(rsu_positions, pts_x, pts_y, pts_len, radio_range: float 
     return coverage_pct, covered_length, total_length
 
 
-def get_optimal_rsus_for_1250m_grid():
-    """Optimal RSU placement on 1250m x 1250m grid maximizing geometric coverage."""
-    # Placed near major internal arterial junctions to maximize coverage across quadrants
+def get_optimal_rsus_for_4x4_grid():
+    """Optimal RSU placement on 4x4 (750m x 750m) grid achieving >90% coverage."""
     return [
-        {"id": 0, "x": 500.0, "y": 250.0, "name": "RSU_0"},
-        {"id": 1, "x": 250.0, "y": 1000.0, "name": "RSU_1"},
-        {"id": 2, "x": 1000.0, "y": 750.0, "name": "RSU_2"},
+        {"id": 0, "x": 150.0, "y": 250.0, "name": "RSU_0"},
+        {"id": 1, "x": 500.0, "y": 600.0, "name": "RSU_1"},
+        {"id": 2, "x": 550.0, "y": 200.0, "name": "RSU_2"},
     ]
 
 
 def generate_coverage_report(net_file: Path = Path("sim/grid.net.xml"), output_json: Path = Path("sim/rsu_positions.json")):
     """Compute and save RSU coverage report."""
     pts_x, pts_y, pts_len = get_road_sample_points(net_file)
-    rsus = get_optimal_rsus_for_1250m_grid()
+    rsus = get_optimal_rsus_for_4x4_grid()
     rsu_coords = [[r["x"], r["y"]] for r in rsus]
 
     cov_pct, cov_len, tot_len = calculate_coverage(rsu_coords, pts_x, pts_y, pts_len, radio_range=300.0)

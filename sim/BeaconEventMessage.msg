@@ -16,3 +16,4 @@ packet BeaconEventMessage {
     double rssiDbm;
     simtime_t receptionTime;
 }
+

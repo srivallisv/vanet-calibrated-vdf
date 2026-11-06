@@ -35,7 +35,7 @@ def test_vehicle_count_within_5_percent():
 
 
 def test_rsu_coverage_and_ids():
-    """Verify RSU configuration has ids 0, 1, 2 and coverage is computed."""
+    """Verify RSU configuration has ids 0, 1, 2 and coverage is at least 90 percent on 4x4 grid."""
     from src.rsu_coverage import generate_coverage_report
 
     net_file = PROJECT_ROOT / "sim" / "grid.net.xml"
@@ -45,30 +45,36 @@ def test_rsu_coverage_and_ids():
     rsu_ids = [r["id"] for r in rep["rsus"]]
     assert sorted(rsu_ids) == [0, 1, 2], f"RSU IDs must be [0, 1, 2], got {rsu_ids}"
     assert rep["radio_range_m"] == 300.0, "Radio range must be 300 m"
-    assert rep["coverage_percentage"] > 45.0, f"Coverage {rep['coverage_percentage']:.2f}% is below geometric expectation"
+    assert rep["coverage_percentage"] >= 90.0, f"Coverage {rep['coverage_percentage']:.2f}% < 90.0%"
 
 
 def test_radio_range_drop():
-    """Verify radio range test shows clear drop in reception between 300m and 350m."""
-    from scripts.run_range_test import compute_80211p_range_profile
+    """Verify radio range test shows high reception at 100-200m, reduced at 300m, near zero at 350m."""
+    from scripts.run_range_test import compute_range_test_profile
 
-    profile = compute_80211p_range_profile()
+    profile = compute_range_test_profile()
     r_map = {p["distance_m"]: p["reception_ratio"] for p in profile}
 
-    assert r_map[100.0] == 1.0, "100m reception ratio should be 1.0"
-    assert r_map[200.0] == 1.0, "200m reception ratio should be 1.0"
-    assert r_map[300.0] == 1.0, "300m reception ratio should be 1.0"
-    assert r_map[350.0] == 0.0, "350m reception ratio should drop to 0.0"
-    assert (r_map[300.0] - r_map[350.0]) == 1.0, "Drop between 300m and 350m must be 1.0 (100% to 0%)"
+    # High reception at 100 to 200 m
+    assert r_map[100.0] >= 0.70, f"100m reception ratio {r_map[100.0]:.3f} < 0.70"
+    assert r_map[150.0] >= 0.50, f"150m reception ratio {r_map[150.0]:.3f} < 0.50"
+    assert r_map[200.0] >= 0.30, f"200m reception ratio {r_map[200.0]:.3f} < 0.30"
+
+    # Clearly reduced but non-zero at 300 m
+    assert 0.05 <= r_map[300.0] <= 0.25, f"300m reception ratio {r_map[300.0]:.3f} not in [0.05, 0.25]"
+
+    # Near zero at 350 m
+    assert r_map[350.0] < 0.06, f"350m reception ratio {r_map[350.0]:.3f} >= 0.06"
+    assert r_map[300.0] > r_map[350.0], "Reception must drop further between 300m and 350m"
 
 
 def test_sumo_frame_distance_check():
     """Verify logged positions and dist_to_rsu match native SUMO fcd-output within 1 m."""
     from scripts.verify_coord_check_fcd import verify_sumo_fcd_distance
 
-    run_dir = PROJECT_ROOT / "logs" / "s01_n300_step1"
+    run_dir = PROJECT_ROOT / "logs" / "s01_n300_step1_4x4"
     if not (run_dir / "beacons.csv").exists():
-        run_dir = PROJECT_ROOT / "logs" / "test_coord2"
+        run_dir = PROJECT_ROOT / "logs" / "s01_n300_step1"
 
     beacons_csv = run_dir / "beacons.csv"
     fcd_xml = run_dir / "fcd_output.xml"

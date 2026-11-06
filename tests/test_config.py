@@ -26,9 +26,9 @@ def test_config_file_exists():
 
 
 def test_simulation_parameters(cfg):
-    """Verify Simulation parameters (Guide Appendix A.2)."""
+    """Verify Simulation parameters (Guide Appendix A.2 updated by Decision D1.1)."""
     sim = cfg["simulation"]
-    assert sim["grid_number"] == 6
+    assert sim["grid_number"] == 4
     assert sim["grid_length"] == 250.0
     assert sim["speed_limit"] == 13.9
     assert sim["tls_guess"] is True

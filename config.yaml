@@ -9,8 +9,8 @@
 
 simulation:
   # Road Network & SUMO Grid Settings (Guide Step 1)
-  grid_number: 6                      # 6 x 6 junctions
-  grid_length: 250.0                  # 250 m between junctions (approx 1.25 km x 1.25 km)
+  grid_number: 4                      # 4 x 4 junctions (750 m x 750 m)
+  grid_length: 250.0                  # 250 m between junctions (approx 750 m x 750 m)
   speed_limit: 13.9                   # Default speed limit in m/s (50 km/h)
   tls_guess: true                     # Automatic traffic light generation
 

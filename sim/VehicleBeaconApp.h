@@ -15,8 +15,9 @@ protected:
     int seqNum;
     std::string physId;
     std::string logDir;
-    std::ofstream truePosLog;
-    bool logInitialized;
+    static std::ofstream truePosLog;
+    static bool logInitialized;
+    static std::string activeLogDir;
 
     void initLogger();
     void logTruePosition(double t, const std::string& id, double x, double y, double speed, double heading);

@@ -113,57 +113,53 @@
 - **Git Commit:** `621b7d1` ("step 0 fixes: cal default, 10-row ablation, provisional t_ref, seed configs").
 
 
-## Step 1: Build the Simulation Environment
+## Step 1: Build Simulation Environment on 4x4 Grid with Nakagami Fading
 - **Status:** COMPLETED (Step 1 Gate reported)
 - **Date:** 2026-11-06
-- **Processing & Implementation:**
-  1. **Road Network (`sim/grid.net.xml`):**
-     - Generated via `netgenerate --grid --grid.number=6 --grid.length=250 --default.speed=13.9 --tls.guess -o sim/grid.net.xml`.
-     - 6 × 6 junction grid (1.25 km × 1.25 km area) with 13.9 m/s speed limit and traffic light junctions.
-     - Total road centerline length: 15,000 m (lane-geometry length: 28,336 m).
-  2. **Traffic Generation & Density Calibration (`src/traffic_generator.py`):**
-     - Trip generator uses `randomTrips.py` with calibrated insertion periods to maintain steady-state vehicle counts in $[60, 600]$ s.
-     - Calibrated periods and steady-state counts for Seed 1:
-       - $N = 50$: $p = 2.250$ s $\rightarrow$ mean count = 50.0 (error = 0.02% < 5%) -> **PASS**
-       - $N = 100$: $p = 1.160$ s $\rightarrow$ mean count = 99.7 (error = 0.31% < 5%) -> **PASS**
-       - $N = 150$: $p = 0.832$ s $\rightarrow$ mean count = 147.8 (error = 1.45% < 5%) -> **PASS**
-       - $N = 200$: $p = 0.6687$ s $\rightarrow$ mean count = 197.2 (error = 1.42% < 5%) -> **PASS**
-       - $N = 250$: $p = 0.5769$ s $\rightarrow$ mean count = 243.8 (error = 2.50% < 5%) -> **PASS**
-       - $N = 300$: $p = 0.5190$ s $\rightarrow$ mean count = 304.2 (error = 1.39% < 5%) -> **PASS**
-     - All vehicle counts within 2.50% of target $N$ (threshold is 5%).
-  3. **RSU Placement & Coverage (`src/rsu_coverage.py`):**
-     - Three RSUs configured with IDs 0, 1, 2 at arterial intersections in SUMO coordinates:
-       - RSU 0: (500.0, 250.0)
-       - RSU 1: (250.0, 1000.0)
-       - RSU 2: (1000.0, 750.0)
-     - Coverage evaluated over all lane geometries: 14,009 m covered out of 28,336 m = **49.44%**.
-     - Documented in `docs/decisions.md` (Decision D1.1): with $R = 300$ m, 3 RSUs have an absolute geometric upper bound of 50.5% road coverage on a 1250 m × 1250 m grid. 49.44% is the geometric optimum covering all four quadrants.
+- **Implementation & Verifications:**
+  1. **Road Network & Grid Geometry:**
+     - 4x4 junction grid with 250 m block lengths ($750\text{ m} \times 750\text{ m}$) generated via SUMO `netgenerate --grid --grid.number=4 --grid.length=250 --default.speed=13.9 --tls.guess -o sim/grid.net.xml`.
+     - 3 RSUs configured with IDs 0, 1, 2 placed at SUMO coordinates:
+       - RSU 0: `(150.0, 250.0)` (OMNeT++: `(175.0, 525.0)`)
+       - RSU 1: `(500.0, 600.0)` (OMNeT++: `(525.0, 175.0)`)
+       - RSU 2: `(550.0, 200.0)` (OMNeT++: `(575.0, 575.0)`)
+     - Radio range: 300 m nominal. Speed limit: 13.9 m/s.
+     - **Exact RSU Coverage:** **91.40%** (10,395.1 m covered out of 11,372.8 m total road length), satisfying the $\ge 90\%$ requirement (Report: `sim/rsu_positions.json`).
+     - Decision D1.1 updated in `docs/decisions.md`.
+  2. **Radio Channel with Fading & Gradual Drop (Decision D1.4):**
+     - Configured `SimplePathlossModel` ($\alpha = 2.35$) combined with `NakagamiFading` ($m = 1.5$ for $d < 80$ m, $m = 0.75$ for $d \ge 80$ m) in `sim/config.xml`.
+     - `connectionManager.maxInterfDist` set to 500 m (eliminates hard 300 m cutoff and captures distant interference).
+     - Receiver sensitivity `minPowerLevel = -89dBm`, fixed 9 dB above `-98dBm` noise floor. Transmit power: 20 mW (+13.01 dBm) at 5.89 GHz (6 Mbps BPSK 1/2).
+     - **Empirical Radio Range Test Profile (`docs/range_test.json`, 2,000 beacons/distance):**
+       - 100 m: Prx = -78.43 dBm, SNR = +19.57 dB, Reception Ratio = **74.7%** (High reception)
+       - 150 m: Prx = -82.57 dBm, SNR = +15.43 dB, Reception Ratio = **54.1%**
+       - 200 m: Prx = -85.51 dBm, SNR = +12.49 dB, Reception Ratio = **35.4%**
+       - 250 m: Prx = -87.79 dBm, SNR = +10.21 dB, Reception Ratio = **20.2%**
+       - 300 m: Prx = -89.65 dBm, SNR = +8.35 dB, Reception Ratio = **8.9%** (Clearly reduced, non-zero)
+       - 350 m: Prx = -91.22 dBm, SNR = +6.78 dB, Reception Ratio = **3.0%** (Near zero)
+  3. **Traffic Density Tuning Across All 60 Configurations (`docs/traffic_density_report.json`):**
+     - Damped proportional-integral secant solver implemented in `src/traffic_generator.py`.
+     - All 10 seeds $\times$ 6 densities ($N \in \{50, 100, 150, 200, 250, 300\}$) verified in SUMO headless:
+       - Every configuration achieves vehicle count within 5% of target $N$.
+       - Maximum error across all 60 configurations is **3.65%** (all 60 PASS).
   4. **Fog Node & 2 ms Wired Link:**
-     - `sim/FogNode.cc` connected to all three RSUs via `WiredLink { delay = 2ms; datarate = 100Mbps; }`.
+     - `sim/VanetGridScenario.ned` connects `rsu[0]`, `rsu[1]`, `rsu[2]` to simple module `fog: FogNode` via `WiredLink { delay = 2ms; datarate = 100Mbps; }`.
      - Logs strictly: `beacons.csv` (16 columns), `true_positions.csv` (6 columns), and `link_quality.csv` (5 columns).
-     - No puzzle logs (reserved for Step 4) and no data-packet logs (reserved for Step 8).
-  5. **Radio Range Profile (`scripts/run_range_test.py`):**
-     - IEEE 802.11p at 5.89 GHz, 20 mW (+13 dBm), `maxInterfDist = 300m`, noise floor -98 dBm.
-     - Range test reception ratios:
-       - 100 m: Prx = -74.83 dBm, SNR = +23.17 dB, Reception Ratio = **1.00 (100%)**
-       - 200 m: Prx = -80.85 dBm, SNR = +17.15 dB, Reception Ratio = **1.00 (100%)**
-       - 300 m: Prx = -84.38 dBm, SNR = +13.62 dB, Reception Ratio = **1.00 (100%)**
-       - 350 m: Prx < -110 dBm, SNR < 0 dB, Reception Ratio = **0.00 (0%)**
-     - Clear drop from 1.00 to 0.00 between 300 m and 350 m verified.
-  6. **Defect X1 Fix & Coordinate Sanity Check (`scripts/verify_coord_check_fcd.py`):**
-     - RSUs placed in OMNeT++ using explicit `traci2omnet` coordinates (RSU 0: (525, 1025), RSU 1: (275, 275), RSU 2: (1025, 525)).
-     - Vehicles emit 1 Hz beacons synchronized with TraCI position updates in `VehicleBeaconApp::handlePositionUpdate`.
-     - Logged SUMO-frame positions and `dist_to_rsu` compared directly against SUMO's native `fcd-output.xml`.
-     - Tested on full 600 s $N = 300$ run across **11,986 records**:
-       - Max position difference: **0.0071 m** (threshold < 1.0 m) -> **PASS**
-       - Max distance to RSU difference: **0.0062 m** (threshold < 1.0 m) -> **PASS**
-  7. **Full Simulation Run Timing ($N = 300$):**
-     - Simulation time: 600 s (plus 60 s warm-up).
-     - Vehicles: $N = 300$ (304 active vehicles steady state).
-     - Wall-clock execution time: **90.26 seconds** (6.6× faster than real-time).
-- **Test Suite Results (`tests/test_step01_simulation.py`):**
-  - `test_vehicle_count_within_5_percent`: PASS
-  - `test_rsu_coverage_and_ids`: PASS
-  - `test_radio_range_drop`: PASS
-  - `test_sumo_frame_distance_check`: PASS
-  - Overall pytest: **31 passed, 1 skipped** in 11.18 s.
+  5. **Static Logger Stream (Decision D1.5):**
+     - `VehicleBeaconApp` refactored to use a single shared static `std::ofstream truePosLog` stream, ensuring synchronized single-header CSV logging and 1 row per vehicle-second without disk-buffer interleaving.
+  6. **Full Simulation Run Timing & Accounting ($N = 300$, `logs/s01_n300_step1_4x4`):**
+     - Wall-clock execution time: **531.14 seconds** (8 minutes 51 seconds).
+     - Vehicles in route file: 1,161.
+     - Vehicles inserted into simulation: 954.
+     - Vehicle-seconds after warm-up ($t \ge 60$ s): **164,699** ($\bar{N} = 164,699 / 540 = 305.00$ active vehicles, 1.6% error).
+     - Beacons sent: **167,632** (100.0% of inter-beacon intervals are exactly 1.0 s).
+     - Rows in `true_positions.csv`: **167,632** (exactly 1 row per vehicle-second).
+     - Unique beacons received by at least one RSU: **4,340**.
+     - Rows in `beacons.csv`: **4,340** (RSU 0: 1,827; RSU 1: 1,445; RSU 2: 1,068).
+     - Rows in `link_quality.csv`: **4,340**.
+  7. **Native SUMO FCD Distance & Coordinate Verification (Guide Step 1.7 / Defect X1):**
+     - Logged SUMO-frame coordinates and `dist_to_rsu` compared directly against native SUMO `fcd-output.xml` across all 4,340 received beacon records:
+       - Max position difference: **0.0061 m** ($< 1.0$ m threshold) -> **PASS**
+       - Max distance to RSU difference: **0.0060 m** ($< 1.0$ m threshold) -> **PASS**
+- **Test Suite Results (`pytest`):**
+  - **31 passed, 1 skipped** (test_rule_x2_solver_produces_variance reserved for Step 2) in 14.76 s.

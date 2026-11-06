@@ -21,3 +21,4 @@ network VanetGridScenario extends Scenario
         rsu[1].toFog --> WiredLink --> fog.fromRsu[1];
         rsu[2].toFog --> WiredLink --> fog.fromRsu[2];
 }
+

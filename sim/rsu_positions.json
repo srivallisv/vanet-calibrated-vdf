@@ -1,26 +1,26 @@
 {
   "network_file": "D:\\VANET_Journal\\sim\\grid.net.xml",
   "radio_range_m": 300.0,
-  "total_road_length_m": 28335.999999999993,
-  "covered_road_length_m": 14009.066666666664,
-  "coverage_percentage": 49.439111613024664,
+  "total_road_length_m": 11372.8,
+  "covered_road_length_m": 10395.099999999999,
+  "coverage_percentage": 91.40317248171074,
   "rsus": [
     {
       "id": 0,
-      "x": 500.0,
+      "x": 150.0,
       "y": 250.0,
       "name": "RSU_0"
     },
     {
       "id": 1,
-      "x": 250.0,
-      "y": 1000.0,
+      "x": 500.0,
+      "y": 600.0,
       "name": "RSU_1"
     },
     {
       "id": 2,
-      "x": 1000.0,
-      "y": 750.0,
+      "x": 550.0,
+      "y": 200.0,
       "name": "RSU_2"
     }
   ]

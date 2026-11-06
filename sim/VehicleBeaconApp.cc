@@ -8,19 +8,19 @@ namespace vanet_c1c2 {
 
 Define_Module(VehicleBeaconApp);
 
+std::ofstream VehicleBeaconApp::truePosLog;
+bool VehicleBeaconApp::logInitialized = false;
+std::string VehicleBeaconApp::activeLogDir = "";
+
 VehicleBeaconApp::VehicleBeaconApp()
     : nextBeaconTime(0.0)
     , beaconInterval(1.0)
     , seqNum(0)
-    , logInitialized(false)
 {
 }
 
 VehicleBeaconApp::~VehicleBeaconApp()
 {
-    if (truePosLog.is_open()) {
-        truePosLog.close();
-    }
 }
 
 void VehicleBeaconApp::initialize(int stage)
@@ -33,14 +33,20 @@ void VehicleBeaconApp::initialize(int stage)
     }
     else if (stage == 1) {
         initLogger();
-        // First beacon emitted on first position update after warm start
-        nextBeaconTime = simTime() + beaconInterval;
+        // First beacon emitted on first position update after insertion
+        nextBeaconTime = simTime();
     }
 }
 
 void VehicleBeaconApp::initLogger()
 {
-    if (logInitialized) return;
+    if (logInitialized && activeLogDir == logDir && truePosLog.is_open()) return;
+
+    if (truePosLog.is_open()) {
+        truePosLog.flush();
+        truePosLog.close();
+    }
+
     std::string filePath = logDir + "/true_positions.csv";
     
     // Check if file exists and has size
@@ -51,13 +57,15 @@ void VehicleBeaconApp::initLogger()
     truePosLog.open(filePath, std::ios::out | std::ios::app);
     if (needHeader && truePosLog.is_open()) {
         truePosLog << "t,phys_id,true_x,true_y,true_speed,true_heading\n";
+        truePosLog.flush();
     }
     logInitialized = true;
+    activeLogDir = logDir;
 }
 
 void VehicleBeaconApp::logTruePosition(double t, const std::string& id, double x, double y, double speed, double heading)
 {
-    if (!truePosLog.is_open()) {
+    if (!truePosLog.is_open() || !logInitialized || activeLogDir != logDir) {
         initLogger();
     }
     if (truePosLog.is_open()) {
@@ -139,7 +147,6 @@ void VehicleBeaconApp::finish()
     veins::DemoBaseApplLayer::finish();
     if (truePosLog.is_open()) {
         truePosLog.flush();
-        truePosLog.close();
     }
 }
 

@@ -1,0 +1,482 @@
+[
+  {
+    "seed": 1,
+    "N": 50,
+    "mean_active": 49.983333333333334,
+    "error_pct": 0.03333333333333144,
+    "passed": true,
+    "file": "sim\\routes_s01_n050.rou.xml"
+  },
+  {
+    "seed": 1,
+    "N": 100,
+    "mean_active": 99.87777777777778,
+    "error_pct": 0.12222222222222001,
+    "passed": true,
+    "file": "sim\\routes_s01_n100.rou.xml"
+  },
+  {
+    "seed": 1,
+    "N": 150,
+    "mean_active": 148.8740740740741,
+    "error_pct": 0.7506172839506083,
+    "passed": true,
+    "file": "sim\\routes_s01_n150.rou.xml"
+  },
+  {
+    "seed": 1,
+    "N": 200,
+    "mean_active": 200.21666666666667,
+    "error_pct": 0.10833333333333428,
+    "passed": true,
+    "file": "sim\\routes_s01_n200.rou.xml"
+  },
+  {
+    "seed": 1,
+    "N": 250,
+    "mean_active": 257.6351851851852,
+    "error_pct": 3.054074074074083,
+    "passed": true,
+    "file": "sim\\routes_s01_n250.rou.xml"
+  },
+  {
+    "seed": 1,
+    "N": 300,
+    "mean_active": 300.18333333333334,
+    "error_pct": 0.06111111111111238,
+    "passed": true,
+    "file": "sim\\routes_s01_n300.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 50,
+    "mean_active": 49.95740740740741,
+    "error_pct": 0.08518518518518192,
+    "passed": true,
+    "file": "sim\\routes_s02_n050.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 100,
+    "mean_active": 103.6462962962963,
+    "error_pct": 3.646296296296299,
+    "passed": true,
+    "file": "sim\\routes_s02_n100.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 150,
+    "mean_active": 147.19814814814814,
+    "error_pct": 1.8679012345679098,
+    "passed": true,
+    "file": "sim\\routes_s02_n150.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 200,
+    "mean_active": 199.37222222222223,
+    "error_pct": 0.3138888888888829,
+    "passed": true,
+    "file": "sim\\routes_s02_n200.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 250,
+    "mean_active": 249.2925925925926,
+    "error_pct": 0.28296296296296075,
+    "passed": true,
+    "file": "sim\\routes_s02_n250.rou.xml"
+  },
+  {
+    "seed": 2,
+    "N": 300,
+    "mean_active": 289.4648148148148,
+    "error_pct": 3.5117283950617284,
+    "passed": true,
+    "file": "sim\\routes_s02_n300.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 50,
+    "mean_active": 51.266666666666666,
+    "error_pct": 2.5333333333333314,
+    "passed": true,
+    "file": "sim\\routes_s03_n050.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 100,
+    "mean_active": 100.94444444444444,
+    "error_pct": 0.9444444444444429,
+    "passed": true,
+    "file": "sim\\routes_s03_n100.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 150,
+    "mean_active": 150.11111111111111,
+    "error_pct": 0.07407407407407618,
+    "passed": true,
+    "file": "sim\\routes_s03_n150.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 200,
+    "mean_active": 201.78518518518518,
+    "error_pct": 0.8925925925925924,
+    "passed": true,
+    "file": "sim\\routes_s03_n200.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 250,
+    "mean_active": 247.3462962962963,
+    "error_pct": 1.061481481481485,
+    "passed": true,
+    "file": "sim\\routes_s03_n250.rou.xml"
+  },
+  {
+    "seed": 3,
+    "N": 300,
+    "mean_active": 298.5722222222222,
+    "error_pct": 0.4759259259259352,
+    "passed": true,
+    "file": "sim\\routes_s03_n300.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 50,
+    "mean_active": 49.907407407407405,
+    "error_pct": 0.18518518518519045,
+    "passed": true,
+    "file": "sim\\routes_s04_n050.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 100,
+    "mean_active": 101.62592592592593,
+    "error_pct": 1.6259259259259264,
+    "passed": true,
+    "file": "sim\\routes_s04_n100.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 150,
+    "mean_active": 154.99444444444444,
+    "error_pct": 3.329629629629627,
+    "passed": true,
+    "file": "sim\\routes_s04_n150.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 200,
+    "mean_active": 198.47222222222223,
+    "error_pct": 0.7638888888888857,
+    "passed": true,
+    "file": "sim\\routes_s04_n200.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 250,
+    "mean_active": 251.11481481481482,
+    "error_pct": 0.44592592592592833,
+    "passed": true,
+    "file": "sim\\routes_s04_n250.rou.xml"
+  },
+  {
+    "seed": 4,
+    "N": 300,
+    "mean_active": 296.5,
+    "error_pct": 1.1666666666666667,
+    "passed": true,
+    "file": "sim\\routes_s04_n300.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 50,
+    "mean_active": 50.446296296296296,
+    "error_pct": 0.8925925925925924,
+    "passed": true,
+    "file": "sim\\routes_s05_n050.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 100,
+    "mean_active": 97.33148148148148,
+    "error_pct": 2.6685185185185247,
+    "passed": true,
+    "file": "sim\\routes_s05_n100.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 150,
+    "mean_active": 150.52777777777777,
+    "error_pct": 0.35185185185184764,
+    "passed": true,
+    "file": "sim\\routes_s05_n150.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 200,
+    "mean_active": 204.70555555555555,
+    "error_pct": 2.3527777777777743,
+    "passed": true,
+    "file": "sim\\routes_s05_n200.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 250,
+    "mean_active": 241.26111111111112,
+    "error_pct": 3.4955555555555518,
+    "passed": true,
+    "file": "sim\\routes_s05_n250.rou.xml"
+  },
+  {
+    "seed": 5,
+    "N": 300,
+    "mean_active": 305.5462962962963,
+    "error_pct": 1.8487654320987683,
+    "passed": true,
+    "file": "sim\\routes_s05_n300.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 50,
+    "mean_active": 50.86666666666667,
+    "error_pct": 1.7333333333333343,
+    "passed": true,
+    "file": "sim\\routes_s06_n050.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 100,
+    "mean_active": 100.41111111111111,
+    "error_pct": 0.4111111111111114,
+    "passed": true,
+    "file": "sim\\routes_s06_n100.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 150,
+    "mean_active": 153.2314814814815,
+    "error_pct": 2.15432098765433,
+    "passed": true,
+    "file": "sim\\routes_s06_n150.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 200,
+    "mean_active": 198.26111111111112,
+    "error_pct": 0.86944444444444,
+    "passed": true,
+    "file": "sim\\routes_s06_n200.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 250,
+    "mean_active": 251.05555555555554,
+    "error_pct": 0.42222222222221717,
+    "passed": true,
+    "file": "sim\\routes_s06_n250.rou.xml"
+  },
+  {
+    "seed": 6,
+    "N": 300,
+    "mean_active": 304.9092592592593,
+    "error_pct": 1.6364197530864242,
+    "passed": true,
+    "file": "sim\\routes_s06_n300.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 50,
+    "mean_active": 49.86851851851852,
+    "error_pct": 0.26296296296295907,
+    "passed": true,
+    "file": "sim\\routes_s07_n050.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 100,
+    "mean_active": 98.21481481481482,
+    "error_pct": 1.7851851851851848,
+    "passed": true,
+    "file": "sim\\routes_s07_n100.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 150,
+    "mean_active": 153.0851851851852,
+    "error_pct": 2.0567901234567976,
+    "passed": true,
+    "file": "sim\\routes_s07_n150.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 200,
+    "mean_active": 197.4462962962963,
+    "error_pct": 1.2768518518518448,
+    "passed": true,
+    "file": "sim\\routes_s07_n200.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 250,
+    "mean_active": 241.39814814814815,
+    "error_pct": 3.4407407407407393,
+    "passed": true,
+    "file": "sim\\routes_s07_n250.rou.xml"
+  },
+  {
+    "seed": 7,
+    "N": 300,
+    "mean_active": 295.05925925925925,
+    "error_pct": 1.6469135802469166,
+    "passed": true,
+    "file": "sim\\routes_s07_n300.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 50,
+    "mean_active": 48.47037037037037,
+    "error_pct": 3.059259259259264,
+    "passed": true,
+    "file": "sim\\routes_s08_n050.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 100,
+    "mean_active": 97.47962962962963,
+    "error_pct": 2.5203703703703724,
+    "passed": true,
+    "file": "sim\\routes_s08_n100.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 150,
+    "mean_active": 146.47592592592594,
+    "error_pct": 2.3493827160493765,
+    "passed": true,
+    "file": "sim\\routes_s08_n150.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 200,
+    "mean_active": 199.94814814814814,
+    "error_pct": 0.025925925925932344,
+    "passed": true,
+    "file": "sim\\routes_s08_n200.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 250,
+    "mean_active": 258.3888888888889,
+    "error_pct": 3.355555555555566,
+    "passed": true,
+    "file": "sim\\routes_s08_n250.rou.xml"
+  },
+  {
+    "seed": 8,
+    "N": 300,
+    "mean_active": 307.73703703703706,
+    "error_pct": 2.5790123456790184,
+    "passed": true,
+    "file": "sim\\routes_s08_n300.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 50,
+    "mean_active": 51.474074074074075,
+    "error_pct": 2.9481481481481495,
+    "passed": true,
+    "file": "sim\\routes_s09_n050.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 100,
+    "mean_active": 98.63888888888889,
+    "error_pct": 1.3611111111111143,
+    "passed": true,
+    "file": "sim\\routes_s09_n100.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 150,
+    "mean_active": 154.32962962962964,
+    "error_pct": 2.8864197530864244,
+    "passed": true,
+    "file": "sim\\routes_s09_n150.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 200,
+    "mean_active": 204.95555555555555,
+    "error_pct": 2.4777777777777743,
+    "passed": true,
+    "file": "sim\\routes_s09_n200.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 250,
+    "mean_active": 251.84814814814814,
+    "error_pct": 0.7392592592592564,
+    "passed": true,
+    "file": "sim\\routes_s09_n250.rou.xml"
+  },
+  {
+    "seed": 9,
+    "N": 300,
+    "mean_active": 289.9962962962963,
+    "error_pct": 3.334567901234569,
+    "passed": true,
+    "file": "sim\\routes_s09_n300.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 50,
+    "mean_active": 50.38703703703704,
+    "error_pct": 0.774074074074079,
+    "passed": true,
+    "file": "sim\\routes_s10_n050.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 100,
+    "mean_active": 101.57962962962964,
+    "error_pct": 1.579629629629636,
+    "passed": true,
+    "file": "sim\\routes_s10_n100.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 150,
+    "mean_active": 151.54074074074074,
+    "error_pct": 1.0271604938271632,
+    "passed": true,
+    "file": "sim\\routes_s10_n150.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 200,
+    "mean_active": 199.8574074074074,
+    "error_pct": 0.07129629629629619,
+    "passed": true,
+    "file": "sim\\routes_s10_n200.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 250,
+    "mean_active": 255.34444444444443,
+    "error_pct": 2.137777777777774,
+    "passed": true,
+    "file": "sim\\routes_s10_n250.rou.xml"
+  },
+  {
+    "seed": 10,
+    "N": 300,
+    "mean_active": 299.4277777777778,
+    "error_pct": 0.19074074074073147,
+    "passed": true,
+    "file": "sim\\routes_s10_n300.rou.xml"
+  }
+]
