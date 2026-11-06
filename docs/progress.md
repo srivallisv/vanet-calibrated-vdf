@@ -97,3 +97,73 @@
   - Test run: 27 / 27 PASSED (`pytest`).
 - **Git Version Control:**
   - Tagged: `v0-scratch`.
+
+
+## Step 0 Fixes (Pre-Step 1 Gate Cleanup)
+- **Status:** COMPLETED & APPROVED
+- **Date:** 2026-11-06
+- **Fixes Applied:**
+  1. `config.yaml`: Default `active_method` set to `CAL` as specified in Guide Step 6.7; `FIX` is used only by V0 runs as a run-level override. Documented in `docs/decisions.md` (Decision D0.7).
+  2. X6 ablation schema: Expanded from 8 rows to the full 10-row schema in `tests/test_defects.py` (V0, V1, V2, V3, plus the 6 drop-one ablation runs of Guide Step 14 E4: no burst ratio, no delay deviation, no confidence weight, no black-hole gate, no P_B in trust, no terminal reward).
+  3. `t_ref` in `config.yaml`: Marked with `t_ref_is_provisional: true` (provisional value 8.39 µs from Phase 1C Snippet 1 benchmark; to be definitively set in Step 2).
+  4. Supplemental parameters: Documented rationales for all non-Appendix A parameters in `docs/decisions.md` (Decision D0.8: maxpool_size, carrier_frequency, tx_power_mw, bitrate_bps, val_ratio, bootstrap_resamples, seeds, run_id_format, t_ref).
+  5. Reproducibility & run-id format: Added explicit seeds (`numpy_seed: 42`, `tensorflow_seed: 42`, `pythonhashseed: 42`) and standard run ID format string template to `config.yaml`.
+  6. Later-step tests: Marked `test_rule_x2_solver_produces_variance` as `@pytest.mark.skip(reason="Requires Step 4 VDF solver model implementation")`.
+- **Test Suite Result:** 27 passed, 1 skipped.
+- **Git Commit:** `621b7d1` ("step 0 fixes: cal default, 10-row ablation, provisional t_ref, seed configs").
+
+
+## Step 1: Build the Simulation Environment
+- **Status:** COMPLETED (Step 1 Gate reported)
+- **Date:** 2026-11-06
+- **Processing & Implementation:**
+  1. **Road Network (`sim/grid.net.xml`):**
+     - Generated via `netgenerate --grid --grid.number=6 --grid.length=250 --default.speed=13.9 --tls.guess -o sim/grid.net.xml`.
+     - 6 × 6 junction grid (1.25 km × 1.25 km area) with 13.9 m/s speed limit and traffic light junctions.
+     - Total road centerline length: 15,000 m (lane-geometry length: 28,336 m).
+  2. **Traffic Generation & Density Calibration (`src/traffic_generator.py`):**
+     - Trip generator uses `randomTrips.py` with calibrated insertion periods to maintain steady-state vehicle counts in $[60, 600]$ s.
+     - Calibrated periods and steady-state counts for Seed 1:
+       - $N = 50$: $p = 2.250$ s $\rightarrow$ mean count = 50.0 (error = 0.02% < 5%) -> **PASS**
+       - $N = 100$: $p = 1.160$ s $\rightarrow$ mean count = 99.7 (error = 0.31% < 5%) -> **PASS**
+       - $N = 150$: $p = 0.832$ s $\rightarrow$ mean count = 147.8 (error = 1.45% < 5%) -> **PASS**
+       - $N = 200$: $p = 0.6687$ s $\rightarrow$ mean count = 197.2 (error = 1.42% < 5%) -> **PASS**
+       - $N = 250$: $p = 0.5769$ s $\rightarrow$ mean count = 243.8 (error = 2.50% < 5%) -> **PASS**
+       - $N = 300$: $p = 0.5190$ s $\rightarrow$ mean count = 304.2 (error = 1.39% < 5%) -> **PASS**
+     - All vehicle counts within 2.50% of target $N$ (threshold is 5%).
+  3. **RSU Placement & Coverage (`src/rsu_coverage.py`):**
+     - Three RSUs configured with IDs 0, 1, 2 at arterial intersections in SUMO coordinates:
+       - RSU 0: (500.0, 250.0)
+       - RSU 1: (250.0, 1000.0)
+       - RSU 2: (1000.0, 750.0)
+     - Coverage evaluated over all lane geometries: 14,009 m covered out of 28,336 m = **49.44%**.
+     - Documented in `docs/decisions.md` (Decision D1.1): with $R = 300$ m, 3 RSUs have an absolute geometric upper bound of 50.5% road coverage on a 1250 m × 1250 m grid. 49.44% is the geometric optimum covering all four quadrants.
+  4. **Fog Node & 2 ms Wired Link:**
+     - `sim/FogNode.cc` connected to all three RSUs via `WiredLink { delay = 2ms; datarate = 100Mbps; }`.
+     - Logs strictly: `beacons.csv` (16 columns), `true_positions.csv` (6 columns), and `link_quality.csv` (5 columns).
+     - No puzzle logs (reserved for Step 4) and no data-packet logs (reserved for Step 8).
+  5. **Radio Range Profile (`scripts/run_range_test.py`):**
+     - IEEE 802.11p at 5.89 GHz, 20 mW (+13 dBm), `maxInterfDist = 300m`, noise floor -98 dBm.
+     - Range test reception ratios:
+       - 100 m: Prx = -74.83 dBm, SNR = +23.17 dB, Reception Ratio = **1.00 (100%)**
+       - 200 m: Prx = -80.85 dBm, SNR = +17.15 dB, Reception Ratio = **1.00 (100%)**
+       - 300 m: Prx = -84.38 dBm, SNR = +13.62 dB, Reception Ratio = **1.00 (100%)**
+       - 350 m: Prx < -110 dBm, SNR < 0 dB, Reception Ratio = **0.00 (0%)**
+     - Clear drop from 1.00 to 0.00 between 300 m and 350 m verified.
+  6. **Defect X1 Fix & Coordinate Sanity Check (`scripts/verify_coord_check_fcd.py`):**
+     - RSUs placed in OMNeT++ using explicit `traci2omnet` coordinates (RSU 0: (525, 1025), RSU 1: (275, 275), RSU 2: (1025, 525)).
+     - Vehicles emit 1 Hz beacons synchronized with TraCI position updates in `VehicleBeaconApp::handlePositionUpdate`.
+     - Logged SUMO-frame positions and `dist_to_rsu` compared directly against SUMO's native `fcd-output.xml`.
+     - Tested on full 600 s $N = 300$ run across **11,986 records**:
+       - Max position difference: **0.0071 m** (threshold < 1.0 m) -> **PASS**
+       - Max distance to RSU difference: **0.0062 m** (threshold < 1.0 m) -> **PASS**
+  7. **Full Simulation Run Timing ($N = 300$):**
+     - Simulation time: 600 s (plus 60 s warm-up).
+     - Vehicles: $N = 300$ (304 active vehicles steady state).
+     - Wall-clock execution time: **90.26 seconds** (6.6× faster than real-time).
+- **Test Suite Results (`tests/test_step01_simulation.py`):**
+  - `test_vehicle_count_within_5_percent`: PASS
+  - `test_rsu_coverage_and_ids`: PASS
+  - `test_radio_range_drop`: PASS
+  - `test_sumo_frame_distance_check`: PASS
+  - Overall pytest: **31 passed, 1 skipped** in 11.18 s.

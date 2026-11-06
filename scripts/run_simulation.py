@@ -1,0 +1,188 @@
+"""Simulation runner for VANET C1+C2 project.
+
+Drives OMNeT++ / Veins / SUMO headless simulation runs.
+"""
+
+from pathlib import Path
+import argparse
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PYTHON_EXE = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
+LAUNCHD_PY = PROJECT_ROOT / "tools" / "veins-5.3.1" / "bin" / "veins_launchd"
+SUMO_EXE = PROJECT_ROOT / "tools" / "sumo-1.20.0" / "bin" / "sumo.exe"
+OMNET_BASH = PROJECT_ROOT / "tools" / "omnet_bash.cmd"
+
+
+def wait_for_port(port: int = 9999, timeout: float = 10.0) -> bool:
+    """Wait for veins_launchd to listen on the given TCP port."""
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1.0):
+                return True
+        except (socket.timeout, ConnectionRefusedError, OSError):
+            time.sleep(0.3)
+    return False
+
+
+def run_sim(
+    seed: int = 1,
+    n: int = 150,
+    sim_time_s: float = 600.0,
+    run_id: str = None,
+    fcd_output_path: Path = None,
+    port: int = 9999,
+) -> dict:
+    """Execute one simulation run."""
+    if run_id is None:
+        run_id = f"s{seed:02d}_n{n:03d}"
+
+    log_dir = PROJECT_ROOT / "logs" / run_id
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Prepare routes
+    src_rou = PROJECT_ROOT / "sim" / f"routes_s{seed:02d}_n{n:03d}.rou.xml"
+    if not src_rou.exists():
+        from src.traffic_generator import generate_routes_for_run
+        generate_routes_for_run(seed=seed, n=n, output_rou=src_rou)
+
+    dst_rou = PROJECT_ROOT / "sim" / "routes.rou.xml"
+    shutil.copyfile(src_rou, dst_rou)
+
+    # 2. Configure grid.sumo.cfg (with optional FCD output)
+    sumo_cfg = PROJECT_ROOT / "sim" / "grid.sumo.cfg"
+    fcd_xml_tag = ""
+    if fcd_output_path:
+        fcd_posix = str(fcd_output_path.resolve()).replace("\\", "/")
+        fcd_xml_tag = f'<fcd-output value="{fcd_posix}"/>'
+    
+    cfg_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+    <input>
+        <net-file value="grid.net.xml"/>
+        <route-files value="routes.rou.xml"/>
+    </input>
+    <output>
+        {fcd_xml_tag}
+    </output>
+    <time>
+        <begin value="0"/>
+        <end value="{int(sim_time_s + 100)}"/>
+        <step-length value="0.1"/>
+    </time>
+    <processing>
+        <collision.action value="none"/>
+        <time-to-teleport value="-1"/>
+    </processing>
+</configuration>
+"""
+    with open(sumo_cfg, "w", encoding="utf-8") as f:
+        f.write(cfg_content)
+
+    # 3. Update launchd XML
+    launchd_xml = PROJECT_ROOT / "sim" / "grid.launchd.xml"
+    launchd_content = f"""<?xml version="1.0"?>
+<launch>
+    <copy file="grid.net.xml"/>
+    <copy file="routes.rou.xml"/>
+    <copy file="grid.sumo.cfg" type="config"/>
+</launch>
+"""
+    with open(launchd_xml, "w", encoding="utf-8") as f:
+        f.write(launchd_content)
+
+    # 4. Clean previous log files in log_dir
+    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv"]:
+        fpath = log_dir / fname
+        if fpath.exists():
+            fpath.unlink()
+
+    # 5. Start veins_launchd
+    launchd_log = log_dir / "launchd.log"
+    launchd_out = open(launchd_log, "w", encoding="utf-8")
+    launchd_proc = subprocess.Popen(
+        [str(PYTHON_EXE), str(LAUNCHD_PY), "-vv", "-c", str(SUMO_EXE), "-k", "-p", str(port)],
+        stdout=launchd_out,
+        stderr=subprocess.STDOUT,
+    )
+
+    result = {}
+    try:
+        time.sleep(2.0)
+
+        # 6. Run opp_run headless
+        log_dir_posix = str(log_dir).replace("\\", "/")
+        opp_cmd = (
+            f"cd /d/VANET_Journal/sim && "
+            f"opp_run -l ../tools/veins-5.3.1/src/veins -l ./out/clang-release/vanet_sim "
+            f"-n '../tools/veins-5.3.1/src/veins;.' "
+            f"-u Cmdenv -c Default "
+            f"--sim-time-limit={sim_time_s}s "
+            f"--*.fog.logDir='\"{log_dir_posix}\"' "
+            f"--*.node[*].appl.logDir='\"{log_dir_posix}\"' "
+            f"--*.manager.port={port}"
+        )
+
+        t_start = time.time()
+        sim_proc = subprocess.run(
+            ["cmd.exe", "/c", str(OMNET_BASH), opp_cmd],
+            capture_output=True,
+            text=True,
+        )
+        t_elapsed = time.time() - t_start
+
+        # Save run log
+        run_log = log_dir / "sim.log"
+        with open(run_log, "w", encoding="utf-8") as f:
+            f.write(sim_proc.stdout)
+            if sim_proc.stderr:
+                f.write("\n=== STDERR ===\n" + sim_proc.stderr)
+
+        result["returncode"] = sim_proc.returncode
+        result["elapsed_seconds"] = t_elapsed
+        result["run_id"] = run_id
+        result["beacons_exist"] = (log_dir / "beacons.csv").exists()
+        result["true_pos_exist"] = (log_dir / "true_positions.csv").exists()
+        result["lq_exist"] = (log_dir / "link_quality.csv").exists()
+
+        if fcd_output_path and not fcd_output_path.exists():
+            # Check if SUMO outputted fcd inside launchd working directory
+            # veins_launchd runs in a temp dir or sim/
+            temp_fcd = PROJECT_ROOT / "sim" / fcd_output_path.name
+            if temp_fcd.exists():
+                shutil.move(temp_fcd, fcd_output_path)
+
+    finally:
+        launchd_proc.terminate()
+        try:
+            launchd_proc.wait(timeout=3.0)
+        except subprocess.TimeoutExpired:
+            launchd_proc.kill()
+        launchd_out.close()
+
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--N", type=int, default=150)
+    parser.add_argument("--sim-time", type=float, default=600.0)
+    parser.add_argument("--run-id", type=str, default=None)
+    parser.add_argument("--enable-fcd", action="store_true", default=False)
+    args = parser.parse_args()
+
+    fcd_path = None
+    if args.enable_fcd:
+        rid = args.run_id or f"s{args.seed:02d}_n{args.N:03d}"
+        fcd_path = PROJECT_ROOT / "logs" / rid / "fcd_output.xml"
+
+    res = run_sim(seed=args.seed, n=args.N, sim_time_s=args.sim_time, run_id=args.run_id, fcd_output_path=fcd_path)
+    print(f"Run {res['run_id']} finished in {res['elapsed_seconds']:.2f} s with code {res['returncode']}")
+    print(f"Outputs: beacons={res['beacons_exist']}, true_pos={res['true_pos_exist']}, lq={res['lq_exist']}")

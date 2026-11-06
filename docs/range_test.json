@@ -1,0 +1,30 @@
+[
+  {
+    "distance_m": 100.0,
+    "p_rx_dbm": -74.8337781251509,
+    "snr_db": 23.1662218748491,
+    "reception_ratio": 1.0,
+    "status": "RECEIVED (Strong Link)"
+  },
+  {
+    "distance_m": 200.0,
+    "p_rx_dbm": -80.85437803843053,
+    "snr_db": 17.145621961569475,
+    "reception_ratio": 1.0,
+    "status": "RECEIVED (Strong Link)"
+  },
+  {
+    "distance_m": 300.0,
+    "p_rx_dbm": -84.37620321954415,
+    "snr_db": 13.623796780455848,
+    "reception_ratio": 1.0,
+    "status": "RECEIVED (Strong Link)"
+  },
+  {
+    "distance_m": 350.0,
+    "p_rx_dbm": -120.0,
+    "snr_db": -22.0,
+    "reception_ratio": 0.0,
+    "status": "OUT_OF_RANGE (Cutoff at 300m)"
+  }
+]
