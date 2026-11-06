@@ -97,57 +97,93 @@ Requirements to check: at least 30 GB free (the OMNeT++ build needs about 6 to 8
 
 | Tool | Version | Why this version | Location |
 |---|---|---|---|
-| OMNeT++ | **6.0.2** (Windows x86_64 bundle with its MinGW/clang toolchain) | Named in Guide Step 0 | `tools\omnetpp-6.0.2\` |
+| OMNeT++ | **6.0.3** (Windows x86_64 bundle with its MinGW/clang toolchain) | The Guide named 6.0.2, but the Veins download page lists 6.0.3 (not 6.0.2) as working with Veins 5.3.1. 6.0.3 is a bug-fix release of the same 6.0 series. Record this change in `docs/decisions.md`. | `tools\omnetpp-6.0.3\` |
 | SUMO | **1.20.0** (Windows 64-bit zip, not the installer) | Named in Guide Step 0 | `tools\sumo-1.20.0\` |
 | Veins | **5.3.1** (source from github.com/sommer/veins, tag `veins-5.3.1`) | Named in Guide Step 0 | `tools\veins-5.3.1\` |
 | INET | **Not installed by default** | The project uses Veins' own IEEE 802.11p stack (Mac1609_4), so INET is not needed. Install it only if I approve, using the version that the Veins `subprojects/veins_inet` README names for Veins 5.3.1. | — |
-| Python (project) | **3.11.x** | Supported by the pinned TensorFlow on Windows | `tools\python311\` (only if no 3.11 exists) and the venv in `.venv\` |
-| Git | Existing install, otherwise **MinGit** (portable zip) | Needed for version control (Step 0) | `tools\mingit\` |
+| Python (project) | **3.11.9 (already installed)** | Supported by the pinned TensorFlow on Windows | venv in `.venv\` |
+| Git | **Already installed** | Needed for version control (Step 0) | system |
 
-**Compatibility rule.** These versions must work together. The proof is the smoke test in 4.4, not a web page. If the Veins example fails because the TraCI API version of SUMO 1.20.0 is not accepted by Veins 5.3.1, or if Veins 5.3.1 does not build with OMNeT++ 6.0.2:
+**Compatibility rule.** These versions must work together. The proof is the integration test in 4.5, not a web page. If the Veins example fails because the TraCI API version of SUMO 1.20.0 is not accepted by Veins 5.3.1, or if Veins 5.3.1 does not build with OMNeT++ 6.0.3:
 - do **not** patch Veins source code,
 - find the closest SUMO (or OMNeT++ 6.0.x) version that works, test it,
-- report it at GATE A with the exact error, and wait for my approval before you keep the change. Record the final versions in `versions.txt`, because the paper must report what was really used.
+- report it at the current GATE with the exact error, and wait for my approval before you keep the change. Record the final versions in `versions.txt`, because the paper must report what was really used.
 
-### 4.2 Install steps
+### 4.2 Facts from the preflight (Phase 0 is done)
 
-1. **Git.** If `git` is missing, download MinGit (64-bit zip) into `tools\mingit\` and add it to the env scripts. Then `git init` the workspace and make a first commit with `docs/` and `.gitignore`.
+- Python 3.11.9 is already installed (user scope) and `git`, `tar` and `curl` are on PATH. **Do not install Python or Git.** Create the project venv `.venv` with the existing Python 3.11.9.
+- Two stale variables exist in my environment: `SUMO_HOME=C:\VANET_Project\sumo-1.20.0` and `OMNETPP_ROOT=D:\VANET_Tools\omnetpp-6.0.2`. Both folders do not exist. Do not edit them. The env scripts must **override** `SUMO_HOME` and **clear** `OMNETPP_ROOT` before they source OMNeT++'s `setenv`. Add a check that prints the values actually in effect.
+- RAM is 16 GB with about 5 GB free, and the CPU is a laptop i5-1335U (12 threads). Build with **`make -j4`**. If the build fails with an out-of-memory or "cc1plus killed" error, retry with `-j2` before reporting.
+- Windows Defender is on. Builds will be slower. That is expected.
 
-2. **Python 3.11.** If no Python 3.11 is installed, download the official python.org 64-bit installer and install it for the current user only, into the workspace, without changing PATH:
-   `python-3.11.x-amd64.exe /quiet InstallAllUsers=0 TargetDir=<WORKSPACE>\tools\python311 PrependPath=0 Include_launcher=0 Include_test=0`
-   Then create `.venv` with it. Install the packages into `.venv` and pin them in `requirements.txt` (exact versions): numpy, pandas, pyarrow, scipy, scikit-learn, tensorflow (a CPU version that supports Python 3.11 on Windows), matplotlib, pyyaml, pytest, tqdm. Run `pip check`.
+Phase 1 is split into three sub-phases. **Each one ends with a GATE. Do not start the next sub-phase before I write "continue".**
 
-3. **SUMO 1.20.0.** Download `sumo-win64-1.20.0.zip` from the official SUMO release site and extract it to `tools\sumo-1.20.0\`. Set `SUMO_HOME` in the env scripts only. Check: `sumo --version`, `netgenerate --version`, and `python %SUMO_HOME%\tools\randomTrips.py --help` with the venv Python.
+### 4.3 Phase 1A: Download and verify (no extraction, no building)
 
-4. **OMNeT++ 6.0.2.**
-   - Download `omnetpp-6.0.2-windows-x86_64.zip` from the official OMNeT++ GitHub releases. Extract it with `tar -xf` into `tools\` (faster than Expand-Archive).
-   - Before you build, edit `configure.user` to set `WITH_OSG=no` and `WITH_OSGEARTH=no`. Keep Qtenv on. Record the change in `docs/decisions.md`.
-   - OMNeT++ on Windows is built inside its bundled MSYS2 shell, which `mingwenv.cmd` normally opens as a new interactive window. Read `mingwenv.cmd` and the scripts it calls. Work out how to run the same environment **non-interactively** (for example the bundled `bash.exe` with the same `MSYSTEM`/`PATH` settings and `source setenv`). Put this in `tools\omnet_bash.cmd` so that you can run: `tools\omnet_bash.cmd "cd /d/VANET_Journal/tools/omnetpp-6.0.2 && ./configure && make -j<cores>"`.
+Download into `tools\_downloads\` only:
+
+| File | Source |
+|---|---|
+| `omnetpp-6.0.3-windows-x86_64.zip` | github.com/omnetpp/omnetpp/releases (tag `omnetpp-6.0.3`); checksum from omnetpp.org if published |
+| `sumo-win64-1.20.0.zip` | sumo.dlr.de/releases/1.20.0/ (or the eclipse-sumo GitHub release v1_20_0) |
+| `veins-5.3.1.zip` (source of tag `veins-5.3.1`) | github.com/sommer/veins |
+
+For each file:
+1. Use `curl -L --fail -o <file> <url>` and resume (`-C -`) if a download is interrupted.
+2. Compute the SHA-256 (`certutil -hashfile <file> SHA256` or `Get-FileHash`).
+3. If the publisher gives a checksum (SUMO publishes `.sha256` files; the OMNeT++ GitHub release page may list checksums), compare them. If it does not, write "no published checksum" in the table. Never write a checksum you did not compute.
+4. Test the archive without extracting: `tar -tf <file> | Select-Object -First 5` must list files.
+5. Look up and quote the compatibility statements: the Veins 5.3.1 release notes and README (which OMNeT++ and SUMO versions it supports), and the TraCI API version that SUMO 1.20.0 reports. Quote the exact sentences with their URLs in `docs/compatibility.md`. If no source states compatibility, say so. The real proof comes in Phase 1C.
+
+Write `docs/downloads.md`: file name, size, URL, computed SHA-256, published SHA-256 (or "none"), match yes/no, archive test pass/fail.
+
+**GATE A1 (downloads).** Report `docs/downloads.md` and `docs/compatibility.md`, and any doubt about compatibility. Commit (`git commit -m "phase 1A downloads verified"`). The archives themselves are not committed (`tools/` is in `.gitignore`). Wait for my approval.
+
+### 4.4 Phase 1B: Install and build (only after approval of 1A)
+
+1. **Python venv.** `py -3.11 -m venv .venv`. Install into `.venv` and pin exact versions in `requirements.txt`: numpy, pandas, pyarrow, scipy, scikit-learn, tensorflow (a CPU version that supports Python 3.11 on Windows), matplotlib, pyyaml, pytest, tqdm. Run `pip check`.
+2. **SUMO.** `tar -xf tools\_downloads\sumo-win64-1.20.0.zip -C tools\`. Rename the folder to `tools\sumo-1.20.0\` if needed.
+3. **OMNeT++.**
+   - `tar -xf` the zip into `tools\`.
+   - Before building, set `WITH_OSG=no` and `WITH_OSGEARTH=no` in `configure.user`. Keep Qtenv on. Record this in `docs/decisions.md`.
+   - OMNeT++ on Windows is built inside its bundled MSYS2 shell, which `mingwenv.cmd` normally opens as a new interactive window. Read `mingwenv.cmd` and the scripts it calls. Work out how to run the same environment **non-interactively** (for example the bundled `bash.exe` with the same `MSYSTEM`/`PATH` settings and `source setenv`). Put this in `tools\omnet_bash.cmd` so that you can run: `tools\omnet_bash.cmd "cd /d/VANET_Journal/tools/omnetpp-6.0.3 && ./configure && make -j4"`.
    - The first start of `mingwenv.cmd` unpacks the toolchain. If you cannot do that non-interactively, stop and ask me to double-click `mingwenv.cmd` once and tell you when it finishes. Do not work around it.
-   - Run the build in the background with a log. Check: `opp_run -v` and running the `samples/aloha` sample with Cmdenv.
-
-5. **Veins 5.3.1.** Download the `veins-5.3.1` tag archive from github.com/sommer/veins into `tools\veins-5.3.1\`. In the OMNeT++ shell run `./configure && make -j<cores>`. Check that `src\libveins` (DLL) was produced.
-
-6. **veins_launchd.** It starts SUMO for each OMNeT++ run. Start it with the venv Python:
+   - Run the build in the background, log to `logs\install\omnetpp_build.log`, and check the log at intervals. Record the build time.
+4. **Veins.** Extract to `tools\veins-5.3.1\`. In the OMNeT++ shell: `./configure && make -j4`, logged to `logs\install\veins_build.log`. Check that the Veins library (DLL) was produced.
+5. **Environment scripts.** Write `tools\env.ps1`, `tools\env.cmd` and `tools\env.sh` (see rule 4 and the preflight facts above), plus `tools\start_launchd.cmd`:
    `python tools\veins-5.3.1\bin\veins_launchd -vv -c <WORKSPACE>\tools\sumo-1.20.0\bin\sumo.exe`
-   Create `tools\start_launchd.cmd` for this. It listens on localhost port 9999, so Windows Firewall may show a dialog. Tell me to click "Allow" (private networks only) if that happens.
+   It listens on localhost port 9999. If Windows Firewall shows a dialog, tell me to click "Allow" (private networks only).
+6. Write `versions.txt` (every tool and Python package with exact version, source URL and SHA-256; OS, CPU, cores, RAM) and `tools/README.md` (how to rebuild from `tools\_downloads\`).
 
-### 4.3 Write these files
+**GATE A2 (installed).** Report: what was installed where, build times, warnings that matter (not every compiler warning), disk space used by `tools\`, the env variables in effect in a fresh terminal after sourcing `tools\env.ps1`. Commit. Wait for my approval.
 
-- `versions.txt`: every tool and Python package with its exact version, the source URL, the SHA-256 of the archive, the OS and build, CPU, cores and RAM (Guide Step 0.3).
-- `tools/README.md`: how to rebuild the toolchain from `tools\_downloads\` from scratch, step by step.
-- `scripts/check_env.ps1`: one command that runs every check of 4.4 and prints PASS or FAIL for each.
+### 4.5 Phase 1C: Compatibility and integration tests (only after approval of 1B)
 
-### 4.4 Smoke tests (all must pass)
+Write `scripts\check_env.ps1`, which runs every test below from a **fresh** terminal (sourcing `tools\env.ps1` itself) and prints PASS or FAIL with the reason. Save the full output to `docs/env_check.md`.
 
-1. `sumo --version` shows 1.20.0 (or the approved fallback).
-2. `opp_run -v` shows 6.0.2. The `aloha` sample runs in Cmdenv.
-3. **The Veins example works end to end:** start `veins_launchd`, then run `tools\veins-5.3.1\examples\veins` with Cmdenv, headless, for its default scenario. It must connect to SUMO through TraCI, vehicles must move, and `.sca`/`.vec` results must appear. Save the console log to `logs\install\veins_example.log`.
-4. Python: `import numpy, pandas, tensorflow, sklearn, yaml, pyarrow` works in `.venv`. TensorFlow prints its version and runs a small CPU computation.
-5. Guide Appendix D Snippet 1 (benchmark) runs and prints a time per squaring with a repeat spread below 10 percent. Save the output to `docs/benchmark_<DEVICE_NAME>.txt`.
-6. Guide Appendix D Snippet 2 prints slope 0.04, intercept 0, speed estimate 0.5, genuine-M score 0, Sybil-M score 0.95 and slowdown ratio 2.
+**Each tool alone**
+1. `sumo --version` reports 1.20.0. `netgenerate --version` works. `python %SUMO_HOME%\tools\randomTrips.py --help` works with the venv Python.
+2. `opp_run -v` reports 6.0.3. The `samples\aloha` sample runs with Cmdenv (`-u Cmdenv`) and writes results.
+3. The Veins library loads: `opp_run -l <veins lib> -n <veins src>` prints no load error.
 
-**GATE A.** Report the versions actually installed, any compatibility fallback, the smoke-test results, the time the OMNeT++ build took, and the disk space used. Commit (`git commit -m "toolchain installed"`). Wait.
+**Tools working together (the real compatibility proof)**
+4. Start `veins_launchd`, then run `tools\veins-5.3.1\examples\veins` with Cmdenv, headless, with its default configuration. PASS only if all of these hold, checked from the log and results:
+   - the TraCI connection is opened and the SUMO and TraCI API versions are printed (record them),
+   - no "unsupported TraCI API version" or similar error,
+   - vehicles are inserted and their positions change over simulated time,
+   - the run ends normally and `.sca`/`.vec` files are written.
+   Save the log to `logs\install\veins_example.log`.
+5. Repeat test 4 a second time to show it is repeatable (same seed gives the same scalar results).
+6. Coordinate sanity (preparing defect X1): during the Veins example, take one vehicle at one time, read its SUMO position through TraCI and its OMNeT++ position, convert with Veins' own conversion, and confirm they agree within 1 m. A small temporary test module or the existing example's log output is fine. Do not modify Veins source files.
+
+**Python and the Guide's code**
+7. `import numpy, pandas, tensorflow, sklearn, yaml, pyarrow` works in `.venv`. TensorFlow prints its version and runs a small CPU computation. A tiny Keras model with the Guide's Step 12 architecture (input 7 × 29, two sigmoid outputs) reports exactly **40,930** trainable parameters, and with input 7 × 23 and one output exactly **39,745**.
+8. Guide Appendix D Snippet 1 (benchmark) runs and reports a repeat spread below 10 percent. Save it to `docs/benchmark_<DEVICE_NAME>.txt`.
+9. Guide Appendix D Snippet 2 prints slope 0.04, intercept 0, speed estimate 0.5, genuine-M score 0, Sybil-M score 0.95 and slowdown ratio 2.
+
+**If something fails**, follow the compatibility rule in 4.1: do not patch Veins, find the closest working version, show me the exact error and the proposed change, and wait.
+
+**GATE A3 (compatible and working together).** Report `docs/env_check.md` with every test PASS or FAIL, the TraCI and SUMO versions seen in the log, and the final versions in `versions.txt`. Commit and tag `toolchain-ok`. **Part II (the project itself) starts only after I approve this gate.**
 
 ---
 
@@ -247,4 +283,3 @@ Follow Guide Part 2 step by step. For each step: read its Input, Processing, Out
 - Do not invent data, columns, results or tool versions. Do not report a test as passed without running it.
 - Do not change a Guide formula, parameter or threshold without writing the reason in `docs/decisions.md` and getting my approval at the next gate.
 - Do not continue past a GATE without my "continue".
-
