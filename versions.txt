@@ -7,19 +7,79 @@
 - Storage: Drive D: (NTFS), 290 GB available
 - Workspace: D:\VANET_Journal (no spaces)
 
-## Toolchain Status & Archive Manifest (Saved in tools\_downloads\)
-| Tool | Target Version | Installation Status | Archive Filename | Size (Bytes) | Computed SHA-256 | Published SHA-256 | Match Status | Source URL | Integrity Test |
-|---|---|---|---|---|---|---|---|---|---|
-| OMNeT++ | 6.0.3 | downloaded, not yet installed | omnetpp-6.0.3-windows-x86_64.zip | 887,262,955 | 4e770434708603b914adab742a9c02d6423edd2bfba7070cecfa541b7e2c7936 | no published checksum | no published checksum (MD5 matches official 67027c1cc8f5938386ec4c78de01a8f7) | https://github.com/omnetpp/omnetpp/releases/download/omnetpp-6.0.3/omnetpp-6.0.3-windows-x86_64.zip | PASS (18,248 files verified) |
-| SUMO | 1.20.0 | downloaded, not yet installed | sumo-win64-1.20.0.zip | 122,830,549 | ADB43702A011050C62794EA4F4520BA02134EBF328357B938513F32592882621 | ADB43702A011050C62794EA4F4520BA02134EBF328357B938513F32592882621 | EXACT MATCH | https://sumo.dlr.de/releases/1.20.0/sumo-win64-1.20.0.zip | PASS (3,700 files verified) |
-| Veins | 5.3.1 | downloaded, not yet installed | veins-5.3.1.zip | 2,286,258 | 96C2C7CEC948F882498CDC5CAFD579CD861E19C1CD1531A2C354674716527E88 | no published checksum | no published checksum | https://github.com/sommer/veins/archive/refs/tags/veins-5.3.1.zip | PASS (591 files verified) |
-| OMNeT++ | 6.0.2 | not used (superseded by 6.0.3) | omnetpp-6.0.2-windows-x86_64.zip | 885,140,187 | 0F277D39201F09742D1DFB8BE28E2D7B27E1A5799A5D8EDE094E75C97AB03DE5 | no published checksum | no published checksum (MD5 matches official 374503dc78eec03836f875a001f8e776) | https://github.com/omnetpp/omnetpp/releases/download/omnetpp-6.0.2/omnetpp-6.0.2-windows-x86_64.zip | PASS (17,033 files verified) |
+## Installed Toolchain Components (Phase 1B Completed)
+| Tool | Version | Installation Location | Status | Build Mode | Build Time | Result Artifacts |
+|---|---|---|---|---|---|---|
+| **OMNeT++** | 6.0.3 | `tools\omnetpp-6.0.3\` | Installed & Built | `make -j4` (Clang 14.0.6, Qtenv enabled, OSG disabled) | 00:10:18 (618 s) | `opp_run.exe`, `liboppscave.dll`, `opp_nedtool.exe` |
+| **SUMO** | 1.20.0 | `tools\sumo-1.20.0\` | Installed (Extracted) | Official MSVC 64-bit portable release | N/A (Prebuilt) | `bin\sumo.exe`, `bin\netgenerate.exe`, `tools\randomTrips.py` |
+| **Veins** | 5.3.1 | `tools\veins-5.3.1\` | Installed & Built | `make -j4` against OMNeT++ 6.0.3 | 00:02:26 (146 s) | `src\libveins.dll`, `src\libveins_dbg.dll` |
+| **Python** | 3.11.9 | `.venv\` (Project virtualenv) | Installed & Verified | Host Python 3.11.9 base | N/A | Virtual environment at `.venv\` |
 
-## Version Decision Note
-- **Decision D0.5:** OMNeT++ changed from 6.0.2 (named in the Guide) to 6.0.3 because the Veins 5.3.1 download page lists 6.0.3, not 6.0.2, as working.
+## Toolchain Archive Manifest (Preserved in tools\_downloads\)
+| Tool | Version | Archive Filename | Size (Bytes) | Computed SHA-256 | Published SHA-256 | Source URL | Integrity Test |
+|---|---|---|---|---|---|---|---|
+| OMNeT++ | 6.0.3 | `omnetpp-6.0.3-windows-x86_64.zip` | 887,262,955 | `4e770434708603b914adab742a9c02d6423edd2bfba7070cecfa541b7e2c7936` | no published checksum (MD5 matches official `67027c1cc8f5938386ec4c78de01a8f7`) | https://github.com/omnetpp/omnetpp/releases/download/omnetpp-6.0.3/omnetpp-6.0.3-windows-x86_64.zip | PASS (18,248 files) |
+| SUMO | 1.20.0 | `sumo-win64-1.20.0.zip` | 122,830,549 | `adb43702a011050c62794ea4f4520ba02134ebf328357b938513f32592882621` | `adb43702a011050c62794ea4f4520ba02134ebf328357b938513f32592882621` (EXACT MATCH) | https://sumo.dlr.de/releases/1.20.0/sumo-win64-1.20.0.zip | PASS (3,700 files) |
+| Veins | 5.3.1 | `veins-5.3.1.zip` | 2,286,258 | `96c2c7cec948f882498cdc5cafd579cd861e19c1cd1531a2c354674716527e88` | no published checksum | https://github.com/sommer/veins/archive/refs/tags/veins-5.3.1.zip | PASS (591 files) |
+| OMNeT++ | 6.0.2 | `omnetpp-6.0.2-windows-x86_64.zip` | 885,140,187 | `0f277d39201f09742d1dfb8be28e2d7b27e1a5799a5d8ede094e75c97ab03de5` | no published checksum (MD5 matches official `374503dc78eec03836f875a001f8e776`) | https://github.com/omnetpp/omnetpp/releases/download/omnetpp-6.0.2/omnetpp-6.0.2-windows-x86_64.zip | PASS (not used) |
+
+## Pinned Python Packages (.venv)
+- `absl-py==2.5.1`
+- `astunparse==1.6.3`
+- `certifi==2026.10.23`
+- `charset-normalizer==3.5.2`
+- `cloudpickle==3.1.2`
+- `colorama==0.4.6`
+- `contourpy==1.3.3`
+- `cycler==0.12.1`
+- `flatbuffers==25.12.19`
+- `fonttools==4.68.0`
+- `gast==0.7.0`
+- `google-pasta==0.2.0`
+- `grpcio==1.85.1`
+- `h5py==3.14.0`
+- `idna==3.20`
+- `iniconfig==2.3.1`
+- `joblib==1.6.0`
+- `keras==3.15.1`
+- `kiwisolver==1.5.1`
+- `libclang==18.1.1`
+- `markdown-it-py==4.2.0`
+- `matplotlib==3.11.2`
+- `mdurl==0.1.2`
+- `ml_dtypes==0.6.0`
+- `namex==0.1.0`
+- `narwhals==2.28.0`
+- `numpy==2.4.6`
+- `opt_einsum==3.4.0`
+- `optree==0.20.0`
+- `packaging==26.3`
+- `pandas==3.1.1`
+- `pillow==13.0.0`
+- `pluggy==1.7.0`
+- `protobuf==7.36.2`
+- `pyarrow==26.0.1`
+- `Pygments==2.21.0`
+- `pyparsing==3.3.3`
+- `pytest==9.2.0`
+- `python-dateutil==4.0.0`
+- `PyYAML==6.0.3`
+- `requests==2.34.2`
+- `rich==15.0.0`
+- `scikit-learn==1.9.1`
+- `scipy==1.17.1`
+- `six==1.17.0`
+- `tensorflow==2.21.0`
+- `termcolor==3.3.0`
+- `threadpoolctl==3.8.0`
+- `tqdm==4.70.1`
+- `typing_extensions==4.16.0`
+- `tzdata==2026.6`
+- `urllib3==2.8.0`
+- `wrapt==2.5.2`
 
 ## Installed Host Tools (Available on Host System)
-- Python: 3.11.9 (at C:\Users\SRIVALLI\AppData\Local\Programs\Python\Python311\python.exe) - installed (host system)
-- Git: 2.45.2.windows.1 (at C:\Program Files\Git\cmd\git.exe) - installed (host system)
-- Tar: bsdtar 3.5.2 (at C:\WINDOWS\system32\tar.exe) - installed (host system)
-- Curl: curl 8.4.0 (at C:\WINDOWS\system32\curl.exe) - installed (host system)
+- Python: 3.11.9 (at `C:\Users\SRIVALLI\AppData\Local\Programs\Python\Python311\python.exe`)
+- Git: 2.45.2.windows.1 (at `C:\Program Files\Git\cmd\git.exe`)
+- Tar: bsdtar 3.5.2 (at `C:\WINDOWS\system32\tar.exe`)
+- Curl: curl 8.4.0 (at `C:\WINDOWS\system32\curl.exe`)
