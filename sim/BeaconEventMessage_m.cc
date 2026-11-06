@@ -186,6 +186,8 @@ void BeaconEventMessage::copy(const BeaconEventMessage& other)
     this->claimedHeading = other.claimedHeading;
     this->distToRsu = other.distToRsu;
     this->rssiDbm = other.rssiDbm;
+    this->posTime = other.posTime;
+    this->sequenceNumber = other.sequenceNumber;
     this->receptionTime = other.receptionTime;
 }
 
@@ -201,6 +203,8 @@ void BeaconEventMessage::parsimPack(omnetpp::cCommBuffer *b) const
     doParsimPacking(b,this->claimedHeading);
     doParsimPacking(b,this->distToRsu);
     doParsimPacking(b,this->rssiDbm);
+    doParsimPacking(b,this->posTime);
+    doParsimPacking(b,this->sequenceNumber);
     doParsimPacking(b,this->receptionTime);
 }
 
@@ -216,6 +220,8 @@ void BeaconEventMessage::parsimUnpack(omnetpp::cCommBuffer *b)
     doParsimUnpacking(b,this->claimedHeading);
     doParsimUnpacking(b,this->distToRsu);
     doParsimUnpacking(b,this->rssiDbm);
+    doParsimUnpacking(b,this->posTime);
+    doParsimUnpacking(b,this->sequenceNumber);
     doParsimUnpacking(b,this->receptionTime);
 }
 
@@ -309,6 +315,26 @@ void BeaconEventMessage::setRssiDbm(double rssiDbm)
     this->rssiDbm = rssiDbm;
 }
 
+double BeaconEventMessage::getPosTime() const
+{
+    return this->posTime;
+}
+
+void BeaconEventMessage::setPosTime(double posTime)
+{
+    this->posTime = posTime;
+}
+
+int BeaconEventMessage::getSequenceNumber() const
+{
+    return this->sequenceNumber;
+}
+
+void BeaconEventMessage::setSequenceNumber(int sequenceNumber)
+{
+    this->sequenceNumber = sequenceNumber;
+}
+
 ::omnetpp::simtime_t BeaconEventMessage::getReceptionTime() const
 {
     return this->receptionTime;
@@ -333,6 +359,8 @@ class BeaconEventMessageDescriptor : public omnetpp::cClassDescriptor
         FIELD_claimedHeading,
         FIELD_distToRsu,
         FIELD_rssiDbm,
+        FIELD_posTime,
+        FIELD_sequenceNumber,
         FIELD_receptionTime,
     };
   public:
@@ -400,7 +428,7 @@ const char *BeaconEventMessageDescriptor::getProperty(const char *propertyName) 
 int BeaconEventMessageDescriptor::getFieldCount() const
 {
     omnetpp::cClassDescriptor *base = getBaseClassDescriptor();
-    return base ? 10+base->getFieldCount() : 10;
+    return base ? 12+base->getFieldCount() : 12;
 }
 
 unsigned int BeaconEventMessageDescriptor::getFieldTypeFlags(int field) const
@@ -421,9 +449,11 @@ unsigned int BeaconEventMessageDescriptor::getFieldTypeFlags(int field) const
         FD_ISEDITABLE,    // FIELD_claimedHeading
         FD_ISEDITABLE,    // FIELD_distToRsu
         FD_ISEDITABLE,    // FIELD_rssiDbm
+        FD_ISEDITABLE,    // FIELD_posTime
+        FD_ISEDITABLE,    // FIELD_sequenceNumber
         FD_ISEDITABLE,    // FIELD_receptionTime
     };
-    return (field >= 0 && field < 10) ? fieldTypeFlags[field] : 0;
+    return (field >= 0 && field < 12) ? fieldTypeFlags[field] : 0;
 }
 
 const char *BeaconEventMessageDescriptor::getFieldName(int field) const
@@ -444,9 +474,11 @@ const char *BeaconEventMessageDescriptor::getFieldName(int field) const
         "claimedHeading",
         "distToRsu",
         "rssiDbm",
+        "posTime",
+        "sequenceNumber",
         "receptionTime",
     };
-    return (field >= 0 && field < 10) ? fieldNames[field] : nullptr;
+    return (field >= 0 && field < 12) ? fieldNames[field] : nullptr;
 }
 
 int BeaconEventMessageDescriptor::findField(const char *fieldName) const
@@ -462,7 +494,9 @@ int BeaconEventMessageDescriptor::findField(const char *fieldName) const
     if (strcmp(fieldName, "claimedHeading") == 0) return baseIndex + 6;
     if (strcmp(fieldName, "distToRsu") == 0) return baseIndex + 7;
     if (strcmp(fieldName, "rssiDbm") == 0) return baseIndex + 8;
-    if (strcmp(fieldName, "receptionTime") == 0) return baseIndex + 9;
+    if (strcmp(fieldName, "posTime") == 0) return baseIndex + 9;
+    if (strcmp(fieldName, "sequenceNumber") == 0) return baseIndex + 10;
+    if (strcmp(fieldName, "receptionTime") == 0) return baseIndex + 11;
     return base ? base->findField(fieldName) : -1;
 }
 
@@ -484,9 +518,11 @@ const char *BeaconEventMessageDescriptor::getFieldTypeString(int field) const
         "double",    // FIELD_claimedHeading
         "double",    // FIELD_distToRsu
         "double",    // FIELD_rssiDbm
+        "double",    // FIELD_posTime
+        "int",    // FIELD_sequenceNumber
         "omnetpp::simtime_t",    // FIELD_receptionTime
     };
-    return (field >= 0 && field < 10) ? fieldTypeStrings[field] : nullptr;
+    return (field >= 0 && field < 12) ? fieldTypeStrings[field] : nullptr;
 }
 
 const char **BeaconEventMessageDescriptor::getFieldPropertyNames(int field) const
@@ -578,6 +614,8 @@ std::string BeaconEventMessageDescriptor::getFieldValueAsString(omnetpp::any_ptr
         case FIELD_claimedHeading: return double2string(pp->getClaimedHeading());
         case FIELD_distToRsu: return double2string(pp->getDistToRsu());
         case FIELD_rssiDbm: return double2string(pp->getRssiDbm());
+        case FIELD_posTime: return double2string(pp->getPosTime());
+        case FIELD_sequenceNumber: return long2string(pp->getSequenceNumber());
         case FIELD_receptionTime: return simtime2string(pp->getReceptionTime());
         default: return "";
     }
@@ -604,6 +642,8 @@ void BeaconEventMessageDescriptor::setFieldValueAsString(omnetpp::any_ptr object
         case FIELD_claimedHeading: pp->setClaimedHeading(string2double(value)); break;
         case FIELD_distToRsu: pp->setDistToRsu(string2double(value)); break;
         case FIELD_rssiDbm: pp->setRssiDbm(string2double(value)); break;
+        case FIELD_posTime: pp->setPosTime(string2double(value)); break;
+        case FIELD_sequenceNumber: pp->setSequenceNumber(string2long(value)); break;
         case FIELD_receptionTime: pp->setReceptionTime(string2simtime(value)); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'BeaconEventMessage'", field);
     }
@@ -628,6 +668,8 @@ omnetpp::cValue BeaconEventMessageDescriptor::getFieldValue(omnetpp::any_ptr obj
         case FIELD_claimedHeading: return pp->getClaimedHeading();
         case FIELD_distToRsu: return pp->getDistToRsu();
         case FIELD_rssiDbm: return pp->getRssiDbm();
+        case FIELD_posTime: return pp->getPosTime();
+        case FIELD_sequenceNumber: return pp->getSequenceNumber();
         case FIELD_receptionTime: return pp->getReceptionTime().dbl();
         default: throw omnetpp::cRuntimeError("Cannot return field %d of class 'BeaconEventMessage' as cValue -- field index out of range?", field);
     }
@@ -654,6 +696,8 @@ void BeaconEventMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int fi
         case FIELD_claimedHeading: pp->setClaimedHeading(value.doubleValue()); break;
         case FIELD_distToRsu: pp->setDistToRsu(value.doubleValue()); break;
         case FIELD_rssiDbm: pp->setRssiDbm(value.doubleValue()); break;
+        case FIELD_posTime: pp->setPosTime(value.doubleValue()); break;
+        case FIELD_sequenceNumber: pp->setSequenceNumber(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_receptionTime: pp->setReceptionTime(value.doubleValue()); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'BeaconEventMessage'", field);
     }

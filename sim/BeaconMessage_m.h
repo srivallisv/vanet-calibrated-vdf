@@ -39,6 +39,7 @@ namespace vanet_c1c2 {
  *     double claimedY;
  *     double claimedSpeed;
  *     double claimedHeading;
+ *     double posTime;
  *     simtime_t beaconTime;
  *     int sequenceNumber;
  * }
@@ -53,6 +54,7 @@ class BeaconMessage : public ::omnetpp::cPacket
     double claimedY = 0;
     double claimedSpeed = 0;
     double claimedHeading = 0;
+    double posTime = 0;
     ::omnetpp::simtime_t beaconTime = SIMTIME_ZERO;
     int sequenceNumber = 0;
 
@@ -88,6 +90,9 @@ class BeaconMessage : public ::omnetpp::cPacket
 
     virtual double getClaimedHeading() const;
     virtual void setClaimedHeading(double claimedHeading);
+
+    virtual double getPosTime() const;
+    virtual void setPosTime(double posTime);
 
     virtual ::omnetpp::simtime_t getBeaconTime() const;
     virtual void setBeaconTime(::omnetpp::simtime_t beaconTime);

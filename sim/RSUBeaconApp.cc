@@ -60,6 +60,8 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         evt->setClaimedHeading(bmsg->getClaimedHeading());
         evt->setDistToRsu(distToRsu);
         evt->setRssiDbm(rssiDbm);
+        evt->setPosTime(bmsg->getPosTime());
+        evt->setSequenceNumber(bmsg->getSequenceNumber());
         evt->setReceptionTime(simTime());
 
         send(evt, "toFog$o");

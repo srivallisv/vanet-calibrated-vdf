@@ -98,7 +98,7 @@ def run_sim(
         f.write(launchd_content)
 
     # 4. Clean previous log files in log_dir
-    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "v2v_receptions.csv", "stats.sca"]:
+    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "v2v_receptions.csv", "v2v_snapshots.csv", "v2v_summary.txt", "stats.sca"]:
         fpath = log_dir / fname
         if fpath.exists():
             fpath.unlink()
@@ -155,6 +155,7 @@ def run_sim(
         result["true_pos_exist"] = (log_dir / "true_positions.csv").exists()
         result["lq_exist"] = (log_dir / "link_quality.csv").exists()
         result["v2v_exist"] = (log_dir / "v2v_receptions.csv").exists()
+        result["v2v_snap_exist"] = (log_dir / "v2v_snapshots.csv").exists()
 
         temp_sca = PROJECT_ROOT / "sim" / "stats.sca"
         if temp_sca.exists():

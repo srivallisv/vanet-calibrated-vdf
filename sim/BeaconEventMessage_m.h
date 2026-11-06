@@ -40,6 +40,8 @@ namespace vanet_c1c2 {
  *     double claimedHeading;
  *     double distToRsu;
  *     double rssiDbm;
+ *     double posTime;
+ *     int sequenceNumber;
  *     simtime_t receptionTime;
  * }
  * </pre>
@@ -56,6 +58,8 @@ class BeaconEventMessage : public ::omnetpp::cPacket
     double claimedHeading = 0;
     double distToRsu = 0;
     double rssiDbm = 0;
+    double posTime = 0;
+    int sequenceNumber = 0;
     ::omnetpp::simtime_t receptionTime = SIMTIME_ZERO;
 
   private:
@@ -99,6 +103,12 @@ class BeaconEventMessage : public ::omnetpp::cPacket
 
     virtual double getRssiDbm() const;
     virtual void setRssiDbm(double rssiDbm);
+
+    virtual double getPosTime() const;
+    virtual void setPosTime(double posTime);
+
+    virtual int getSequenceNumber() const;
+    virtual void setSequenceNumber(int sequenceNumber);
 
     virtual ::omnetpp::simtime_t getReceptionTime() const;
     virtual void setReceptionTime(::omnetpp::simtime_t receptionTime);

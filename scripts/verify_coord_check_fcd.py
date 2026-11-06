@@ -47,12 +47,19 @@ def verify_sumo_fcd_distance(
     # Spot-check rows from beacons log
     comparisons = []
     for idx, row in df_beacons.iterrows():
-        # SUMO FCD output timesteps index the beginning of each 0.1s simulation step interval (t - 0.1)
-        t_beacon = round(float(row["t"]) - 0.1, 1)
         vid = str(row["phys_id"]).strip()
         if vid.endswith(".0"):
             vid = vid[:-2]
-        key = (t_beacon, vid)
+
+        if "pos_time" in row:
+            t_sample = float(row["pos_time"])
+            # In SUMO FCD output, timesteps index the beginning of each 0.1s simulation step interval (t - 0.1)
+            key = (round(t_sample - 0.1, 1), vid)
+            if key not in fcd_data:
+                key = (round(t_sample, 1), vid)
+        else:
+            t_beacon = round(float(row["t"]) - 0.1, 1)
+            key = (t_beacon, vid)
 
         if key in fcd_data:
             sumo_x, sumo_y = fcd_data[key]

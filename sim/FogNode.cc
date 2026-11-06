@@ -35,7 +35,7 @@ void FogNode::initLoggers()
 
     beaconLog.open(bPath, std::ios::out | std::ios::app);
     if (needBHeader && beaconLog.is_open()) {
-        beaconLog << "t,identity_id,phys_id,rsu_id,claimed_x,claimed_y,claimed_speed,claimed_heading,dist_to_rsu,rssi_dbm,beacon_interval,pos_jump,heading_change,neighbor_count,rsu_density,mean_area_speed\n";
+        beaconLog << "t,pos_time,identity_id,phys_id,seq_num,rsu_id,claimed_x,claimed_y,claimed_speed,claimed_heading,dist_to_rsu,rssi_dbm,beacon_interval,pos_jump,heading_change,neighbor_count,rsu_density,mean_area_speed\n";
     }
 
     std::string lPath = logDir + "/link_quality.csv";
@@ -126,8 +126,10 @@ void FogNode::handleMessage(cMessage* msg)
     if (beaconLog.is_open()) {
         beaconLog << std::fixed << std::setprecision(4)
                   << t << ","
+                  << evt->getPosTime() << ","
                   << id << ","
                   << phys << ","
+                  << evt->getSequenceNumber() << ","
                   << rsu << ","
                   << x << ","
                   << y << ","

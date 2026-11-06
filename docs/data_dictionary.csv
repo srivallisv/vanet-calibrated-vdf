@@ -5,6 +5,8 @@ N,Identification,Target network vehicle density,config.simulation.n_values,meta,
 rho,Identification,Attacker ratio (share of compromised vehicles),config.attackers.rho_values,meta,ratio,"[0.05, 0.30]"
 mix_id,Identification,Hardware device mix identifier,Mix-0 | Mix-1 | Mix-2,meta,string,"Mix-0, Mix-1, Mix-2"
 t,Identification,Simulation timestamp of the beacon event,simTime() in seconds,meta,s,"[60.0, 600.0]"
+pos_time,Identification,SUMO mobility sample time of the claimed position,last TraCI position update timestamp,meta,s,"[0.0, 600.0]"
+seq_num,Identification,Sequential beacon sequence number emitted by vehicle,"0, 1, 2, ...",meta,integer,"[0, inf)"
 phys_id,Identification,Physical vehicle identifier (unique hardware radio),SUMO vehicle ID / physical node ID,meta,string,alphanumeric
 identity_id,Identification,Beacon pseudonym identity (k per physical vehicle for Sybil),Pseudonym assigned by CA,meta,string,alphanumeric
 rsu_id,Identification,Serving roadside unit ID that received the beacon best,"arg min distance or best RSSI among RSUs {0, 1, 2}",meta,integer,"{0, 1, 2}"

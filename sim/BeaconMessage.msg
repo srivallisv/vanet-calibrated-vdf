@@ -14,6 +14,7 @@ packet BeaconMessage {
     double claimedY;
     double claimedSpeed;
     double claimedHeading;
+    double posTime;
     simtime_t beaconTime;
     int sequenceNumber;
 }

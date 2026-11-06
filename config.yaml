@@ -20,6 +20,9 @@ simulation:
   sim_time: 600.0                     # Total simulation time in seconds
   warmup_time: 60.0                   # Warm-up period in seconds (excluded from dataset)
   beacon_interval: 1.0                # Nominal beacon interval in seconds
+  beacon_jitter_max: 0.005            # Maximum random per-beacon jitter in seconds (0 to 5 ms)
+  v2v_snapshot_period: 5.0            # Snapshot period in seconds for neighbour table
+  log_full_v2v_receptions: false      # Full raw V2V reception logging switch (debug only)
 
   # PHY/MAC Radio Settings (IEEE 802.11p at 5.89 GHz)
   radio_range: 300.0                  # Nominal communication range in meters

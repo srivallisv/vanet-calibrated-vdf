@@ -14,6 +14,8 @@ packet BeaconEventMessage {
     double claimedHeading;
     double distToRsu;
     double rssiDbm;
+    double posTime;
+    int sequenceNumber;
     simtime_t receptionTime;
 }
 

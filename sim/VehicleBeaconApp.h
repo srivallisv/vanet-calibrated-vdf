@@ -3,27 +3,56 @@
 #include "veins/modules/application/ieee80211p/DemoBaseApplLayer.h"
 #include "veins/modules/mobility/traci/TraCIMobility.h"
 #include "BeaconMessage_m.h"
+#include <deque>
+#include <map>
 #include <fstream>
 #include <string>
 
 namespace vanet_c1c2 {
 
+struct NeighbourRecord {
+    int lastSeqNum = -1;
+    double lastRxPower = -100.0;
+    double lastDist = 0.0;
+    simtime_t lastSeenTime = 0.0;
+    std::deque<bool> recentBeacons; // max 10 entries (true = received, false = missed)
+};
+
 class VehicleBeaconApp : public veins::DemoBaseApplLayer {
 protected:
-    simtime_t nextBeaconTime;
+    cMessage* beaconTimer = nullptr;
+    cMessage* snapshotTimer = nullptr;
+
     double beaconInterval;
+    double v2vSnapshotPeriod;
+    bool logFullV2V;
     int seqNum;
     std::string physId;
     std::string logDir;
+
+    bool hasPosition;
+    simtime_t lastPosTime;
+    veins::TraCICoord lastSumoPos;
+    double lastSpeed;
+    double lastHeading;
+
+    std::map<std::string, NeighbourRecord> neighbourTable;
+
     static std::ofstream truePosLog;
     static bool logInitialized;
     static std::ofstream v2vLog;
     static bool v2vLogInitialized;
+    static std::ofstream v2vSnapshotLog;
+    static bool v2vSnapshotLogInitialized;
     static std::string activeLogDir;
+    static unsigned long long totalBeaconsSent;
+    static unsigned long long totalV2VReceptions;
 
     void initLogger();
-    void logTruePosition(double t, const std::string& id, double x, double y, double speed, double heading);
+    void logTruePosition(double t, double posTime, const std::string& id, int seq, double x, double y, double speed, double heading);
     void logV2VReception(double t, const std::string& rxId, const std::string& txId, double dist, double rxPower);
+    void logV2VSnapshot(double t, const std::string& vehId, const std::string& neighbourId, double lq, double rxPower, double dist);
+    void writeV2VSnapshots();
     void sendBeacon();
 
 public:
