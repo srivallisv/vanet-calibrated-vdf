@@ -10,7 +10,7 @@
 
 ```
 Read docs/ANTIGRAVITY_PROMPT.md completely, then read docs/VANET_C1C2_Implementation_Guide.md completely.
-Follow ANTIGRAVITY_PROMPT.md exactly. Start with Phase 0. Stop at every GATE and wait for my reply.
+Follow ANTIGRAVITY_PROMPT.md exactly. Stop at every GATE and wait for my reply.
 ```
 
 ---
@@ -260,17 +260,37 @@ Follow Guide Part 2 step by step. For each step: read its Input, Processing, Out
 - Logging: write the raw CSV logs of Steps 1, 4, 5 and 8 directly from the modules (beacons, vdf_events, calibration, hops, link quality, true positions). Detection, trust, blacklisting and routing run **offline in Python**, not in the simulation (decision D2).
 - One run is driven by `scripts/run_one.py --seed --N --rho --mix --scenario --p`. It writes the SUMO routes, the ini section and the run id of Step 16, and checks the vehicle-count rule (within 5 percent of N).
 
-**Phases and gates:**
+**One step at a time (strict rule).**
 
-| Phase | Guide steps | GATE: show me |
-|---|---|---|
-| 2 | Step 0 in from-scratch mode (Section 5A): repository, `versions.txt`, `config.yaml`, seeds, `defects.md` | **GATE B:** config.yaml complete and checked against Appendix A; the 23 base columns of Section 5A written into the data-dictionary generator; the no-hard-coded-parameters test passing. |
-| 3 | Steps 1, 2, 3 | **GATE C:** grid network, RSU coverage %, range test table (100/200/300/350 m), vehicle counts per N, the 1 m distance check, device_classes.csv, attackers.csv sample. **Time one run at N = 300** and report it. |
-| 4 | Steps 4, 5, 6, 7 (C1 and Layer 1) | **GATE D:** Ta against T plot, Ta by class, the calibration error table (median \|err_v\| by class), the four-method scores under Mix-0 and Mix-2, Layer-1 score ranges, the regression check of Step 7. |
-| 5 | Steps 8, 9 (C2) | **GATE E:** packet accounting (the four outcomes add up), honest-run FR against LQ² plot and decision, BH score against n_j for p = 1 and p = 0.3, n_j histogram. |
-| 6 | Pilot, then Steps 10 and 11 | **GATE F:** a pilot on one seed and N = 150. data_dictionary.csv, manifest with SHA-256, 20 rows traced to log lines, leakage_report.md, array shapes n × 7 × 29. **Estimate the total campaign time** from the measured run time and the core count, and propose how many runs to execute in parallel. Do not launch the full campaigns before I approve. |
-| 7 | Campaigns A to G, then Steps 12 and 13 | **GATE G:** parameter count 40,930, thresholds from validation only, FPR by device class; routing environment checks (no-attack PDR near 1, R1 falls with ρ·p, R4 learning curve). |
-| 8 | Steps 14, 15, 16 | **GATE H:** all result tables E1 to E6 (mean ± SD and 95% CI over seeds, Wilcoxon + Holm), figures at 300 dpi, the one-command rebuild, and the test suite passing on a fresh clone. |
+You never run the whole project, and you never move on by yourself. Part II runs **one Guide step at a time, and only the step I name**:
+
+1. I write, for example, "Execute Step 1". You execute **only that step**: its Processing, its Output, and its "Done when" tests.
+2. When the step is finished (or blocked), you stop and report a **step gate**: what was built, the output files, every "Done when" check as PASS or FAIL with evidence, deviations from the Guide, and open questions.
+3. You wait. You do not start, prepare or "pre-build" the next step, even if it looks small or obvious, until I write "Step N approved, execute Step N+1" (or name another step).
+4. If I ask for changes to a step, you redo only that step and report its gate again.
+5. Long simulation campaigns (Guide Step 14 run plan) are never started without my explicit instruction naming the campaign.
+
+**What to show at each step gate (in addition to the "Done when" checks):**
+
+| Guide step | Show me also |
+|---|---|
+| 0 | config.yaml checked against Appendix A; the 23 base columns of Section 5A in the data-dictionary generator; the no-hard-coded-parameters test |
+| 1 | grid network, RSU coverage %, range test table (100/200/300/350 m), vehicle counts per N, the 1 m distance check; **the time of one run at N = 300** |
+| 2 | device_classes.csv, benchmark output, class-share check |
+| 3 | attackers.csv sample, attacker counts, scenario shares, k spread |
+| 4 | Ta against T plot, Ta by device class, Sybil Ta ≈ κ × honest Ta, proof that no Ta = Te fallback exists |
+| 5 | calibration error table (median \|err_v\| by class), share of profile_ok = 0 |
+| 6 | the four-method scores under Mix-0 and Mix-2 |
+| 7 | Layer-1 score ranges, T_ss range, the regression check |
+| 8 | packet accounting (the four outcomes add up), p = 1 drop check |
+| 9 | honest-run FR against LQ² plot and decision, BH score against n_j for p = 1 and p = 0.3, n_j histogram |
+| 10 | data_dictionary.csv, manifest with SHA-256, 20 rows traced to log lines (start with a pilot: one seed, N = 150) |
+| 11 | leakage_report.md, array shapes n × 7 × 29, zero group overlap; an estimate of the full campaign time and a proposal for parallel runs |
+| 12 | parameter count 40,930, thresholds from validation only, FPR by device class |
+| 13 | no-attack PDR near 1, R1 falls with ρ·p, R4 learning curve |
+| 14 | the experiment tables, one experiment at a time, as I name them |
+| 15 | statistics, tables and figures (300 dpi) |
+| 16 | the one-command rebuild and the test suite passing on a fresh clone |
 
 **At every gate,** report results as they are, including components that do not help (defect X6). Never pick the best seed or tune anything on the test seeds 8 to 10.
 
@@ -283,3 +303,4 @@ Follow Guide Part 2 step by step. For each step: read its Input, Processing, Out
 - Do not invent data, columns, results or tool versions. Do not report a test as passed without running it.
 - Do not change a Guide formula, parameter or threshold without writing the reason in `docs/decisions.md` and getting my approval at the next gate.
 - Do not continue past a GATE without my "continue".
+- In Part II, do not execute any step I have not named, and never run several steps in one go.
