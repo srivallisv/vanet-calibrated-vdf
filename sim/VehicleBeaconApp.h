@@ -5,6 +5,7 @@
 #include "BeaconMessage_m.h"
 #include <deque>
 #include <map>
+#include <vector>
 #include <fstream>
 #include <string>
 
@@ -18,10 +19,18 @@ struct NeighbourRecord {
     std::deque<bool> recentBeacons; // max 10 entries (true = received, false = missed)
 };
 
+struct VehicleAttackConfig {
+    int k = 1;
+    std::string scenario = "S0";
+    double p = 0.0;
+    std::vector<std::string> identities;
+};
+
 class VehicleBeaconApp : public veins::DemoBaseApplLayer {
 protected:
     cMessage* beaconTimer = nullptr;
     cMessage* snapshotTimer = nullptr;
+    std::vector<cMessage*> pendingDelayedBeacons;
 
     double beaconInterval;
     double v2vSnapshotPeriod;
@@ -36,8 +45,12 @@ protected:
     double lastSpeed;
     double lastHeading;
 
+    bool attackConfigLoaded;
+    VehicleAttackConfig attackConfig;
     std::map<std::string, NeighbourRecord> neighbourTable;
 
+    static std::map<std::string, VehicleAttackConfig> attackerConfigs;
+    static bool attackerConfigsLoaded;
     static std::ofstream truePosLog;
     static bool logInitialized;
     static std::ofstream v2vLog;
@@ -49,11 +62,13 @@ protected:
     static unsigned long long totalV2VReceptions;
 
     void initLogger();
+    void ensureAttackConfig();
     void logTruePosition(double t, double posTime, const std::string& id, int seq, double x, double y, double speed, double heading);
     void logV2VReception(double t, const std::string& rxId, const std::string& txId, double dist, double rxPower);
     void logV2VSnapshot(double t, const std::string& vehId, const std::string& neighbourId, double lq, double rxPower, double dist);
     void writeV2VSnapshots();
     void sendBeacon();
+    void transmitBeacon(const std::string& identityId, double x, double y, double speed, double heading, double posTime);
 
 public:
     VehicleBeaconApp();

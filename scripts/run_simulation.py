@@ -13,6 +13,7 @@ import sys
 import time
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 PYTHON_EXE = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 LAUNCHD_PY = PROJECT_ROOT / "tools" / "veins-5.3.1" / "bin" / "veins_launchd"
 SUMO_EXE = PROJECT_ROOT / "tools" / "sumo-1.20.0" / "bin" / "sumo.exe"
@@ -35,13 +36,19 @@ def run_sim(
     seed: int = 1,
     n: int = 150,
     sim_time_s: float = 600.0,
+    rho: float = 0.20,
+    scenario: str = "mixed",
+    mix: str = "Mix-1",
+    p: float = 1.0,
     run_id: str = None,
     fcd_output_path: Path = None,
     port: int = 9999,
 ) -> dict:
     """Execute one simulation run."""
     if run_id is None:
-        run_id = f"s{seed:02d}_n{n:03d}"
+        rho_pct = int(round(rho * 100))
+        p_pct = int(round(p * 100))
+        run_id = f"s{seed:02d}_n{n:03d}_r{rho_pct:02d}_m{mix}_a{scenario}_p{p_pct:03d}"
 
     log_dir = PROJECT_ROOT / "logs" / run_id
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -54,6 +61,18 @@ def run_sim(
 
     dst_rou = PROJECT_ROOT / "sim" / "routes.rou.xml"
     shutil.copyfile(src_rou, dst_rou)
+
+    # 2. Generate vehicle and attacker roster
+    from src.attackers import create_attackers_roster, save_attackers_csv, save_attackers_json
+    df_attackers = create_attackers_roster(
+        route_file=dst_rou,
+        rho=rho,
+        scenario_mode=scenario,
+        mix=mix,
+        seed=seed,
+    )
+    save_attackers_csv(df_attackers, log_dir / "attackers.csv")
+    save_attackers_json(df_attackers, log_dir / "attackers.json")
 
     # 2. Configure grid.sumo.cfg (with optional FCD output)
     sumo_cfg = PROJECT_ROOT / "sim" / "grid.sumo.cfg"
@@ -184,15 +203,29 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--N", type=int, default=150)
     parser.add_argument("--sim-time", type=float, default=600.0)
+    parser.add_argument("--rho", type=float, default=0.20)
+    parser.add_argument("--scenario", type=str, default="mixed")
+    parser.add_argument("--mix", type=str, default="Mix-1")
+    parser.add_argument("--p", type=float, default=1.0)
     parser.add_argument("--run-id", type=str, default=None)
     parser.add_argument("--enable-fcd", action="store_true", default=False)
     args = parser.parse_args()
 
     fcd_path = None
     if args.enable_fcd:
-        rid = args.run_id or f"s{args.seed:02d}_n{args.N:03d}"
+        rid = args.run_id or f"s{args.seed:02d}_n{args.N:03d}_r{int(round(args.rho*100)):02d}_m{args.mix}_a{args.scenario}_p{int(round(args.p*100)):03d}"
         fcd_path = PROJECT_ROOT / "logs" / rid / "fcd_output.xml"
 
-    res = run_sim(seed=args.seed, n=args.N, sim_time_s=args.sim_time, run_id=args.run_id, fcd_output_path=fcd_path)
+    res = run_sim(
+        seed=args.seed,
+        n=args.N,
+        sim_time_s=args.sim_time,
+        rho=args.rho,
+        scenario=args.scenario,
+        mix=args.mix,
+        p=args.p,
+        run_id=args.run_id,
+        fcd_output_path=fcd_path,
+    )
     print(f"Run {res['run_id']} finished in {res['elapsed_seconds']:.2f} s with code {res['returncode']}")
     print(f"Outputs: beacons={res['beacons_exist']}, true_pos={res['true_pos_exist']}, lq={res['lq_exist']}")

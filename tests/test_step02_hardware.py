@@ -135,3 +135,4 @@ def test_ground_truth_isolation():
     assert "device_class_true" in gt_cols
     assert "true_speed_factor" not in full_29
     assert "device_class_true" not in full_29
+

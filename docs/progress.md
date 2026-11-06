@@ -163,3 +163,77 @@
        - Max distance to RSU difference: **0.0060 m** ($< 1.0$ m threshold) -> **PASS**
 - **Test Suite Results (`pytest`):**
   - **31 passed, 1 skipped** (test_rule_x2_solver_produces_variance reserved for Step 2) in 14.76 s.
+
+## Step 2: Model Hardware Differences and Calibrate Benchmark
+- **Status:** COMPLETED & APPROVED
+- **Date:** 2026-11-06
+- **Implementation & Verifications:**
+  1. **Host Benchmark Calibration (Guide Appendix D Snippet 1):**
+     - Executed 2048-bit modulus squaring benchmark ($T = 1500$, 7 repeats) on host machine (plugged in, Best Performance profile).
+     - Individual repeat times (s): 0.010874, 0.010996, 0.010895, 0.010786, 0.010903, 0.010915, 0.011082.
+     - Median per repeat: 0.010895 s. Median time per squaring: $t_{ref} = 7.2635\ \mu\text{s}$ ($0.0000072635$ s).
+     - Maximum repeat deviation from median: **1.95%** (well within the $\le 10.0\%$ requirement).
+     - Saved benchmark artifact to `docs/benchmark_results.json`.
+  2. **Device Class Specifications & Table (`docs/device_classes.csv`):**
+     - Single physical laptop available; host treated as Class H reference ($s=1.0, c=4$).
+     - Default class speed ratios adopted per Guide Step 2.3: Class H ($s=1.0, c=4$), Class M ($s=0.5, c=2$), Class L ($s=0.25, c=1$), explicitly marked `assumed` in `docs/device_classes.csv`.
+     - Decision D2.1 documented in `docs/decisions.md`.
+     - `config.yaml` updated: `vdf.t_ref: 0.0000072635`, `vdf.t_ref_is_provisional: false`.
+  3. **Fleet Mix Verification Across 1,000 Simulated Vehicles (`src/hardware_model.py`):**
+     - Mix-0 (Homogeneous): 100.0% Class H (0.0% diff vs 100.0%).
+     - Mix-1 (Realistic): H = 20.80% (diff 0.80% vs 20.0%), M = 50.80% (diff 0.80% vs 50.0%), L = 28.40% (diff 1.60% vs 30.0%).
+     - Mix-2 (Constrained): H = 10.50% (diff 0.50% vs 10.0%), M = 38.20% (diff 1.80% vs 40.0%), L = 51.30% (diff 1.30% vs 50.0%).
+     - All mixes match expected distributions within $\le 1.80$ percentage points (target $\le 3.0$ points).
+  4. **Within-Class Unit Variation & Ground Truth Isolation:**
+     - Log-normal unit variation $\sigma_{dev} = 0.10$ applied per vehicle.
+     - `true_speed_factor` and `device_class_true` confirmed strictly isolated to ground truth logs, not accessible to Fog features.
+  5. **Pre-Step 2 Documentation Notes (Decisions D1.7 & D1.8):**
+     - D1.7: Documented explanation for the 300–350 m reception difference between standalone test (9.3%) and full $N=300$ simulation (0% of 2,003 beacons due to multi-vehicle co-channel interference).
+     - D1.8: Logged open issue for Step 4 regarding cell-edge radio loss vs VDF scoring.
+- **Test Suite Results (`pytest`):**
+  - **39 passed, 1 skipped** in `tests/test_step02_hardware.py`.
+- **Git Commit:** `6d28719` ("step 2: model hardware differences, calibrate t_ref, and record device classes").
+
+## Step 3: Create Vehicles, Identities, and Attackers
+- **Status:** COMPLETED (Step 3 Gate reported)
+- **Date:** 2026-11-07
+- **Implementation & Verifications:**
+  1. **Attacker Count Definition on Dynamic Traffic (Decision D3.1):**
+     - Vehicles enter and leave during a run; $\rho$ applies to all physical vehicles inserted in the run ($N_{inserted}$): $n_{att} = \text{round}(\rho \times N_{inserted})$, drawn without replacement via seeded RNG.
+     - Documented in `docs/decisions.md` (Decision D3.1).
+  2. **Opaque Random Pseudonym Generation:**
+     - Identical format `ps_[0-9a-f]{8}` generated for both genuine and attacking identities via `src/attackers.py`.
+     - Zero leakage of physical vehicle ID, threat scenario, or $k$.
+     - Mapping `identity -> phys_id` strictly isolated to ground truth / metadata.
+  3. **10-Seed Assignment Verification ($N=150, \rho=0.20$, mixed):**
+     - Attacker counts match `round(0.20 * N_inserted)` exactly across all 10 seeds (PASS).
+     - Scenario shares over 10 seeds (1,600 total attackers):
+       - S1: 26.25% (target 25%, diff = 1.25% $\le 5\%$) -> PASS.
+       - S2: 25.56% (target 25%, diff = 0.56% $\le 5\%$) -> PASS.
+       - S3: 48.19% (target 50%, diff = 1.81% $\le 5\%$) -> PASS.
+     - Sybil $k$ spread over $\{2, 3, 5\}$: $k=2: 444, k=3: 365, k=5: 382$ (PASS).
+     - Ground truth labels match Guide Part 1.5 across all records with 0 mismatches (PASS).
+     - Pseudonym format: 0 invalid formats (PASS).
+  4. **Full Simulation Run ($N=150$, Seed 1, $\rho=0.20$, mixed, Mix-1, Run ID: `s01_n150_r20_mMix-1_amixed_p100`):**
+     - Wall-clock simulation time: **88.23 s**.
+     - Total physical vehicles inserted: 794; total attackers: 159 (exactly $\text{round}(0.20 \times 794)$) -> PASS.
+     - Active attacker road presence after warm-up ($t \ge 60$ s): time-averaged share = **19.07%** (target $20.0\% \pm 2.0\%$, deviation 0.93 percentage points) -> PASS.
+     - Genuine vehicles claimed positions match true positions: max offset **0.000000 m** (target == 0 m) -> PASS.
+     - Sybil claimed-position offset distribution:
+       - Min offset: 0.098 m.
+       - Median offset: **21.198 m** (theoretical for disk radius $R=30$ m: $30 \times \sqrt{0.5} = 21.21$ m).
+       - 95th percentile offset: 29.246 m.
+       - Max offset: **29.999 m** (strictly $\le 30.0$ m) -> PASS.
+       - Speed noise std dev: 1.163 m/s (theoretical 2.0 m/s with non-negative clamping) -> PASS.
+     - Sybil beacon transmission rate:
+       - Per-round transmissions matching exactly $k$: **99.97%** (76,785 / 76,807 rounds; remaining 22 rounds are partial arrival exits) -> PASS.
+       - Mean lifetime transmission rate: $k=1: 1.00, k=2: 1.99, k=3: 2.98, k=5: 4.95$ beacons/s -> PASS.
+     - Sybil inter-identity transmission delays: min 0.0000 s, max **0.7986 s** (theoretical max for $k=5$: $0.2 \times 4 = 0.80$ s) -> PASS.
+     - Coordinate & Distance verification against native SUMO FCD output (Defect X1):
+       - Evaluated 40,025 genuine beacon receptions against native SUMO FCD output:
+       - Max position difference: **0.0071 m** ($< 1.0$ m) -> PASS.
+       - Max dist_to_rsu difference: **0.0062 m** ($< 1.0$ m) -> PASS.
+  5. **Unified Single-Run Driver (`scripts/run_one.py`):**
+     - Supports `--seed --N --rho --mix --scenario --p` per Prompt line 261.
+- **Test Suite Results (`pytest`):**
+  - **46 passed, 1 skipped** across all test suites in 32.42 s.

@@ -5,11 +5,15 @@
 #include "veins/modules/utility/Consts80211p.h"
 #include <iomanip>
 #include <cmath>
+#include <sstream>
+#include <algorithm>
 
 namespace vanet_c1c2 {
 
 Define_Module(VehicleBeaconApp);
 
+std::map<std::string, VehicleAttackConfig> VehicleBeaconApp::attackerConfigs;
+bool VehicleBeaconApp::attackerConfigsLoaded = false;
 std::ofstream VehicleBeaconApp::truePosLog;
 bool VehicleBeaconApp::logInitialized = false;
 std::ofstream VehicleBeaconApp::v2vLog;
@@ -31,6 +35,7 @@ VehicleBeaconApp::VehicleBeaconApp()
     , lastPosTime(0.0)
     , lastSpeed(0.0)
     , lastHeading(0.0)
+    , attackConfigLoaded(false)
 {
 }
 
@@ -38,6 +43,10 @@ VehicleBeaconApp::~VehicleBeaconApp()
 {
     cancelAndDelete(beaconTimer);
     cancelAndDelete(snapshotTimer);
+    for (cMessage* msg : pendingDelayedBeacons) {
+        if (msg) cancelAndDelete(msg);
+    }
+    pendingDelayedBeacons.clear();
 }
 
 void VehicleBeaconApp::initialize(int stage)
@@ -53,6 +62,8 @@ void VehicleBeaconApp::initialize(int stage)
     }
     else if (stage == 1) {
         initLogger();
+        ensureAttackConfig();
+
         beaconTimer = new cMessage("beaconTimer");
         snapshotTimer = new cMessage("snapshotTimer");
 
@@ -65,8 +76,76 @@ void VehicleBeaconApp::initialize(int stage)
     }
 }
 
+void VehicleBeaconApp::ensureAttackConfig()
+{
+    if (attackConfigLoaded) return;
+    if (mobility != nullptr) {
+        std::string extId = mobility->getExternalId();
+        if (!extId.empty()) {
+            physId = extId;
+            auto it = attackerConfigs.find(physId);
+            if (it != attackerConfigs.end()) {
+                attackConfig = it->second;
+                attackConfigLoaded = true;
+            } else if (attackerConfigsLoaded) {
+                // Attacker roster was loaded from attackers.csv, but this physId is not in it
+                attackConfig.k = 1;
+                attackConfig.scenario = "S0";
+                attackConfig.p = 0.0;
+                attackConfig.identities = {physId};
+                attackConfigLoaded = true;
+            }
+        }
+    }
+}
+
 void VehicleBeaconApp::initLogger()
 {
+    if (activeLogDir != logDir) {
+        attackerConfigs.clear();
+        attackerConfigsLoaded = false;
+    }
+
+    if (!attackerConfigsLoaded) {
+        std::string attPath = logDir + "/attackers.csv";
+        std::ifstream attFile(attPath);
+        if (attFile.good()) {
+            std::string line;
+            if (std::getline(attFile, line)) {
+                // Header: phys_id,identity_ids,k,scenario,p,device_class,true_speed_factor,y_sybil,y_bh,y_mal
+                while (std::getline(attFile, line)) {
+                    if (line.empty()) continue;
+                    std::stringstream ss(line);
+                    std::string pid, idList, kStr, scen, pStr;
+                    std::getline(ss, pid, ',');
+                    std::getline(ss, idList, ',');
+                    std::getline(ss, kStr, ',');
+                    std::getline(ss, scen, ',');
+                    std::getline(ss, pStr, ',');
+
+                    VehicleAttackConfig cfg;
+                    cfg.k = std::stoi(kStr);
+                    cfg.scenario = scen;
+                    cfg.p = std::stod(pStr);
+
+                    std::stringstream idSS(idList);
+                    std::string singleId;
+                    while (std::getline(idSS, singleId, ';')) {
+                        if (!singleId.empty()) {
+                            cfg.identities.push_back(singleId);
+                        }
+                    }
+                    if (cfg.identities.empty()) {
+                        cfg.identities.push_back(pid);
+                    }
+                    attackerConfigs[pid] = cfg;
+                }
+            }
+            attFile.close();
+        }
+        attackerConfigsLoaded = true;
+    }
+
     if (logInitialized && v2vLogInitialized && v2vSnapshotLogInitialized && activeLogDir == logDir && truePosLog.is_open() && v2vSnapshotLog.is_open()) return;
 
     if (truePosLog.is_open()) {
@@ -175,6 +254,7 @@ void VehicleBeaconApp::logV2VReception(double t, const std::string& rxId, const 
 void VehicleBeaconApp::handlePositionUpdate(cObject* obj)
 {
     veins::DemoBaseApplLayer::handlePositionUpdate(obj);
+    ensureAttackConfig();
 
     lastPosTime = simTime();
     veins::Coord omnetPos = curPosition;
@@ -209,35 +289,103 @@ void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
         scheduleAt(simTime() + v2vSnapshotPeriod, snapshotTimer);
         return;
     }
+    else {
+        BeaconMessage* delayedMsg = dynamic_cast<BeaconMessage*>(msg);
+        if (delayedMsg != nullptr) {
+            auto it = std::find(pendingDelayedBeacons.begin(), pendingDelayedBeacons.end(), msg);
+            if (it != pendingDelayedBeacons.end()) {
+                pendingDelayedBeacons.erase(it);
+            }
+
+            transmitBeacon(
+                delayedMsg->getIdentityId(),
+                delayedMsg->getClaimedX(),
+                delayedMsg->getClaimedY(),
+                delayedMsg->getClaimedSpeed(),
+                delayedMsg->getClaimedHeading(),
+                delayedMsg->getPosTime()
+            );
+            delete delayedMsg;
+            return;
+        }
+    }
 
     veins::DemoBaseApplLayer::handleSelfMsg(msg);
 }
 
 void VehicleBeaconApp::sendBeacon()
 {
-    if (mobility != nullptr && hasPosition) {
-        physId = mobility->getExternalId();
+    if (mobility == nullptr || !hasPosition) return;
+    ensureAttackConfig();
+    physId = mobility->getExternalId();
 
-        BeaconMessage* bmsg = new BeaconMessage("VANET_BEACON");
-        bmsg->setIdentityId(physId.c_str());
-        bmsg->setPhysId(physId.c_str());
-        bmsg->setClaimedX(lastSumoPos.x);
-        bmsg->setClaimedY(lastSumoPos.y);
-        bmsg->setClaimedSpeed(lastSpeed);
-        bmsg->setClaimedHeading(lastHeading);
-        bmsg->setPosTime(lastPosTime.dbl());
-        bmsg->setBeaconTime(simTime());
-        bmsg->setSequenceNumber(seqNum++);
+    int k = attackConfig.k;
+    bool isSybil = (k >= 2 && (attackConfig.scenario == "S1" || attackConfig.scenario == "S3"));
 
-        veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
-        frame->encapsulate(bmsg);
-        populateWSM(frame, -1, seqNum);
-        frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
-        sendDown(frame);
+    for (int j = 0; j < k; ++j) {
+        std::string identityId = (j < static_cast<int>(attackConfig.identities.size()))
+                                 ? attackConfig.identities[j]
+                                 : (physId + "_" + std::to_string(j));
 
-        totalBeaconsSent++;
-        logTruePosition(simTime().dbl(), lastPosTime.dbl(), physId, seqNum - 1, lastSumoPos.x, lastSumoPos.y, lastSpeed, lastHeading);
+        double claimedX = lastSumoPos.x;
+        double claimedY = lastSumoPos.y;
+        double claimedSpeed = lastSpeed;
+        double claimedHeading = lastHeading;
+
+        if (isSybil) {
+            // Random offset inside a 30 m circle (new draw every beacon per identity)
+            double angle = uniform(0.0, 2.0 * M_PI);
+            double radius = 30.0 * std::sqrt(uniform(0.0, 1.0));
+            claimedX += radius * std::cos(angle);
+            claimedY += radius * std::sin(angle);
+
+            // Speed noise N(0, (2 m/s)^2)
+            double speedNoise = normal(0.0, 2.0);
+            claimedSpeed = std::max(0.0, lastSpeed + speedNoise);
+        }
+
+        if (j == 0) {
+            // Primary identity: transmit immediately
+            transmitBeacon(identityId, claimedX, claimedY, claimedSpeed, claimedHeading, lastPosTime.dbl());
+        } else {
+            // Subsequent identities: delay by uniform in [0, 0.2 s] * j
+            double delay = uniform(0.0, 0.2) * j;
+            BeaconMessage* delayedMsg = new BeaconMessage("SYBIL_DELAYED_BEACON");
+            delayedMsg->setIdentityId(identityId.c_str());
+            delayedMsg->setPhysId(physId.c_str());
+            delayedMsg->setClaimedX(claimedX);
+            delayedMsg->setClaimedY(claimedY);
+            delayedMsg->setClaimedSpeed(claimedSpeed);
+            delayedMsg->setClaimedHeading(claimedHeading);
+            delayedMsg->setPosTime(lastPosTime.dbl());
+
+            pendingDelayedBeacons.push_back(delayedMsg);
+            scheduleAt(simTime() + delay, delayedMsg);
+        }
     }
+}
+
+void VehicleBeaconApp::transmitBeacon(const std::string& identityId, double x, double y, double speed, double heading, double posTime)
+{
+    BeaconMessage* bmsg = new BeaconMessage("VANET_BEACON");
+    bmsg->setIdentityId(identityId.c_str());
+    bmsg->setPhysId(physId.c_str());
+    bmsg->setClaimedX(x);
+    bmsg->setClaimedY(y);
+    bmsg->setClaimedSpeed(speed);
+    bmsg->setClaimedHeading(heading);
+    bmsg->setPosTime(posTime);
+    bmsg->setBeaconTime(simTime());
+    bmsg->setSequenceNumber(seqNum++);
+
+    veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
+    frame->encapsulate(bmsg);
+    populateWSM(frame, -1, seqNum);
+    frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    sendDown(frame);
+
+    totalBeaconsSent++;
+    logTruePosition(simTime().dbl(), posTime, physId, seqNum - 1, lastSumoPos.x, lastSumoPos.y, lastSpeed, lastHeading);
 }
 
 void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
