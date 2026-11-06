@@ -62,7 +62,7 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         evt->setRssiDbm(rssiDbm);
         evt->setReceptionTime(simTime());
 
-        send(evt, "toFog");
+        send(evt, "toFog$o");
     }
 }
 

@@ -98,10 +98,12 @@ def run_sim(
         f.write(launchd_content)
 
     # 4. Clean previous log files in log_dir
-    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv"]:
+    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "v2v_receptions.csv", "stats.sca"]:
         fpath = log_dir / fname
         if fpath.exists():
             fpath.unlink()
+    if fcd_output_path and fcd_output_path.exists():
+        fcd_output_path.unlink()
 
     # 5. Start veins_launchd
     launchd_log = log_dir / "launchd.log"
@@ -124,6 +126,8 @@ def run_sim(
             f"-n '../tools/veins-5.3.1/src/veins;.' "
             f"-u Cmdenv -c Default "
             f"--sim-time-limit={sim_time_s}s "
+            f"--result-dir={log_dir_posix} "
+            f"--output-scalar-file=stats.sca "
             f"--*.fog.logDir='\"{log_dir_posix}\"' "
             f"--*.node[*].appl.logDir='\"{log_dir_posix}\"' "
             f"--*.manager.port={port}"
@@ -150,6 +154,11 @@ def run_sim(
         result["beacons_exist"] = (log_dir / "beacons.csv").exists()
         result["true_pos_exist"] = (log_dir / "true_positions.csv").exists()
         result["lq_exist"] = (log_dir / "link_quality.csv").exists()
+        result["v2v_exist"] = (log_dir / "v2v_receptions.csv").exists()
+
+        temp_sca = PROJECT_ROOT / "sim" / "stats.sca"
+        if temp_sca.exists():
+            shutil.move(temp_sca, log_dir / "stats.sca")
 
         if fcd_output_path and not fcd_output_path.exists():
             # Check if SUMO outputted fcd inside launchd working directory

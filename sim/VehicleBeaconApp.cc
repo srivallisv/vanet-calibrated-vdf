@@ -1,6 +1,8 @@
 #include "VehicleBeaconApp.h"
 #include "veins/modules/messages/BaseFrame1609_4_m.h"
 #include "veins/modules/mobility/traci/TraCIConnection.h"
+#include "veins/modules/phy/DeciderResult80211.h"
+#include "veins/modules/utility/Consts80211p.h"
 #include <iomanip>
 #include <cmath>
 
@@ -10,6 +12,8 @@ Define_Module(VehicleBeaconApp);
 
 std::ofstream VehicleBeaconApp::truePosLog;
 bool VehicleBeaconApp::logInitialized = false;
+std::ofstream VehicleBeaconApp::v2vLog;
+bool VehicleBeaconApp::v2vLogInitialized = false;
 std::string VehicleBeaconApp::activeLogDir = "";
 
 VehicleBeaconApp::VehicleBeaconApp()
@@ -40,26 +44,41 @@ void VehicleBeaconApp::initialize(int stage)
 
 void VehicleBeaconApp::initLogger()
 {
-    if (logInitialized && activeLogDir == logDir && truePosLog.is_open()) return;
+    if (logInitialized && v2vLogInitialized && activeLogDir == logDir && truePosLog.is_open() && v2vLog.is_open()) return;
 
     if (truePosLog.is_open()) {
         truePosLog.flush();
         truePosLog.close();
     }
+    if (v2vLog.is_open()) {
+        v2vLog.flush();
+        v2vLog.close();
+    }
 
-    std::string filePath = logDir + "/true_positions.csv";
-    
-    // Check if file exists and has size
-    std::ifstream check(filePath);
+    std::string tpPath = logDir + "/true_positions.csv";
+    std::ifstream check(tpPath);
     bool needHeader = (!check.good() || check.peek() == std::ifstream::traits_type::eof());
     check.close();
 
-    truePosLog.open(filePath, std::ios::out | std::ios::app);
+    truePosLog.open(tpPath, std::ios::out | std::ios::app);
     if (needHeader && truePosLog.is_open()) {
         truePosLog << "t,phys_id,true_x,true_y,true_speed,true_heading\n";
         truePosLog.flush();
     }
     logInitialized = true;
+
+    std::string v2vPath = logDir + "/v2v_receptions.csv";
+    std::ifstream checkV(v2vPath);
+    bool needVHeader = (!checkV.good() || checkV.peek() == std::ifstream::traits_type::eof());
+    checkV.close();
+
+    v2vLog.open(v2vPath, std::ios::out | std::ios::app);
+    if (needVHeader && v2vLog.is_open()) {
+        v2vLog << "t,receiver_id,sender_id,distance,rx_power_dbm\n";
+        v2vLog.flush();
+    }
+    v2vLogInitialized = true;
+
     activeLogDir = logDir;
 }
 
@@ -76,6 +95,21 @@ void VehicleBeaconApp::logTruePosition(double t, const std::string& id, double x
                    << y << ","
                    << speed << ","
                    << heading << "\n";
+    }
+}
+
+void VehicleBeaconApp::logV2VReception(double t, const std::string& rxId, const std::string& txId, double dist, double rxPower)
+{
+    if (!v2vLog.is_open() || !v2vLogInitialized || activeLogDir != logDir) {
+        initLogger();
+    }
+    if (v2vLog.is_open()) {
+        v2vLog << std::fixed << std::setprecision(4)
+               << t << ","
+               << rxId << ","
+               << txId << ","
+               << dist << ","
+               << rxPower << "\n";
     }
 }
 
@@ -125,6 +159,8 @@ void VehicleBeaconApp::sendBeacon()
         veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
         frame->encapsulate(bmsg);
         populateWSM(frame, -1, seqNum);
+        // Explicitly force CCH channel without switching (all beacons on CCH)
+        frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
         sendDown(frame);
 
         // 3. Log ground truth position
@@ -139,7 +175,40 @@ void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
 
 void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
 {
-    // In Step 1, vehicles do not process peer beacons, only broadcast
+    cPacket* enc = frame->getEncapsulatedPacket();
+    BeaconMessage* bmsg = dynamic_cast<BeaconMessage*>(enc);
+    if (bmsg != nullptr && mobility != nullptr) {
+        std::string senderId = bmsg->getIdentityId();
+        physId = mobility->getExternalId();
+        if (senderId == physId) return;
+
+        double t = simTime().dbl();
+        double senderX = bmsg->getClaimedX();
+        double senderY = bmsg->getClaimedY();
+
+        veins::Coord omnetPos = curPosition;
+        veins::TraCIScenarioManager* manager = mobility->getManager();
+        veins::TraCIConnection* conn = manager ? manager->getConnection() : nullptr;
+        veins::TraCICoord sumoPos;
+        if (conn != nullptr) {
+            sumoPos = conn->omnet2traci(omnetPos);
+        } else {
+            sumoPos.x = omnetPos.x;
+            sumoPos.y = omnetPos.y;
+        }
+
+        double dx = senderX - sumoPos.x;
+        double dy = senderY - sumoPos.y;
+        double dist = std::sqrt(dx * dx + dy * dy);
+
+        double rxPower = -85.0;
+        veins::DeciderResult80211* res = dynamic_cast<veins::DeciderResult80211*>(frame->getControlInfo());
+        if (res != nullptr) {
+            rxPower = res->getRecvPower_dBm();
+        }
+
+        logV2VReception(t, physId, senderId, dist, rxPower);
+    }
 }
 
 void VehicleBeaconApp::finish()
@@ -147,6 +216,9 @@ void VehicleBeaconApp::finish()
     veins::DemoBaseApplLayer::finish();
     if (truePosLog.is_open()) {
         truePosLog.flush();
+    }
+    if (v2vLog.is_open()) {
+        v2vLog.flush();
     }
 }
 

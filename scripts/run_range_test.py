@@ -40,7 +40,11 @@ def nist_fec_bpsk_success_rate(snr_linear: float, nbits: int = 800) -> float:
 def compute_range_test_profile(
     tx_power_mw: float = 20.0,
     frequency_hz: float = 5.89e9,
-    alpha: float = 2.35,
+    alpha1: float = 2.1,
+    alpha2: float = 6.0,
+    breakpoint_dist_m: float = 275.0,
+    l01_db: float = 47.82,
+    l02_db: float = 99.05,
     noise_floor_dbm: float = -98.0,
     min_power_dbm: float = -89.0,
     max_interf_dist_m: float = 500.0,
@@ -48,16 +52,15 @@ def compute_range_test_profile(
     num_beacons: int = 2000,
     seed: int = 42,
 ) -> list:
-    """Simulate reception ratio with Nakagami-m fading and NIST error model."""
+    """Simulate reception ratio with BreakpointPathlossModel, Nakagami-m fading, and NIST error model."""
     if distances is None:
         distances = [100.0, 150.0, 200.0, 250.0, 300.0, 350.0]
 
     np.random.seed(seed)
-    c = 3.0e8
-    wavelength = c / frequency_hz
-    pl_1m = (4.0 * np.pi / wavelength) ** 2
     p_noise_mw = 10.0 ** (noise_floor_dbm / 10.0)
     p_min_mw = 10.0 ** (min_power_dbm / 10.0)
+    pl01_real = 10.0 ** (l01_db / 10.0)
+    pl02_real = 10.0 ** (l02_db / 10.0)
 
     results = []
     for d in distances:
@@ -73,14 +76,18 @@ def compute_range_test_profile(
             })
             continue
 
-        # Mean received power via SimplePathlossModel
-        pl = pl_1m * (d ** alpha)
-        mean_prx_mw = tx_power_mw / pl
+        # Mean received power via BreakpointPathlossModel
+        if d < breakpoint_dist_m:
+            atten = pl01_real * (d ** alpha1)
+        else:
+            atten = pl02_real * ((d / breakpoint_dist_m) ** alpha2)
+
+        mean_prx_mw = tx_power_mw / atten
         mean_prx_dbm = 10.0 * np.log10(mean_prx_mw)
         mean_snr_db = mean_prx_dbm - noise_floor_dbm
 
-        # Nakagami parameter m based on distance threshold 80m (Veins NakagamiFading.cc)
-        m = 1.5 if d < 80.0 else 0.75
+        # Nakagami fading parameter: m = 3.0 below 80m, m = 1.5 above 80m
+        m = 3.0 if d < 80.0 else 1.5
 
         # Gamma samples for received power
         samples_prx_mw = np.random.gamma(m, mean_prx_mw / m, size=num_beacons)
@@ -117,8 +124,8 @@ def run_and_save_range_test(output_path: Path = Path("docs/range_test.json")):
         json.dump(results, f, indent=2)
 
     print("==========================================================================================")
-    print("      IEEE 802.11p RADIO RANGE TEST: Nakagami-m Fading + Path Loss (alpha=2.35)          ")
-    print("         TxPower: 20 mW (+13 dBm), Sensitivity: -89 dBm, Noise: -98 dBm, MaxDist: 500m   ")
+    print("  IEEE 802.11p RADIO RANGE TEST: BreakpointPathloss (a1=2.1, a2=6.0, bp=275m) + Nakagami ")
+    print("     TxPower: 20 mW (+13 dBm), Sensitivity: -89 dBm, Noise: -98 dBm, MaxDist: 500m      ")
     print("==========================================================================================")
     print(f"{'Distance (m)':<15} | {'Beacons Tested':<15} | {'Received':<10} | {'Mean Prx':<12} | {'Reception Ratio':<16} | {'Target Status'}")
     print("-" * 92)
@@ -128,18 +135,22 @@ def run_and_save_range_test(output_path: Path = Path("docs/range_test.json")):
     print("-" * 92)
     
     # Check targets:
-    # 1. High reception at 100 to 200 m (>= 40% at 200m, >= 70% at 100m)
-    # 2. Clearly reduced but non-zero at 300 m (5% to 25%)
-    # 3. Near zero at 350 m (< 5%)
+    # 100 m >= 95%, 150 m >= 90%, 200 m >= 85%, 250 m >= 70%, 300 m between 40% and 70%, 350 m <= 10%
     r_map = {r["distance_m"]: r["reception_ratio"] for r in results}
-    c1 = r_map[100.0] >= 0.70 and r_map[150.0] >= 0.50
-    c2 = 0.05 <= r_map[300.0] <= 0.25
-    c3 = r_map[350.0] <= 0.06
-    passed = c1 and c2 and c3
+    c_100 = r_map[100.0] >= 0.95
+    c_150 = r_map[150.0] >= 0.90
+    c_200 = r_map[200.0] >= 0.85
+    c_250 = r_map[250.0] >= 0.70
+    c_300 = 0.40 <= r_map[300.0] <= 0.70
+    c_350 = r_map[350.0] <= 0.10
+    passed = c_100 and c_150 and c_200 and c_250 and c_300 and c_350
 
-    print(f"1. High reception at 100-200m (100m: {r_map[100.0]*100:.1f}%, 150m: {r_map[150.0]*100:.1f}%, 200m: {r_map[200.0]*100:.1f}%): {'PASS' if c1 else 'FAIL'}")
-    print(f"2. Clearly reduced but non-zero at 300m (300m: {r_map[300.0]*100:.1f}%): {'PASS' if c2 else 'FAIL'}")
-    print(f"3. Near zero at 350m (350m: {r_map[350.0]*100:.1f}%): {'PASS' if c3 else 'FAIL'}")
+    print(f"1. 100 m >= 95% (actual: {r_map[100.0]*100:.1f}%): {'PASS' if c_100 else 'FAIL'}")
+    print(f"2. 150 m >= 90% (actual: {r_map[150.0]*100:.1f}%): {'PASS' if c_150 else 'FAIL'}")
+    print(f"3. 200 m >= 85% (actual: {r_map[200.0]*100:.1f}%): {'PASS' if c_200 else 'FAIL'}")
+    print(f"4. 250 m >= 70% (actual: {r_map[250.0]*100:.1f}%): {'PASS' if c_250 else 'FAIL'}")
+    print(f"5. 300 m between 40% and 70% (actual: {r_map[300.0]*100:.1f}%): {'PASS' if c_300 else 'FAIL'}")
+    print(f"6. 350 m <= 10% (actual: {r_map[350.0]*100:.1f}%): {'PASS' if c_350 else 'FAIL'}")
     print(f"Overall Radio Range Test: {'PASS' if passed else 'FAIL'}")
     print("==========================================================================================")
     return results, passed

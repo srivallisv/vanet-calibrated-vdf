@@ -10,7 +10,7 @@ module VanetRSU
         string nicType = default("Nic80211p");
     gates:
         input veinsradioIn;
-        output toFog;
+        inout toFog;
     submodules:
         appl: <applType> like org.car2x.veins.base.modules.IBaseApplLayer {
             parameters:
@@ -30,6 +30,6 @@ module VanetRSU
         appl.lowerLayerOut --> nic.upperLayerIn;
         appl.lowerControlOut --> nic.upperControlIn;
         veinsradioIn --> nic.radioIn;
-        appl.toFog --> toFog;
+        appl.toFog <--> toFog;
 }
 

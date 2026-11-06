@@ -17,10 +17,13 @@ protected:
     std::string logDir;
     static std::ofstream truePosLog;
     static bool logInitialized;
+    static std::ofstream v2vLog;
+    static bool v2vLogInitialized;
     static std::string activeLogDir;
 
     void initLogger();
     void logTruePosition(double t, const std::string& id, double x, double y, double speed, double heading);
+    void logV2VReception(double t, const std::string& rxId, const std::string& txId, double dist, double rxPower);
     void sendBeacon();
 
 public:

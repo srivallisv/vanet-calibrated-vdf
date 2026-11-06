@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <root>
     <AnalogueModels>
-        <AnalogueModel type="SimplePathlossModel">
-            <parameter name="alpha" type="double" value="2.35"/>
+        <AnalogueModel type="BreakpointPathlossModel">
+            <parameter name="alpha1" type="double" value="2.1"/>
+            <parameter name="alpha2" type="double" value="6.0"/>
+            <parameter name="breakpointDistance" type="double" value="275.0"/>
+            <parameter name="L01" type="double" value="47.82"/>
+            <parameter name="L02" type="double" value="99.05"/>
         </AnalogueModel>
         <AnalogueModel type="NakagamiFading">
-            <parameter name="constM" type="bool" value="false"/>
+            <parameter name="constM" type="bool" value="true"/>
+            <parameter name="m" type="double" value="1.5"/>
         </AnalogueModel>
     </AnalogueModels>
     <Decider type="Decider80211p">

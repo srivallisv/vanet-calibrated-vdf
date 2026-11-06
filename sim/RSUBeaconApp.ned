@@ -12,5 +12,5 @@ simple RSUBeaconApp extends DemoBaseApplLayer
         @class(RSUBeaconApp);
         @display("i=block/app");
     gates:
-        output toFog;
+        inout toFog;
 }

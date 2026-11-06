@@ -7,5 +7,5 @@ simple FogNode
         @class(FogNode);
         @display("i=device/server");
     gates:
-        input fromRsu[3];
+        inout toRsu[3];
 }

@@ -17,8 +17,8 @@ network VanetGridScenario extends Scenario
             @display("p=300,140;i=device/server");
         }
     connections:
-        rsu[0].toFog --> WiredLink --> fog.fromRsu[0];
-        rsu[1].toFog --> WiredLink --> fog.fromRsu[1];
-        rsu[2].toFog --> WiredLink --> fog.fromRsu[2];
+        rsu[0].toFog <--> WiredLink <--> fog.toRsu[0];
+        rsu[1].toFog <--> WiredLink <--> fog.toRsu[1];
+        rsu[2].toFog <--> WiredLink <--> fog.toRsu[2];
 }
 

@@ -49,23 +49,19 @@ def test_rsu_coverage_and_ids():
 
 
 def test_radio_range_drop():
-    """Verify radio range test shows high reception at 100-200m, reduced at 300m, near zero at 350m."""
+    """Verify radio range test meets numeric targets across 100 to 350 m."""
     from scripts.run_range_test import compute_range_test_profile
 
     profile = compute_range_test_profile()
     r_map = {p["distance_m"]: p["reception_ratio"] for p in profile}
 
-    # High reception at 100 to 200 m
-    assert r_map[100.0] >= 0.70, f"100m reception ratio {r_map[100.0]:.3f} < 0.70"
-    assert r_map[150.0] >= 0.50, f"150m reception ratio {r_map[150.0]:.3f} < 0.50"
-    assert r_map[200.0] >= 0.30, f"200m reception ratio {r_map[200.0]:.3f} < 0.30"
-
-    # Clearly reduced but non-zero at 300 m
-    assert 0.05 <= r_map[300.0] <= 0.25, f"300m reception ratio {r_map[300.0]:.3f} not in [0.05, 0.25]"
-
-    # Near zero at 350 m
-    assert r_map[350.0] < 0.06, f"350m reception ratio {r_map[350.0]:.3f} >= 0.06"
-    assert r_map[300.0] > r_map[350.0], "Reception must drop further between 300m and 350m"
+    # User specified numeric targets
+    assert r_map[100.0] >= 0.95, f"100m reception ratio {r_map[100.0]:.3f} < 0.95"
+    assert r_map[150.0] >= 0.90, f"150m reception ratio {r_map[150.0]:.3f} < 0.90"
+    assert r_map[200.0] >= 0.85, f"200m reception ratio {r_map[200.0]:.3f} < 0.85"
+    assert r_map[250.0] >= 0.70, f"250m reception ratio {r_map[250.0]:.3f} < 0.70"
+    assert 0.40 <= r_map[300.0] <= 0.70, f"300m reception ratio {r_map[300.0]:.3f} not in [0.40, 0.70]"
+    assert r_map[350.0] <= 0.10, f"350m reception ratio {r_map[350.0]:.3f} > 0.10"
 
 
 def test_sumo_frame_distance_check():
