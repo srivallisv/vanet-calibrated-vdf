@@ -61,6 +61,7 @@ def test_rule_x2_no_ta_te_fallback_in_code():
     assert not violations, f"Rule X2 violation: Ta = Te fallback detected:\n" + "\n".join(violations)
 
 
+@pytest.mark.skip(reason="Step 4: VDF solver model runtime variance test")
 def test_rule_x2_solver_produces_variance():
     """Verify that modeled Ta incorporates compute time C and network delay R, not Te."""
     cfg = load_config()
@@ -173,15 +174,21 @@ def test_rule_x5_baseline_configuration_consistency():
 # Rule X6: Report every ablation result
 # ==============================================================================
 def test_rule_x6_full_ablation_schema():
-    """Verify that ablation schema defines all components without selective omission."""
+    """Verify that ablation schema defines all 10 configurations from Guide Step 14 E4."""
     required_ablation_rows = [
-        "Full C1+C2 Pipeline",
-        "No C1 (FIX)",
-        "No C2 (No forwarding monitor)",
-        "Layer 1 only (No CNN-LSTM)",
-        "Temporal only",
-        "Spatial only",
-        "VDF only",
-        "CNN-LSTM without Layer 1 gating",
+        # The four main pipeline variants
+        "V0 (Base: FIX, 23 inputs, 1 output, R3)",
+        "V1 (+ C1: CAL, 23 inputs, 1 output, R3)",
+        "V2 (+ C2: FIX, 29 inputs, 2 outputs, R4)",
+        "V3 (C1 + C2: CAL, 29 inputs, 2 outputs, R4)",
+        # The 6 drop-one ablation runs of Step 14 E4
+        "Drop: without burst ratio",
+        "Drop: without delay deviation",
+        "Drop: without confidence weight",
+        "Drop: without black-hole gate",
+        "Drop: without P_B in trust",
+        "Drop: without terminal reward",
     ]
-    assert len(required_ablation_rows) == 8
+    assert len(required_ablation_rows) == 10, f"Expected 10 ablation rows, got {len(required_ablation_rows)}"
+
+

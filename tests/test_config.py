@@ -79,10 +79,11 @@ def test_devices_parameters(cfg):
     assert dev["sigma_L"] == 0.08
     assert dev["modulus_bits"] == 2048
     assert dev["t_ref"] > 0.0
+    assert dev.get("t_ref_is_provisional") is True
 
 
 def test_vdf_parameters(cfg):
-    """Verify VDF parameters (Guide Appendix A.2)."""
+    """Verify VDF parameters (Guide Appendix A.2 & Step 6.7)."""
     vdf = cfg["vdf"]
     assert vdf["T_min"] == 500
     assert vdf["T_max"] == 3000
@@ -93,7 +94,7 @@ def test_vdf_parameters(cfg):
     assert vdf["weight_speed"] == 0.20
     assert vdf["N_max"] == 300
     assert vdf["v_max"] == 13.9
-    assert vdf["active_method"] in ["FIX", "CLS", "CAL", "ORC"]
+    assert vdf["active_method"] == "CAL"  # Guide Step 6.7: default is CAL; FIX is run-level override for V0
 
 
 def test_calibration_parameters(cfg):
@@ -199,6 +200,15 @@ def test_statistics_parameters(cfg):
     assert stat["p_adjust_method"] == "holm"
 
 
+def test_reproducibility_parameters(cfg):
+    """Verify Reproducibility seeds and run-id format (Prompt Rule 14 & Guide Step 16)."""
+    rep = cfg["reproducibility"]
+    assert rep["numpy_seed"] == 42
+    assert rep["tensorflow_seed"] == 42
+    assert rep["pythonhashseed"] == 42
+    assert rep["run_id_format"] == "s{seed:02d}_n{N:03d}_r{rho_percent:02d}_m{mix}_a{scenario}_p{p_percent:03d}"
+
+
 def test_no_hardcoded_parameters_in_src():
     """Rule 8: Verify no hard-coded copies of Appendix A parameters exist in src/*.py.
 
@@ -235,3 +245,4 @@ def test_no_hardcoded_parameters_in_src():
                 violations.append(f"{py_file.name}: {desc} (matched '{pattern}')")
 
     assert not violations, f"Rule 8 violations found:\n" + "\n".join(violations)
+

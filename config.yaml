@@ -96,7 +96,8 @@ devices:
   sigma_dev: 0.10                     # Inter-device manufacturing variation (10%)
   sigma_L: 0.08                       # Real-time background load noise (8%)
   modulus_bits: 2048                  # RSA modulus length for VDF
-  t_ref: 0.00000839                   # Measured reference modular squaring time (8.39 us)
+  t_ref: 0.00000839                   # Provisional reference modular squaring time (8.39 us from Phase 1C Snippet 1; set definitively in Step 2)
+  t_ref_is_provisional: true          # Flag marking t_ref as provisional until Step 2
 
 vdf:
   # Verifiable Delay Function parameters (Guide Step 4, Equations E1-E7)
@@ -104,7 +105,7 @@ vdf:
   T_max: 3000                         # Maximum difficulty (squarings)
   broadcast_period: 10.0              # Periodic puzzle issue interval in seconds
   timeout: 2.0                        # Puzzle response timeout in seconds
-  active_method: "FIX"                # Active VDF method: FIX (base V0), CLS, CAL, or ORC
+  active_method: "CAL"                # Default VDF method is CAL (Guide Step 6.7); FIX is used only by V0 runs as a run-level override
 
   # Adaptive difficulty weights (Equation E3)
   weight_density: 0.45                # Weight for local vehicle density (D_n)
@@ -216,3 +217,13 @@ statistics:
   significance_alpha: 0.05            # Standard alpha for significance
   p_adjust_method: "holm"             # Holm-Bonferroni correction for multiple comparisons
   bootstrap_resamples: 1000           # Resamples for AUC confidence intervals
+
+reproducibility:
+  # Random seeds for deep learning, scientific computing, and hashing (Prompt Rule 14)
+  numpy_seed: 42
+  tensorflow_seed: 42
+  pythonhashseed: 42
+
+  # Standard run ID format template string (Guide Step 16)
+  run_id_format: "s{seed:02d}_n{N:03d}_r{rho_percent:02d}_m{mix}_a{scenario}_p{p_percent:03d}"
+

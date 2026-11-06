@@ -44,6 +44,7 @@ def load_config(force_reload: bool = False) -> Dict[str, Any]:
         "detector",
         "router",
         "statistics",
+        "reproducibility",
     ]
     for group in required_groups:
         if group not in cfg:

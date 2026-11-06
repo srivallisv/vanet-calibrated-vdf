@@ -137,3 +137,4 @@ def test_csv_generation(tmp_path):
     # Check that docs/data_dictionary.csv exists in the workspace
     doc_csv = Path("docs/data_dictionary.csv")
     assert doc_csv.is_file(), "docs/data_dictionary.csv was not generated"
+
