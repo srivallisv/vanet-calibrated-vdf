@@ -14,6 +14,19 @@ __pycache__/
 
 # Simulation & processing logs
 logs/
+.*-log
+*.log
+
+# Build outputs
+out/
+Makefile
+*.dll
+*.dll.a
+*.def
+*.o
+*.d
+
+
 
 # Generated dataset and simulation artifacts
 data/

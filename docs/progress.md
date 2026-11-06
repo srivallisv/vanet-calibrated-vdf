@@ -46,3 +46,18 @@
   - `tools\start_launchd.cmd`: Command script to start `veins_launchd` with SUMO 1.20.0 and `.venv` Python.
   - `tools/README.md`: Updated step-by-step rebuild instructions.
 - **Tools Disk Footprint:** 7.01 GB total in `tools/` (including 1.9 GB offline zip archives in `tools\_downloads\`).
+
+## Phase 1C: Compatibility and Integration Verification
+- **Status:** COMPLETED (Gate A3 reported)
+- **Date:** 2026-11-06
+- **Test Harness:** `scripts\check_env.ps1` executed from clean terminal context sourcing `tools\env.ps1`. Full log documented in `docs/env_check.md`.
+- **Results Across All 9 Verification Tests:**
+  1. **Test 1 (SUMO Standalone):** PASS (`sumo` reports 1.20.0, `netgenerate` reports 1.20.0, `randomTrips.py --help` operational with `.venv` Python).
+  2. **Test 2 (OMNeT++ Standalone):** PASS (`opp_run -v` reports 6.0.3, `samples\aloha` runs headless with Cmdenv and writes output results).
+  3. **Test 3 (Veins Library Loading):** PASS (`opp_run -l ... -n ... -h classes` loads `libveins.dll` with 0 load errors and registers all classes).
+  4. **Test 4 (Veins + SUMO Integration Run 1):** PASS (`veins_launchd` started on port 9999, TraCI handshake verified with SUMO 1.20.0 and TraCI API 21, zero API version errors, vehicles simulated, and `Default-#0.sca` (588 KB) / `Default-#0.vec` (983 KB) written).
+  5. **Test 5 (Deterministic Repeatability Run 2):** PASS (Identical default seed rerun; 2,238 / 2,238 scalar metrics match 100% identically between Run 1 and Run 2).
+  6. **Test 6 (Coordinate Sanity / Defect X1):** PASS (External test module `tests\coord_check\CoordCheckApp.cc` queried vehicle `flow0.0` at $t = 5.0$ s: SUMO position `(646836.2294, 5493228.2623)` vs converted OMNeT++ position `(646836.2294, 5493228.2623)` gives 0.0000 m difference, which is $< 1.0$ m; zero modifications to Veins source files).
+  7. **Test 7 (Python Packages & Step 12 Architecture):** PASS (Imports verified, TensorFlow 2.21.0 CPU computation verified, Full CNN-LSTM model with input $7 \times 29$ reports exactly **40,930** trainable parameters; Base model with input $7 \times 23$ reports exactly **39,745** trainable parameters).
+  8. **Test 8 (Guide Appendix D Snippet 1 Benchmark):** PASS (VDF squaring benchmark on host CPU achieved median $8.39\ \mu\text{s}$ per squaring with repeat spread $8.0\% < 10\%$; saved to `docs/benchmark_my-laptop.txt`).
+  9. **Test 9 (Guide Appendix D Snippet 2 Calibration & VDF):** PASS (Slope 0.04, Intercept 0.0, speed estimate 0.5, genuine-M score 0.0, Sybil-M score 0.95, slowdown ratio 2.0 all match expected outputs exactly).
