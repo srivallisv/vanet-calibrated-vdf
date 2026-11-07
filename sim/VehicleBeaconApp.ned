@@ -10,6 +10,8 @@ simple VehicleBeaconApp extends DemoBaseApplLayer
         string logDir = default("logs/current");
         double v2vSnapshotPeriod @unit(s) = default(5s);
         bool logFullV2V = default(false);
+        double tRef = default(0.0000072635);
+        double sigmaL = default(0.08);
         @class(VehicleBeaconApp);
         @display("i=block/app");
 }

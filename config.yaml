@@ -106,8 +106,8 @@ devices:
   sigma_dev: 0.1
   sigma_L: 0.08
   modulus_bits: 2048
-  t_ref: 8.39e-06
-  t_ref_is_provisional: true
+  t_ref: 7.2635e-06
+  t_ref_is_provisional: false
 vdf:
   T_min: 500
   T_max: 3000

@@ -61,7 +61,6 @@ def test_rule_x2_no_ta_te_fallback_in_code():
     assert not violations, f"Rule X2 violation: Ta = Te fallback detected:\n" + "\n".join(violations)
 
 
-@pytest.mark.skip(reason="Step 4: VDF solver model runtime variance test")
 def test_rule_x2_solver_produces_variance():
     """Verify that modeled Ta incorporates compute time C and network delay R, not Te."""
     cfg = load_config()

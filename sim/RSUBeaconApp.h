@@ -3,6 +3,9 @@
 #include "veins/modules/application/ieee80211p/DemoBaseApplLayer.h"
 #include "BeaconMessage_m.h"
 #include "BeaconEventMessage_m.h"
+#include "VdfPuzzleMessage_m.h"
+#include "VdfAnswerMessage_m.h"
+#include "VdfAnswerEventMessage_m.h"
 
 namespace vanet_c1c2 {
 
@@ -11,14 +14,17 @@ protected:
     int rsuId;
     double rsuX;
     double rsuY;
+    int rsuSeq;
 
 public:
     RSUBeaconApp();
     virtual ~RSUBeaconApp();
     virtual void initialize(int stage) override;
+    virtual void handleMessage(cMessage* msg) override;
 
 protected:
     virtual void onWSM(veins::BaseFrame1609_4* frame) override;
+    virtual void handleFogPuzzle(VdfPuzzleMessage* pmsg);
 };
 
 } // namespace vanet_c1c2

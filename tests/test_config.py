@@ -79,7 +79,7 @@ def test_devices_parameters(cfg):
     assert dev["sigma_L"] == 0.08
     assert dev["modulus_bits"] == 2048
     assert dev["t_ref"] > 0.0
-    assert dev.get("t_ref_is_provisional") is True
+    assert dev.get("t_ref_is_provisional") is False
 
 
 def test_vdf_parameters(cfg):

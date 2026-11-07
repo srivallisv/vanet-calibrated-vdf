@@ -31,6 +31,8 @@ VehicleBeaconApp::VehicleBeaconApp()
     , v2vSnapshotPeriod(5.0)
     , logFullV2V(false)
     , seqNum(0)
+    , tRef(0.0000072635)
+    , sigmaL(0.08)
     , hasPosition(false)
     , lastPosTime(0.0)
     , lastSpeed(0.0)
@@ -47,6 +49,10 @@ VehicleBeaconApp::~VehicleBeaconApp()
         if (msg) cancelAndDelete(msg);
     }
     pendingDelayedBeacons.clear();
+    for (cMessage* msg : pendingDelayedAnswers) {
+        if (msg) cancelAndDelete(msg);
+    }
+    pendingDelayedAnswers.clear();
 }
 
 void VehicleBeaconApp::initialize(int stage)
@@ -57,6 +63,8 @@ void VehicleBeaconApp::initialize(int stage)
         v2vSnapshotPeriod = par("v2vSnapshotPeriod").doubleValue();
         logFullV2V = par("logFullV2V").boolValue();
         logDir = par("logDir").stdstringValue();
+        tRef = par("tRef").doubleValue();
+        sigmaL = par("sigmaL").doubleValue();
         hasPosition = false;
         lastPosTime = 0.0;
     }
@@ -93,6 +101,9 @@ void VehicleBeaconApp::ensureAttackConfig()
                 attackConfig.scenario = "S0";
                 attackConfig.p = 0.0;
                 attackConfig.identities = {physId};
+                attackConfig.deviceClass = "H";
+                attackConfig.trueSpeedFactor = 1.0;
+                attackConfig.cores = 4;
                 attackConfigLoaded = true;
             }
         }
@@ -116,17 +127,25 @@ void VehicleBeaconApp::initLogger()
                 while (std::getline(attFile, line)) {
                     if (line.empty()) continue;
                     std::stringstream ss(line);
-                    std::string pid, idList, kStr, scen, pStr;
+                    std::string pid, idList, kStr, scen, pStr, devClass, speedStr;
                     std::getline(ss, pid, ',');
                     std::getline(ss, idList, ',');
                     std::getline(ss, kStr, ',');
                     std::getline(ss, scen, ',');
                     std::getline(ss, pStr, ',');
+                    std::getline(ss, devClass, ',');
+                    std::getline(ss, speedStr, ',');
 
                     VehicleAttackConfig cfg;
                     cfg.k = std::stoi(kStr);
                     cfg.scenario = scen;
                     cfg.p = std::stod(pStr);
+                    cfg.deviceClass = devClass.empty() ? "H" : devClass;
+                    cfg.trueSpeedFactor = speedStr.empty() ? 1.0 : std::stod(speedStr);
+                    if (cfg.deviceClass == "H") cfg.cores = 4;
+                    else if (cfg.deviceClass == "M") cfg.cores = 2;
+                    else if (cfg.deviceClass == "L") cfg.cores = 1;
+                    else cfg.cores = 4;
 
                     std::stringstream idSS(idList);
                     std::string singleId;
@@ -301,6 +320,14 @@ void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
         scheduleAt(simTime() + v2vSnapshotPeriod, snapshotTimer);
         return;
     }
+    else if (VdfAnswerMessage* ans = dynamic_cast<VdfAnswerMessage*>(msg)) {
+        auto it = std::find(pendingDelayedAnswers.begin(), pendingDelayedAnswers.end(), msg);
+        if (it != pendingDelayedAnswers.end()) {
+            pendingDelayedAnswers.erase(it);
+        }
+        transmitVdfAnswer(ans);
+        return;
+    }
     else {
         BeaconMessage* delayedMsg = dynamic_cast<BeaconMessage*>(msg);
         if (delayedMsg != nullptr) {
@@ -351,20 +378,24 @@ void VehicleBeaconApp::sendBeacon()
             claimedX += radius * std::cos(angle);
             claimedY += radius * std::sin(angle);
 
-            // Speed noise N(0, (2 m/s)^2)
-            double speedNoise = normal(0.0, 2.0);
-            claimedSpeed = std::max(0.0, lastSpeed + speedNoise);
+            // Speed noise: zero-mean Gaussian with std 2.0 m/s, clipped at >= 0
+            double sNoise = normal(0.0, 2.0);
+            claimedSpeed = std::max(0.0, claimedSpeed + sNoise);
+
+            // Heading noise: zero-mean Gaussian with std 5.0 deg, wrapped to [0, 360)
+            double hNoise = normal(0.0, 5.0);
+            claimedHeading += hNoise;
+            while (claimedHeading < 0.0) claimedHeading += 360.0;
+            while (claimedHeading >= 360.0) claimedHeading -= 360.0;
         }
 
         if (j == 0) {
-            // Primary identity: transmit immediately
             transmitBeacon(identityId, claimedX, claimedY, claimedSpeed, claimedHeading, lastPosTime.dbl());
         } else {
-            // Subsequent identities: delay by uniform in [0, 0.2 s] * j
-            double delay = uniform(0.0, 0.2) * j;
-            BeaconMessage* delayedMsg = new BeaconMessage("SYBIL_DELAYED_BEACON");
+            // Sybil extra delay: j * 0.2s + small uniform jitter (0 to 5 ms)
+            double delay = j * 0.2 + uniform(0.0, 0.005);
+            BeaconMessage* delayedMsg = new BeaconMessage("DELAYED_BEACON");
             delayedMsg->setIdentityId(identityId.c_str());
-            delayedMsg->setPhysId(physId.c_str());
             delayedMsg->setClaimedX(claimedX);
             delayedMsg->setClaimedY(claimedY);
             delayedMsg->setClaimedSpeed(claimedSpeed);
@@ -392,7 +423,7 @@ void VehicleBeaconApp::transmitBeacon(const std::string& identityId, double x, d
 
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
     frame->encapsulate(bmsg);
-    populateWSM(frame, -1, seqNum);
+    populateWSM(frame, veins::LAddress::L2BROADCAST(), seqNum);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
     sendDown(frame);
 
@@ -400,9 +431,80 @@ void VehicleBeaconApp::transmitBeacon(const std::string& identityId, double x, d
     logTruePosition(simTime().dbl(), posTime, physId, seqNum - 1, lastSumoPos.x, lastSumoPos.y, lastSpeed, lastHeading);
 }
 
+void VehicleBeaconApp::solveVdfPuzzle(VdfPuzzleMessage* pmsg)
+{
+    ensureAttackConfig();
+    int k = attackConfig.identities.size();
+    if (k < 1) k = 1;
+    int k_conc = k;
+    int c_v = attackConfig.cores;
+    if (c_v < 1) c_v = 1;
+    double kappa = std::max(1.0, static_cast<double>(k_conc) / static_cast<double>(c_v));
+    double s_v = attackConfig.trueSpeedFactor;
+    if (s_v <= 0.0) s_v = 1.0;
+    int T = pmsg->getDifficultyT();
+
+    for (int j = 0; j < k; ++j) {
+        std::string identityId = (j < static_cast<int>(attackConfig.identities.size()))
+                                 ? attackConfig.identities[j]
+                                 : (physId + "_" + std::to_string(j));
+
+        // Equation E4: u_i = exp(Z_i), Z_i ~ Normal(0, sigmaL^2)
+        double Z = normal(0.0, sigmaL);
+        double u = std::exp(Z);
+
+        // Equation E6: C_i = kappa * u * (t_ref / s_v) * T
+        double C = kappa * u * (tRef / s_v) * static_cast<double>(T);
+
+        VdfAnswerMessage* ans = new VdfAnswerMessage("VDF_ANSWER");
+        ans->setPuzzleId(pmsg->getPuzzleId());
+        ans->setRsuId(pmsg->getRsuId());
+        ans->setRsuMacAddress(pmsg->getRsuMacAddress());
+        ans->setIdentityId(identityId.c_str());
+        ans->setPhysId(physId.c_str());
+        ans->setSendTime(pmsg->getSendTime());
+        ans->setDifficultyT(T);
+        ans->setComputeTimeC(C);
+        ans->setKConc(k_conc);
+        ans->setKappa(kappa);
+        ans->setLoadFactorU(u);
+        ans->setDeviceClass(attackConfig.deviceClass.c_str());
+        ans->setTrueSpeedFactor(s_v);
+        ans->setClaimedX(lastSumoPos.x);
+        ans->setClaimedY(lastSumoPos.y);
+        ans->setPosTime(lastPosTime.dbl());
+
+        pendingDelayedAnswers.push_back(ans);
+        scheduleAt(simTime() + C, ans);
+    }
+}
+
+void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
+{
+    veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_ANSWER_FRAME");
+    frame->encapsulate(ans);
+    // Unicast to RSU MAC address with ACKs enabled (rcvId = rsuMacAddress)
+    populateWSM(frame, ans->getRsuMacAddress(), seqNum++);
+    frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    sendDown(frame);
+}
+
 void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
 {
     cPacket* enc = frame->getEncapsulatedPacket();
+
+    // 1. Check for incoming VDF Puzzle Broadcast from RSU
+    VdfPuzzleMessage* pmsg = dynamic_cast<VdfPuzzleMessage*>(enc);
+    if (pmsg != nullptr && mobility != nullptr && hasPosition) {
+        int pid = pmsg->getPuzzleId();
+        if (solvedPuzzles.count(pid) == 0) {
+            solvedPuzzles.insert(pid);
+            solveVdfPuzzle(pmsg);
+        }
+        return;
+    }
+
+    // 2. Check for incoming V2V Beacon
     BeaconMessage* bmsg = dynamic_cast<BeaconMessage*>(enc);
     if (bmsg != nullptr && mobility != nullptr) {
         std::string senderId = bmsg->getIdentityId();
@@ -446,6 +548,7 @@ void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         if (logFullV2V) {
             logV2VReception(t, physId, senderId, dist, rxPower);
         }
+        return;
     }
 }
 

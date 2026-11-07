@@ -10,6 +10,7 @@ RSUBeaconApp::RSUBeaconApp()
     : rsuId(0)
     , rsuX(500.0)
     , rsuY(250.0)
+    , rsuSeq(0)
 {
 }
 
@@ -27,6 +28,31 @@ void RSUBeaconApp::initialize(int stage)
     }
 }
 
+void RSUBeaconApp::handleMessage(cMessage* msg)
+{
+    if (msg->getArrivalGate() == gate("toFog$i")) {
+        VdfPuzzleMessage* pmsg = dynamic_cast<VdfPuzzleMessage*>(msg);
+        if (pmsg != nullptr) {
+            handleFogPuzzle(pmsg);
+        } else {
+            delete msg;
+        }
+    } else {
+        veins::DemoBaseApplLayer::handleMessage(msg);
+    }
+}
+
+void RSUBeaconApp::handleFogPuzzle(VdfPuzzleMessage* pmsg)
+{
+    pmsg->setRsuMacAddress(myId);
+
+    veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_PUZZLE_FRAME");
+    frame->encapsulate(pmsg);
+    populateWSM(frame, veins::LAddress::L2BROADCAST(), rsuSeq++);
+    frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    sendDown(frame);
+}
+
 void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
 {
     cPacket* enc = frame->getEncapsulatedPacket();
@@ -42,7 +68,6 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
             double dx = bmsg->getClaimedX() - rsuX;
             double dy = bmsg->getClaimedY() - rsuY;
             double d = std::max(1.0, std::sqrt(dx * dx + dy * dy));
-            // At 5.89 GHz, 20 mW (+13 dBm): -43.8 dBm at 1m, -20*log10(d)
             rssiDbm = 13.0 - 47.8 - 20.0 * std::log10(d);
         }
 
@@ -65,6 +90,47 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         evt->setReceptionTime(simTime());
 
         send(evt, "toFog$o");
+        return;
+    }
+
+    VdfAnswerMessage* amsg = dynamic_cast<VdfAnswerMessage*>(enc);
+    if (amsg != nullptr) {
+        double rssiDbm = -85.0;
+        veins::DeciderResult80211* res = dynamic_cast<veins::DeciderResult80211*>(frame->getControlInfo());
+        if (res != nullptr) {
+            rssiDbm = res->getRecvPower_dBm();
+        } else {
+            double dx = amsg->getClaimedX() - rsuX;
+            double dy = amsg->getClaimedY() - rsuY;
+            double d = std::max(1.0, std::sqrt(dx * dx + dy * dy));
+            rssiDbm = 13.0 - 47.8 - 20.0 * std::log10(d);
+        }
+
+        double distToRsu = std::sqrt(std::pow(amsg->getClaimedX() - rsuX, 2) + std::pow(amsg->getClaimedY() - rsuY, 2));
+
+        VdfAnswerEventMessage* evt = new VdfAnswerEventMessage("VDF_ANSWER_EVENT");
+        evt->setPuzzleId(amsg->getPuzzleId());
+        evt->setRsuId(rsuId);
+        evt->setRsuMacAddress(amsg->getRsuMacAddress());
+        evt->setIdentityId(amsg->getIdentityId());
+        evt->setPhysId(amsg->getPhysId());
+        evt->setSendTime(amsg->getSendTime());
+        evt->setDifficultyT(amsg->getDifficultyT());
+        evt->setComputeTimeC(amsg->getComputeTimeC());
+        evt->setKConc(amsg->getKConc());
+        evt->setKappa(amsg->getKappa());
+        evt->setLoadFactorU(amsg->getLoadFactorU());
+        evt->setDeviceClass(amsg->getDeviceClass());
+        evt->setTrueSpeedFactor(amsg->getTrueSpeedFactor());
+        evt->setClaimedX(amsg->getClaimedX());
+        evt->setClaimedY(amsg->getClaimedY());
+        evt->setPosTime(amsg->getPosTime());
+        evt->setDistToRsu(distToRsu);
+        evt->setRssiDbm(rssiDbm);
+        evt->setRsuReceptionTime(simTime());
+
+        send(evt, "toFog$o");
+        return;
     }
 }
 

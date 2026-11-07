@@ -3,8 +3,11 @@
 #include "veins/modules/application/ieee80211p/DemoBaseApplLayer.h"
 #include "veins/modules/mobility/traci/TraCIMobility.h"
 #include "BeaconMessage_m.h"
+#include "VdfPuzzleMessage_m.h"
+#include "VdfAnswerMessage_m.h"
 #include <deque>
 #include <map>
+#include <set>
 #include <vector>
 #include <fstream>
 #include <string>
@@ -24,6 +27,9 @@ struct VehicleAttackConfig {
     std::string scenario = "S0";
     double p = 0.0;
     std::vector<std::string> identities;
+    std::string deviceClass = "H";
+    double trueSpeedFactor = 1.0;
+    int cores = 4;
 };
 
 class VehicleBeaconApp : public veins::DemoBaseApplLayer {
@@ -31,6 +37,7 @@ protected:
     cMessage* beaconTimer = nullptr;
     cMessage* snapshotTimer = nullptr;
     std::vector<cMessage*> pendingDelayedBeacons;
+    std::vector<cMessage*> pendingDelayedAnswers;
 
     double beaconInterval;
     double v2vSnapshotPeriod;
@@ -38,6 +45,8 @@ protected:
     int seqNum;
     std::string physId;
     std::string logDir;
+    double tRef;
+    double sigmaL;
 
     bool hasPosition;
     simtime_t lastPosTime;
@@ -48,6 +57,7 @@ protected:
     bool attackConfigLoaded;
     VehicleAttackConfig attackConfig;
     std::map<std::string, NeighbourRecord> neighbourTable;
+    std::set<int> solvedPuzzles;
 
     static std::map<std::string, VehicleAttackConfig> attackerConfigs;
     static bool attackerConfigsLoaded;
@@ -69,6 +79,8 @@ protected:
     void writeV2VSnapshots();
     void sendBeacon();
     void transmitBeacon(const std::string& identityId, double x, double y, double speed, double heading, double posTime);
+    void solveVdfPuzzle(VdfPuzzleMessage* pmsg);
+    void transmitVdfAnswer(VdfAnswerMessage* ans);
 
 public:
     VehicleBeaconApp();
