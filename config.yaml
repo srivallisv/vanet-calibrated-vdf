@@ -117,7 +117,7 @@ vdf:
   timeout: 5.0
   active_method: CAL
   no_response_rule: R2
-  round_correction: true
+  round_correction: false
   weight_density: 0.45
   weight_threat: 0.35
   weight_speed: 0.2
@@ -164,6 +164,7 @@ layer1:
   weight_tau: 0.25
   history_window_s: 60.0
   vdf_persistence_n: 3
+  history_independent_only: false
 black_hole:
   packet_interval: 2.0
   packet_size_bytes: 512

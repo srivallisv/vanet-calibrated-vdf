@@ -196,6 +196,7 @@ def run_layer1_pipeline(
     weight_tau = float(l1_cfg.get("weight_tau", 0.25))
     history_window_s = float(l1_cfg.get("history_window_s", 60.0))
     vdf_persistence_n = int(l1_cfg.get("vdf_persistence_n", 3))
+    history_independent_only = bool(l1_cfg.get("history_independent_only", False))
 
     # 1. Deduplicate multi-RSU beacon receptions per (identity_id, seq_num) (Decision D3.3)
     df_dedup = df_beacons.sort_values(by=["identity_id", "seq_num", "t"]).drop_duplicates(
@@ -211,7 +212,7 @@ def run_layer1_pipeline(
     sigma_fleet = calibration_constants["sigma_fleet"]
 
     vdf_cfg = cfg.get("vdf", {}) if cfg else {}
-    round_corr = bool(vdf_cfg.get("round_correction", True))
+    round_corr = bool(vdf_cfg.get("round_correction", False))
 
     df_scored_vdf = score_vdf_dataset(
         df_vdf,
@@ -372,9 +373,21 @@ def run_layer1_pipeline(
         # Push to past buffer
         b_ss.append(ss)
 
-        # Record flag time if flagged
-        if fl == 1:
-            flag_q.append(t)
+        # Record past flag time (Decision D7.6 history_independent_only)
+        if history_independent_only:
+            w_indep_sum = w_v + w_sp + w_tm
+            if w_indep_sum > 0:
+                w_p_v = w_v / w_indep_sum
+                w_p_sp = w_sp / w_indep_sum
+                w_p_tm = w_tm / w_indep_sum
+            else:
+                w_p_v = w_p_sp = w_p_tm = 1.0 / 3.0
+            ss_nohist = float(w_p_v * vdf_sc + w_p_sp * spat_sc + w_p_tm * temp_sc)
+            if ss_nohist > tss:
+                flag_q.append(t)
+        else:
+            if fl == 1:
+                flag_q.append(t)
 
         spatial_scores[i] = spat_sc
         temporal_scores[i] = temp_sc

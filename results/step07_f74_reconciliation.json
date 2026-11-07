@@ -1,0 +1,130 @@
+{
+  "description": "Reconciliation of Sybil kappa=1.0 flag rates and temporal scores (j=1 vs j>=2)",
+  "mixes": {
+    "Mix-1": {
+      "kappa_eq_1_0": {
+        "pooled": {
+          "count": 5062,
+          "flag_rate_pct": 45.890952192809166,
+          "median_ss": 0.1238271956744335,
+          "median_temporal": 0.20150330286773094,
+          "p95_temporal": 0.8460197672830608,
+          "median_spatial": 0.051929963007733664,
+          "median_vdf": 0.0
+        },
+        "j_eq_1": {
+          "count": 2239,
+          "flag_rate_pct": 1.6078606520768202,
+          "median_ss": 0.003382850456678114,
+          "median_temporal": 0.005954217363068676,
+          "p95_temporal": 0.012232253487454936,
+          "median_spatial": 0.0023097056994817637,
+          "median_vdf": 0.0
+        },
+        "j_ge_2": {
+          "count": 2823,
+          "flag_rate_pct": 81.0131066241587,
+          "median_ss": 0.44468535794822694,
+          "median_temporal": 0.39610134565825844,
+          "p95_temporal": 0.9479256909212505,
+          "median_spatial": 0.18615989371174974,
+          "median_vdf": 0.0
+        }
+      },
+      "kappa_ge_1_5": {
+        "pooled": {
+          "count": 12749,
+          "flag_rate_pct": 90.90124715663974,
+          "median_ss": 0.6362531658486937,
+          "median_temporal": 0.3911193106808663,
+          "p95_temporal": 1.0,
+          "median_spatial": 0.09828871870738518,
+          "median_vdf": 1.0
+        },
+        "j_eq_1": {
+          "count": 3522,
+          "flag_rate_pct": 74.27597955706985,
+          "median_ss": 0.5260177351726276,
+          "median_temporal": 0.005952756118528512,
+          "p95_temporal": 0.008816779194795036,
+          "median_spatial": 0.0022347233621744507,
+          "median_vdf": 1.0
+        },
+        "j_ge_2": {
+          "count": 9227,
+          "flag_rate_pct": 97.2472092771215,
+          "median_ss": 0.718488250436768,
+          "median_temporal": 0.6021513510278588,
+          "p95_temporal": 1.0,
+          "median_spatial": 0.17143079682035672,
+          "median_vdf": 1.0
+        }
+      }
+    },
+    "Mix-2": {
+      "kappa_eq_1_0": {
+        "pooled": {
+          "count": 3816,
+          "flag_rate_pct": 44.39203354297694,
+          "median_ss": 0.09496643235677268,
+          "median_temporal": 0.12250056125068826,
+          "p95_temporal": 0.6861223413085299,
+          "median_spatial": 0.046882742488047593,
+          "median_vdf": 0.0
+        },
+        "j_eq_1": {
+          "count": 1758,
+          "flag_rate_pct": 0.0,
+          "median_ss": 0.002474445051262283,
+          "median_temporal": 0.006197432516776007,
+          "p95_temporal": 0.010890619524603403,
+          "median_spatial": 0.0021582144308317053,
+          "median_vdf": 0.0
+        },
+        "j_ge_2": {
+          "count": 2058,
+          "flag_rate_pct": 82.31292517006803,
+          "median_ss": 0.4288710980940594,
+          "median_temporal": 0.37685823057602574,
+          "p95_temporal": 0.8031133502493883,
+          "median_spatial": 0.1942502229542296,
+          "median_vdf": 0.0
+        }
+      },
+      "kappa_ge_1_5": {
+        "pooled": {
+          "count": 14700,
+          "flag_rate_pct": 93.52380952380952,
+          "median_ss": 0.6557626315711633,
+          "median_temporal": 0.3889295042662374,
+          "p95_temporal": 1.0,
+          "median_spatial": 0.09281203179125382,
+          "median_vdf": 1.0
+        },
+        "j_eq_1": {
+          "count": 4199,
+          "flag_rate_pct": 82.90069064062871,
+          "median_ss": 0.5565491071353357,
+          "median_temporal": 0.006055132863823728,
+          "p95_temporal": 0.010541843293479089,
+          "median_spatial": 0.002402816511544999,
+          "median_vdf": 1.0
+        },
+        "j_ge_2": {
+          "count": 10501,
+          "flag_rate_pct": 97.77164079611465,
+          "median_ss": 0.7369835005058243,
+          "median_temporal": 0.5814901168929653,
+          "p95_temporal": 1.0,
+          "median_spatial": 0.1677949688398594,
+          "median_vdf": 1.0
+        }
+      }
+    }
+  },
+  "explanation": {
+    "rate_discrepancy": "The earlier report of 1.12% - 4.10% flag rate on kappa = 1.0 measured ONLY identity j = 1 (the true physical vehicle), which uses SUMO ground-truth position, true speed, and zero beacon delay. The 44.39% - 45.89% figure is the POOLED rate across all pseudonyms (j = 1 AND j >= 2). For identities j >= 2, even though VDF score is zero (kappa = 1.0), the 30 m circle random walk, speed noise N(0, 2 m/s), and per-beacon delay jitter U[0, 0.2 s] x (j - 1) elevate spatial and temporal scores, flagging 81.01% - 82.31% of j >= 2 beacons via Layer-1 heuristics.",
+    "temporal_median_discrepancy": "The Sybil j >= 2 temporal median was 0.104 in earlier runs because beacon delay was fixed once per pseudonym, so inter-beacon intervals were regular (~1.0 s). Under Decision A (realistic Sybil behavior), the delay U[0, 0.2 s] x (j - 1) is redrawn at EVERY beacon, introducing random inter-beacon jitter of up to 200-800 ms. This timing irregularity increases the coefficient of variation (CV), raising the temporal score median from 0.104 to 0.38 - 0.40.",
+    "valid_interpretation": "Both figures are correct under their respective scopes: kappa = 1 Sybils are invisible in VDF (E17), and their true-vehicle identity j = 1 is completely invisible to Layer 1 (0.00% - 1.61% flag rate). However, their spoofed identities j >= 2 are detected by Layer-1 spatial and temporal heuristics (81% - 82%), yielding a pooled Sybil kappa = 1 flag rate of 44% - 46%."
+  }
+}

@@ -507,41 +507,30 @@
 
 ---
 
-## Step 7 Follow-Up: Resolution of Open Issue F7.4 (Round Correction)
-- **Status:** COMPLETED & VERIFIED
+## Step 7 Follow-Up: Reconciliation of kappa=1 Sybil Metrics & History Independent Evaluation (F7.4b)
+- **Status:** COMPLETED & DOCUMENTED (F7.4 remains Open Issue; Pause Checkpoint)
 - **Date:** 2026-11-07
 - **Work Items Completed:**
-  1. **Provenance Verification:**
-     - Verified commit ID and SHA256 hashes of `beacons.csv` and `vdf_events.csv` for Mix-0 against Mix-1 and Mix-2 (`results/step07_provenance.json`). Confirmed Mix-0 is up to date and verified against the realistic random-walk Sybil model.
-  2. **Detailed Diagnosis of Mix-0 Flag Rate Gap:**
-     - Flagged genuine beacons breakdown (`results/step07_f74_causes.json`): 97.80% of flagged beacons have elevated history score ($SS \approx 0.43, T_{ss} = 0.20$), driven by compounding VDF scores in the 60 s history window.
-     - Puzzle round correlation analysis (`results/step07_f74_rounds.csv`, `results/step07_f74_correlation.json`): Confirmed strong common-mode MAC contention in crowded rounds (Pearson $r = 0.5668, p = 2.4 \times 10^{-16}$ between round answer count and median $R$, and $r = 0.5188, p = 1.6 \times 10^{-13}$ with CAL $D$).
-     - Multi-round congestion streaks (`results/step07_f74_consecutive_congestion.json`): 48.18% of genuine identities experience $\ge 3$ consecutive rounds of contention as they travel through dense intersection zones, explaining why identity-level temporal rolling median ($n=3$) cannot eliminate common-mode congestion.
-  3. **Implementation of Round Correction (Decision D7.5):**
-     - Config parameter `vdf.round_correction: true` in `config.yaml`.
-     - In `src/vdf_scoring.py`, for each puzzle round `(rsu_id, puzzle_id)`, computed $e_{round} = \text{median}_{j \ne i}(Ta_j - Te_j)$ across answered in-range answers in that round, excluding identity $i$'s own answer.
-     - Updated expected solve time $Te'_i = Te_i + \max(0, e_{round})$ applied identically to E13 ($D$), E15 ($VDF\_score$), and E16 ($q$) for all 4 methods (FIX, CLS, CAL, ORC).
-  4. **Verification Re-Checks (ON vs OFF, `results/step07_f74_recheck.json` / `results/step07_f74_recheck.csv`):**
-     - **Mix-0 Genuine Flag Rates:**
-       - OFF: FIX = 12.34%, CAL = 22.19% (Gap = +9.84 points, mean $|ss\text{ diff}| = 0.0727$) $\implies$ **FAIL**.
-       - ON: FIX = **0.98%** (PASS $\le 2\%$), CAL = **7.26%** (Gap = +6.28 points, mean $|ss\text{ diff}| = \mathbf{0.0381}$, PASS $< 0.05$).
-     - **Mix-2 Genuine Flag Rates by Class:**
-       - OFF: Class H = 0.55%, Class M = 0.10%, Class L = 0.68% $\implies$ **PASS**.
-       - ON: Class H = **0.52%**, Class M = **0.48%**, Class L = **0.67%** $\implies$ **PASS** ($\le 5\%$ all classes).
-       - (Under FIX on Mix-2: Class H jumps to 29.45% due to class heterogeneity, whereas CAL remains $< 0.52\%$).
-     - **Sybil Detection ($\kappa \ge 1.5$):**
-       - Mix-1: OFF = 90.90% vs ON = **89.69%** (Drop = **1.22 points**, PASS $\le 3.0$ points).
-       - Mix-2: OFF = 93.52% vs ON = **93.20%** (Drop = **0.32 points**, PASS $\le 3.0$ points).
-     - **Step 6 ROC-AUC Ordering:**
-       - Mix-1: FIX = 0.7083, CLS = 0.8180, CAL = 0.8304, ORC = 0.8264 $\implies$ **PASS**.
-       - Mix-2: FIX = 0.7949, CLS = 0.8536, CAL = 0.8678, ORC = 0.8707 $\implies$ **PASS** ($\text{ORC} \ge \text{CAL} > \text{CLS} > \text{FIX}$).
-     - **Regression Suite:** Regenerated `data/baseline_seed01.csv` (58,604 rows), **72 / 72 tests passed**.
+  1. **Rejection of Round Correction (Decision D7.5):**
+     - Reverted `vdf.round_correction` to `false` (default off) in `config.yaml` and `src/vdf_scoring.py`.
+     - Recorded Decision D7.5 as **Tested and Rejected**: In dense rounds, Sybil pseudonyms ($>50\%$ of answers) pull up round median delays by attacker computation time, artificially inflating $Te'$ and misflagging genuine vehicles as too fast. On heterogeneous fleets (Mix-2), FIX round correction catastrophically breaks down (Class H false flag rate jumps to 29.45%). The Step 6 ROC-AUC values with round correction off are the valid benchmark values.
+  2. **Reconciliation of Sybil kappa=1.0 Metrics (Finding F7.6, `results/step07_f74_reconciliation.json`):**
+     - **Rate Discrepancy:** The earlier reported 1.12% / 2.45%–4.10% flag rate measured ONLY identity $j = 1$ (the true SUMO vehicle position, true speed, zero delay), which has **0.00%** (Mix-2) and **1.61%** (Mix-1) flag rate. In contrast, 44.39% (Mix-2) and 45.89% (Mix-1) represent the pooled rate across all pseudonyms ($j=1$ and $j \ge 2$). For $j \ge 2$, the 30 m random walk, speed noise, and per-beacon delay jitter elevate spatial and temporal scores, flagging **81.01%–82.31%** of $j \ge 2$ beacons via Layer-1 heuristics despite zero VDF score.
+     - **Temporal Median Shift:** In earlier runs, beacon delay was drawn once per pseudonym, giving regular ~1.0 s intervals (temporal median 0.104). Under Decision A, delay is redrawn at every beacon, introducing independent random jitter up to 200–800 ms that inflates $CV$ and shifts median temporal score to 0.38–0.40.
+     - **Correct Interpretation:** Both figures are correct under their respective scopes: $j=1$ is invisible to Layer 1 when $\kappa = 1.0$ (consistent with E17), while spoofed identities $j \ge 2$ are flagged by spatial/temporal Layer-1 heuristics.
+  3. **Evaluation of History-Independent Score Filtering (Decision D7.6, `results/step07_f74b_recheck.json` / `.csv`):**
+     - Implemented `layer1.history_independent_only` in `src/layer1_scores.py` and `config.yaml`: $h_i$ counts only past beacons where $SS_{nohist, i} = \sum_{g \in \{VDF, Spatial, Temporal\}} w'_g S_{g, i} \ge T_{ss}$.
+     - Results on Mix-0: CAL genuine flag rate is **20.16%** (vs 22.19% standard) and FIX is **13.53%** (vs 12.34% standard), failing the $\le 2.0\%$ target because raw VDF contention spikes alone directly exceed $T_{ss} = 0.20$ without requiring history.
+     - Default set to `layer1.history_independent_only: false` (default off). F7.4 remains an **Open Issue** for future research.
+  4. **Regression Testing & Baseline Reproduction:**
+     - Regenerated `data/baseline_seed01.csv` with default configuration (58,604 rows).
+     - **72 / 72 tests passed** in pytest (41.97 s).
 
 ---
 
-## Project Status After Step 7 Follow-Up
-- **Current Milestone:** Step 7 and Open Issue F7.4 completed; project paused until after 16 November 2026.
-- **Git Checkpoint:** Tagged `pause-after-step-7-f74`.
+## Project Status After Step 7 Follow-Up (Pause Checkpoint)
+- **Current Milestone:** Step 7 and Open Issue F7.4 investigation completed; project paused until after 16 November 2026.
+- **Git Checkpoint:** Tagged `pause-after-step-7-f74b`.
 - **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` updated with latest logs, code, docs, and results.
 - **Next Task:** Step 8 (Data packets, routing, packet dropping, overhearing) — strictly on hold until resumption after 16 November 2026.
 

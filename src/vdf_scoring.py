@@ -112,7 +112,7 @@ def score_vdf_dataset(
     z_tol: float = 2.0,
     epsilon: float = 1.0e-06,
     rule: str = "Rule_R2",
-    round_correction: bool = True,
+    round_correction: bool = False,
 ) -> pd.DataFrame:
     """Score all puzzle events in df_vdf under the 4 methods and specified no_response rule.
 

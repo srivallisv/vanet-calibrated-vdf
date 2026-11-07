@@ -1,0 +1,163 @@
+{
+  "hist_indep_FALSE": {
+    "history_independent_only": false,
+    "round_correction": false,
+    "check1_mix0_genuine": {
+      "FIX_rate_pct": 12.342625899280575,
+      "CAL_rate_pct": 22.18693794964029,
+      "gap_points": 9.844312050359713,
+      "mean_abs_ss_diff": 0.07273936150051462,
+      "status": "FAIL",
+      "target_both_le_2pct": false,
+      "target_gap_le_1pct": false
+    },
+    "check2_mix2_by_class": {
+      "CAL_rates": {
+        "H": 0.5500728037534379,
+        "M": 0.09719117504130625,
+        "L": 0.6764178759322426
+      },
+      "FIX_rates": {
+        "H": 0.0,
+        "M": 0.6025852852560987,
+        "L": 2.5148869746198765
+      },
+      "Class_H_gap_points": 0.5500728037534379,
+      "status": "PASS",
+      "target_all_cal_le_5pct": true,
+      "target_class_h_gap_le_2pct": true
+    },
+    "check3_sybil_detection": {
+      "rates": {
+        "Mix-1": {
+          "kappa_ge_1_5_all": 90.90124715663974,
+          "kappa_ge_1_5_j1": 74.27597955706985,
+          "kappa_ge_1_5_jge2": 97.2472092771215,
+          "kappa_eq_1_0_all": 45.890952192809166,
+          "kappa_eq_1_0_j1": 1.6078606520768202,
+          "kappa_eq_1_0_jge2": 81.0131066241587
+        },
+        "Mix-2": {
+          "kappa_ge_1_5_all": 93.52380952380952,
+          "kappa_ge_1_5_j1": 82.90069064062871,
+          "kappa_ge_1_5_jge2": 97.77164079611465,
+          "kappa_eq_1_0_all": 44.39203354297694,
+          "kappa_eq_1_0_j1": 0.0,
+          "kappa_eq_1_0_jge2": 82.31292517006803
+        }
+      },
+      "status": "PASS"
+    },
+    "check4_roc_auc": {
+      "mixes": {
+        "Mix-1": {
+          "aucs": {
+            "FIX": 0.6288,
+            "CLS": 0.8292,
+            "CAL": 0.8496,
+            "ORC": 0.8353
+          },
+          "cal_gt_cls": true,
+          "cls_gt_fix": true,
+          "orc_ge_cal": true,
+          "pass": true
+        },
+        "Mix-2": {
+          "aucs": {
+            "FIX": 0.5889,
+            "CLS": 0.864,
+            "CAL": 0.8719,
+            "ORC": 0.8778
+          },
+          "cal_gt_cls": true,
+          "cls_gt_fix": true,
+          "orc_ge_cal": true,
+          "pass": true
+        }
+      },
+      "status": "PASS"
+    }
+  },
+  "hist_indep_TRUE": {
+    "history_independent_only": true,
+    "round_correction": false,
+    "check1_mix0_genuine": {
+      "FIX_rate_pct": 13.531362410071942,
+      "CAL_rate_pct": 20.155125899280577,
+      "gap_points": 6.623763489208635,
+      "mean_abs_ss_diff": 0.07367463131586213,
+      "status": "FAIL",
+      "target_both_le_2pct": false,
+      "target_gap_le_1pct": false
+    },
+    "check2_mix2_by_class": {
+      "CAL_rates": {
+        "H": 0.5338941918783369,
+        "M": 0.6803382252891437,
+        "L": 0.32953691391570794
+      },
+      "FIX_rates": {
+        "H": 0.0,
+        "M": 0.4762367577024006,
+        "L": 15.095103197086198
+      },
+      "Class_H_gap_points": 0.5338941918783369,
+      "status": "PASS",
+      "target_all_cal_le_5pct": true,
+      "target_class_h_gap_le_2pct": true
+    },
+    "check3_sybil_detection": {
+      "rates": {
+        "Mix-1": {
+          "kappa_ge_1_5_all": 94.6976233430073,
+          "kappa_ge_1_5_j1": 86.08745031232255,
+          "kappa_ge_1_5_jge2": 97.98417687222283,
+          "kappa_eq_1_0_all": 50.65191623864085,
+          "kappa_eq_1_0_j1": 0.7592675301473872,
+          "kappa_eq_1_0_jge2": 90.2231668437832
+        },
+        "Mix-2": {
+          "kappa_ge_1_5_all": 94.95918367346938,
+          "kappa_ge_1_5_j1": 87.04453441295547,
+          "kappa_ge_1_5_jge2": 98.1239881916008,
+          "kappa_eq_1_0_all": 46.5146750524109,
+          "kappa_eq_1_0_j1": 0.0,
+          "kappa_eq_1_0_jge2": 86.24878522837707
+        }
+      },
+      "status": "PASS",
+      "drop_m1_points": -3.796376186367553,
+      "drop_m2_points": -1.4353741496598644,
+      "target_drop_le_3pct": true
+    },
+    "check4_roc_auc": {
+      "mixes": {
+        "Mix-1": {
+          "aucs": {
+            "FIX": 0.6288,
+            "CLS": 0.8292,
+            "CAL": 0.8496,
+            "ORC": 0.8353
+          },
+          "cal_gt_cls": true,
+          "cls_gt_fix": true,
+          "orc_ge_cal": true,
+          "pass": true
+        },
+        "Mix-2": {
+          "aucs": {
+            "FIX": 0.5889,
+            "CLS": 0.864,
+            "CAL": 0.8719,
+            "ORC": 0.8778
+          },
+          "cal_gt_cls": true,
+          "cls_gt_fix": true,
+          "orc_ge_cal": true,
+          "pass": true
+        }
+      },
+      "status": "PASS"
+    }
+  }
+}
