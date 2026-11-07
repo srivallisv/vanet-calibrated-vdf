@@ -12,6 +12,7 @@ simple VehicleBeaconApp extends DemoBaseApplLayer
         bool logFullV2V = default(false);
         double tRef = default(0.0000072635);
         double sigmaL = default(0.08);
+        double sybilStepSigma = default(1.0);
         @class(VehicleBeaconApp);
         @display("i=block/app");
 }

@@ -43,7 +43,8 @@ protected:
     double beaconInterval;
     double v2vSnapshotPeriod;
     bool logFullV2V;
-    int seqNum;
+    int wsmSerial;
+    std::map<std::string, int> identitySeqNum;
     std::string physId;
     std::string logDir;
     double tRef;
@@ -54,6 +55,14 @@ protected:
     veins::TraCICoord lastSumoPos;
     double lastSpeed;
     double lastHeading;
+
+    struct SybilOffsetState {
+        double dx = 0.0;
+        double dy = 0.0;
+        bool initialized = false;
+    };
+    std::map<int, SybilOffsetState> sybilOffsets;
+    double sigmaStep;
 
     bool attackConfigLoaded;
     VehicleAttackConfig attackConfig;

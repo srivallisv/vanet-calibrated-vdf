@@ -192,7 +192,7 @@ def test_genuine_speed_and_heading_fcd():
 
 
 def test_sybil_speed_noise_std():
-    """Verify Sybil speed noise std in [1.8, 2.2] m/s for true_speed > 4 m/s."""
+    """Verify Sybil speed noise std in [1.8, 2.2] m/s for j >= 2, and j=1 has true speed."""
     import xml.etree.ElementTree as ET
 
     run_dir = PROJECT_ROOT / "logs" / "s01_n150_r20_m1_aMIX_pMIX"
@@ -203,10 +203,14 @@ def test_sybil_speed_noise_std():
         pytest.skip("Requires simulation run s01_n150_r20_m1_aMIX_pMIX")
 
     df_att = pd.read_csv(att_csv, dtype={"phys_id": str})
-    sybil_pids = set(df_att[df_att["scenario"].isin(["S1", "S3"])]["phys_id"])
+    sybils = df_att[df_att["scenario"].isin(["S1", "S3"])]
+    sybil_j1 = set(sybils["identity_ids"].apply(lambda s: s.split(";")[0]))
+    sybil_j_ge2 = set()
+    for ids in sybils["identity_ids"]:
+        for x in str(ids).split(";")[1:]:
+            sybil_j_ge2.add(x)
 
     df_b = pd.read_csv(b_csv, dtype={"phys_id": str})
-    df_b_sybil = df_b[df_b["phys_id"].isin(sybil_pids)]
 
     tree = ET.parse(fcd_xml)
     root = tree.getroot()
@@ -216,21 +220,32 @@ def test_sybil_speed_noise_std():
         for v in step.findall("vehicle"):
             fcd_lookup[(t_val, str(v.get("id")).strip())] = float(v.get("speed"))
 
-    noise_samples = []
-    for _, row in df_b_sybil.iterrows():
-        vid = str(row["phys_id"]).strip()
-        t_sample = float(row["pos_time"])
-        key = (round(t_sample - 0.1, 1), vid)
-        if key not in fcd_lookup:
-            key = (round(t_sample, 1), vid)
+    noise_samples_j_ge2 = []
+    noise_samples_j1 = []
+    for _, row in df_b.iterrows():
+        ident = str(row["identity_id"])
+        if ident in sybil_j_ge2 or ident in sybil_j1:
+            vid = str(row["phys_id"]).strip()
+            t_sample = float(row["pos_time"])
+            key = (round(t_sample - 0.1, 1), vid)
+            if key not in fcd_lookup:
+                key = (round(t_sample, 1), vid)
 
-        if key in fcd_lookup:
-            fspeed = fcd_lookup[key]
-            if fspeed > 4.0:
-                noise_samples.append(float(row["claimed_speed"]) - fspeed)
+            if key in fcd_lookup:
+                fspeed = fcd_lookup[key]
+                if fspeed > 4.0:
+                    diff = float(row["claimed_speed"]) - fspeed
+                    if ident in sybil_j_ge2:
+                        noise_samples_j_ge2.append(diff)
+                    else:
+                        noise_samples_j1.append(diff)
 
-    assert len(noise_samples) > 500
-    std_noise = np.std(noise_samples)
-    assert 1.8 <= std_noise <= 2.2, f"Sybil speed noise std {std_noise:.4f} outside [1.8, 2.2]"
+    assert len(noise_samples_j_ge2) > 500
+    std_noise = np.std(noise_samples_j_ge2)
+    assert 1.8 <= std_noise <= 2.2, f"Sybil j>=2 speed noise std {std_noise:.4f} outside [1.8, 2.2]"
+
+    assert len(noise_samples_j1) > 100
+    max_err_j1 = np.max(np.abs(noise_samples_j1))
+    assert max_err_j1 < 0.01, f"Sybil j=1 max speed error {max_err_j1:.4f} >= 0.01 m/s"
 
 

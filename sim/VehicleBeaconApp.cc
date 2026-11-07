@@ -30,7 +30,7 @@ VehicleBeaconApp::VehicleBeaconApp()
     , beaconInterval(1.0)
     , v2vSnapshotPeriod(5.0)
     , logFullV2V(false)
-    , seqNum(0)
+    , wsmSerial(0)
     , tRef(0.0000072635)
     , sigmaL(0.08)
     , hasPosition(false)
@@ -68,6 +68,7 @@ void VehicleBeaconApp::initialize(int stage)
         logDir = par("logDir").stdstringValue();
         tRef = par("tRef").doubleValue();
         sigmaL = par("sigmaL").doubleValue();
+        sigmaStep = hasPar("sybilStepSigma") ? par("sybilStepSigma").doubleValue() : 1.0;
         hasPosition = false;
         lastPosTime = 0.0;
         isCalibrating = false;
@@ -396,28 +397,52 @@ void VehicleBeaconApp::sendBeacon()
         double claimedHeading = lastHeading;
 
         if (isSybil) {
-            // Random offset inside a 30 m circle (new draw every beacon per identity)
-            double angle = uniform(0.0, 2.0 * M_PI);
-            double radius = 30.0 * std::sqrt(uniform(0.0, 1.0));
-            claimedX += radius * std::cos(angle);
-            claimedY += radius * std::sin(angle);
+            if (j == 0) {
+                // Identity j = 1 uses the vehicle's true position, speed, and heading
+                claimedX = lastSumoPos.x;
+                claimedY = lastSumoPos.y;
+                claimedSpeed = lastSpeed;
+                claimedHeading = lastHeading;
+            } else {
+                // Identity j >= 2 (0-indexed j >= 1)
+                SybilOffsetState& off = sybilOffsets[j];
+                if (!off.initialized) {
+                    // Initial offset drawn uniformly inside a 30 m circle around attacker's true position
+                    double angle = uniform(0.0, 2.0 * M_PI);
+                    double radius = 30.0 * std::sqrt(uniform(0.0, 1.0));
+                    off.dx = radius * std::cos(angle);
+                    off.dy = radius * std::sin(angle);
+                    off.initialized = true;
+                } else {
+                    // Offset changes by a small random step N(0, sigma_step^2) per axis
+                    off.dx += normal(0.0, sigmaStep);
+                    off.dy += normal(0.0, sigmaStep);
+                    // Reflected so that the offset always stays within 30 m
+                    double r = std::hypot(off.dx, off.dy);
+                    if (r > 30.0) {
+                        double rReflected = 60.0 - r; // 2 * 30.0 - r
+                        if (rReflected < 0.0) rReflected = 0.0;
+                        off.dx *= (rReflected / r);
+                        off.dy *= (rReflected / r);
+                    }
+                }
+                claimedX += off.dx;
+                claimedY += off.dy;
 
-            // Speed noise: zero-mean Gaussian with std 2.0 m/s, clipped at >= 0
-            double sNoise = normal(0.0, 2.0);
-            claimedSpeed = std::max(0.0, claimedSpeed + sNoise);
+                // Speed noise: zero-mean Gaussian with std 2.0 m/s, clipped at >= 0
+                double sNoise = normal(0.0, 2.0);
+                claimedSpeed = std::max(0.0, claimedSpeed + sNoise);
 
-            // Heading noise: zero-mean Gaussian with std 5.0 deg, wrapped to [0, 360)
-            double hNoise = normal(0.0, 5.0);
-            claimedHeading += hNoise;
-            while (claimedHeading < 0.0) claimedHeading += 360.0;
-            while (claimedHeading >= 360.0) claimedHeading -= 360.0;
+                // Claimed heading = true heading (no noise)
+                claimedHeading = lastHeading;
+            }
         }
 
         if (j == 0) {
             transmitBeacon(identityId, claimedX, claimedY, claimedSpeed, claimedHeading, lastPosTime.dbl());
         } else {
-            // Sybil extra delay: j * 0.2s + small uniform jitter (0 to 5 ms)
-            double delay = j * 0.2 + uniform(0.0, 0.005);
+            // Sybil extra delay: U[0, 0.2 s] * (j), drawn again at every beacon (j is 0-indexed so j == identity_index - 1)
+            double delay = uniform(0.0, 0.2) * j;
             BeaconMessage* delayedMsg = new BeaconMessage("DELAYED_BEACON");
             delayedMsg->setIdentityId(identityId.c_str());
             delayedMsg->setClaimedX(claimedX);
@@ -443,17 +468,18 @@ void VehicleBeaconApp::transmitBeacon(const std::string& identityId, double x, d
     bmsg->setClaimedHeading(heading);
     bmsg->setPosTime(posTime);
     bmsg->setBeaconTime(simTime());
-    bmsg->setSequenceNumber(seqNum++);
+    int curSeq = identitySeqNum[identityId]++;
+    bmsg->setSequenceNumber(curSeq);
     bmsg->setSenderMacAddress(myId);
 
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
     frame->encapsulate(bmsg);
-    populateWSM(frame, veins::LAddress::L2BROADCAST(), seqNum);
+    populateWSM(frame, veins::LAddress::L2BROADCAST(), wsmSerial++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
     sendDown(frame);
 
     totalBeaconsSent++;
-    logTruePosition(simTime().dbl(), posTime, physId, seqNum - 1, lastSumoPos.x, lastSumoPos.y, lastSpeed, lastHeading);
+    logTruePosition(simTime().dbl(), posTime, physId, curSeq, lastSumoPos.x, lastSumoPos.y, lastSpeed, lastHeading);
 }
 
 void VehicleBeaconApp::solveVdfPuzzle(VdfPuzzleMessage* pmsg)
@@ -556,7 +582,7 @@ void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_ANSWER_FRAME");
     frame->encapsulate(ans);
     // Unicast to RSU MAC address with ACKs enabled (rcvId = rsuMacAddress)
-    populateWSM(frame, ans->getRsuMacAddress(), seqNum++);
+    populateWSM(frame, ans->getRsuMacAddress(), wsmSerial++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
     // Fix B: use identical Access Category AC_BE (UserPriority = 3) for calibration answers and regular answers
     frame->setUserPriority(3);

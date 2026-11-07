@@ -107,13 +107,19 @@ def compute_dynamic_weights_e21_e22(
     active_scores_mat: np.ndarray,
     k_g: float = 1.5,
     clip_T_g: Tuple[float, float] = (0.10, 0.95),
+    tau: float = 0.25,
 ) -> np.ndarray:
     """Compute dynamic Softmax category weights w_g across active identities.
+
+    Formula:
+        p_g = C_g / N_active
+        w_g = exp((p_g - p_max) / tau) / sum_h exp((p_h - p_max) / tau)
 
     Args:
         active_scores_mat: Array of shape (N_identities, 4) with columns [VDF, Spatial, Temporal, History].
         k_g: Multiplier on MAD (default 1.5).
         clip_T_g: Bounds for category thresholds (default [0.10, 0.95]).
+        tau: Temperature scaling parameter (default 0.25).
 
     Returns:
         np.ndarray of 4 weights summing to 1.0.
@@ -125,8 +131,15 @@ def compute_dynamic_weights_e21_e22(
     mads = np.median(np.abs(active_scores_mat - meds), axis=0)
     tgs = np.clip(meds + k_g * mads, clip_T_g[0], clip_T_g[1])
     cgs = np.sum(active_scores_mat > tgs, axis=0)
-    cmax = np.max(cgs)
-    expc = np.exp(cgs - cmax)
+
+    # Use shares instead of raw counts: p_g = C_g / N_active
+    n_active = len(active_scores_mat)
+    p_g = cgs / float(n_active)
+
+    # Numerical stability with p_max
+    p_max = np.max(p_g)
+    scaled = (p_g - p_max) / max(1e-6, tau)
+    expc = np.exp(scaled)
     total_exp = np.sum(expc)
     if total_exp <= 0.0 or np.isnan(total_exp):
         return np.array([0.25, 0.25, 0.25, 0.25])
@@ -180,6 +193,8 @@ def run_layer1_pipeline(
     cv_max_percentile = float(l1_cfg.get("cv_max_percentile", 95))
     cv_max_window_s = float(l1_cfg.get("cv_max_window_s", 100.0))
     cv_max_floor = float(l1_cfg.get("cv_max_floor", 0.05))
+    weight_tau = float(l1_cfg.get("weight_tau", 0.25))
+    history_window_s = float(l1_cfg.get("history_window_s", 60.0))
 
     # 1. Deduplicate multi-RSU beacon receptions per (identity_id, seq_num) (Decision D3.3)
     df_dedup = df_beacons.sort_values(by=["identity_id", "seq_num", "t"]).drop_duplicates(
@@ -233,8 +248,9 @@ def run_layer1_pipeline(
 
     # State tracking
     id_last_beacon: Dict[str, Tuple[float, float, float, float]] = {}
-    id_times: Dict[str, List[float]] = {}
-    id_history: Dict[str, int] = {}
+    id_last_t_seq: Dict[str, Tuple[float, int]] = {}
+    id_intervals: Dict[str, deque] = {}
+    id_flag_times: Dict[str, deque] = {}
     id_latest_scores: Dict[str, Tuple[float, float, float, float, float]] = {}
 
     cv_history: List[Tuple[float, float]] = []
@@ -252,6 +268,7 @@ def run_layer1_pipeline(
     x_arr = df_joined["claimed_x"].values
     y_arr = df_joined["claimed_y"].values
     spd_arr = df_joined["claimed_speed"].values
+    seq_arr = df_joined["seq_num"].values if "seq_num" in df_joined.columns else np.zeros(n_rows)
     vdf_sc_arr = df_joined["vdf_score"].values
 
     for i in range(n_rows):
@@ -261,6 +278,7 @@ def run_layer1_pipeline(
         x = float(x_arr[i])
         y = float(y_arr[i])
         spd = float(spd_arr[i])
+        seq = int(seq_arr[i])
         vdf_sc = float(vdf_sc_arr[i])
 
         # (a) Spatial score (E18)
@@ -272,37 +290,50 @@ def run_layer1_pipeline(
         id_last_beacon[ident] = (x, y, spd, pos_t)
 
         # (b) Temporal score (E19)
-        if ident not in id_times:
-            id_times[ident] = []
-        id_times[ident].append(t)
-        times = id_times[ident]
-
-        if len(times) <= window_W:
+        # Per-beacon interval = (t_j - t_(j-1)) / (seq_j - seq_(j-1))
+        # to ensure radio losses do not count as irregular timing.
+        if ident not in id_last_t_seq:
+            id_intervals[ident] = deque(maxlen=window_W)
             temp_sc = 0.0
             w_flag = 1
         else:
-            intervals = [times[-k] - times[-k - 1] for k in range(1, window_W + 1)]
-            m_int = np.mean(intervals)
-            s_int = np.std(intervals, ddof=1)
-            cv = s_int / max(m_int, 1e-6)
+            prev_t, prev_seq = id_last_t_seq[ident]
+            delta_seq = max(1, seq - prev_seq)
+            interval = (t - prev_t) / float(delta_seq)
+            id_intervals[ident].append(interval)
 
-            # Update CV_max over past 100 s
-            if t - last_cv_t >= 0.5:
-                cut_t = t - cv_max_window_s
-                cv_history = [item for item in cv_history if item[0] >= cut_t]
-                if len(cv_history) > 0:
-                    past_cv_vals = [c for (pt, c) in cv_history]
-                    cv_max = max(cv_max_floor, float(np.percentile(past_cv_vals, cv_max_percentile)))
-                else:
-                    cv_max = cv_max_floor
-                last_cv_t = t
+            intervals = id_intervals[ident]
+            if len(intervals) < window_W:
+                temp_sc = 0.0
+                w_flag = 1
+            else:
+                m_int = float(np.mean(intervals))
+                s_int = float(np.std(intervals, ddof=1))
+                cv = s_int / max(m_int, 1e-6)
 
-            temp_sc = float(np.clip(cv / cv_max, 0.0, 1.0))
-            w_flag = 0
-            cv_history.append((t, cv))
+                # Update CV_max over past 100 s
+                if t - last_cv_t >= 0.5:
+                    cut_t = t - cv_max_window_s
+                    cv_history = [item for item in cv_history if item[0] >= cut_t]
+                    if len(cv_history) > 0:
+                        past_cv_vals = [c for (pt, c) in cv_history]
+                        cv_max = max(cv_max_floor, float(np.percentile(past_cv_vals, cv_max_percentile)))
+                    else:
+                        cv_max = cv_max_floor
+                    last_cv_t = t
+
+                temp_sc = float(np.clip(cv / cv_max, 0.0, 1.0))
+                w_flag = 0
+                cv_history.append((t, cv))
+
+        id_last_t_seq[ident] = (t, seq)
 
         # (c) History score (E20)
-        h_i = id_history.get(ident, 0)
+        # h_i = number of this identity's flag_ss events in the last history_window_s (60 s)
+        flag_q = id_flag_times.setdefault(ident, deque())
+        while len(flag_q) > 0 and flag_q[0] < t - history_window_s:
+            flag_q.popleft()
+        h_i = len(flag_q)
         hist_sc = compute_history_score_e20(h_i, lambda_hist=lambda_hist)
 
         # Update latest score tuple for this identity
@@ -313,7 +344,7 @@ def run_layer1_pipeline(
             active = [v[:4] for v in id_latest_scores.values() if t - v[4] <= 10.0]
             if len(active) >= 2:
                 curr_weights = compute_dynamic_weights_e21_e22(
-                    np.array(active), k_g=k_g, clip_T_g=clip_T_g
+                    np.array(active), k_g=k_g, clip_T_g=clip_T_g, tau=weight_tau
                 )
             else:
                 curr_weights = np.array([0.25, 0.25, 0.25, 0.25])
@@ -333,9 +364,22 @@ def run_layer1_pipeline(
         # Push to past buffer
         b_ss.append(ss)
 
-        # Increment history count for subsequent beacons if flagged
+        # Record flag time if flagged
         if fl == 1:
-            id_history[ident] = h_i + 1
+            flag_q.append(t)
+
+        spatial_scores[i] = spat_sc
+        temporal_scores[i] = temp_sc
+        history_scores[i] = hist_sc
+        warmup_flags[i] = w_flag
+        w_vdfs[i] = w_v
+        w_spats[i] = w_sp
+        w_temps[i] = w_tm
+        w_hists[i] = w_hi
+        ss_vals[i] = ss
+        t_ss_vals[i] = tss
+        flag_ss_vals[i] = fl
+        ss_margins[i] = margin
 
         spatial_scores[i] = spat_sc
         temporal_scores[i] = temp_sc

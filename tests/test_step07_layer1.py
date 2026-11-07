@@ -105,15 +105,15 @@ def test_dynamic_weights_e21_e22():
     # while other categories have 0
     scores_mat = np.zeros((100, 4))
     scores_mat[:20, 1] = 0.9  # 20 anomalous identities
-    w = compute_dynamic_weights_e21_e22(scores_mat)
+    w = compute_dynamic_weights_e21_e22(scores_mat, tau=0.25)
 
     # Sum must be 1.0
     assert math.isclose(np.sum(w), 1.0, abs_tol=1e-6)
-    # Category 1 should have dominant weight
-    assert w[1] > 0.9
+    # Category 1 should have highest weight
     assert w[1] > w[0] and w[1] > w[2] and w[1] > w[3]
-    # All weights must be strictly positive
+    # All weights must be strictly positive and smoothly bounded (no jump to 1.0)
     assert (w > 0.0).all()
+    assert w[1] < 0.90
 
 
 def test_moving_threshold_e24_bounds():

@@ -76,6 +76,7 @@ attackers:
   sybil_pos_offset: 30.0
   sybil_speed_noise: 2.0
   sybil_beacon_delay_step: 0.2
+  sigma_step: 1.0
 devices:
   classes:
     H:
@@ -159,6 +160,8 @@ layer1:
   cv_max_percentile: 95
   cv_max_window_s: 100.0
   cv_max_floor: 0.05
+  weight_tau: 0.25
+  history_window_s: 60.0
 black_hole:
   packet_interval: 2.0
   packet_size_bytes: 512
