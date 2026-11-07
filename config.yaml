@@ -117,6 +117,7 @@ vdf:
   timeout: 5.0
   active_method: CAL
   no_response_rule: R2
+  round_correction: true
   weight_density: 0.45
   weight_threat: 0.35
   weight_speed: 0.2

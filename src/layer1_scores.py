@@ -210,6 +210,9 @@ def run_layer1_pipeline(
     r_ref = calibration_constants["r_ref"]
     sigma_fleet = calibration_constants["sigma_fleet"]
 
+    vdf_cfg = cfg.get("vdf", {}) if cfg else {}
+    round_corr = bool(vdf_cfg.get("round_correction", True))
+
     df_scored_vdf = score_vdf_dataset(
         df_vdf,
         df_profiles=df_profiles,
@@ -217,6 +220,7 @@ def run_layer1_pipeline(
         r_ref=r_ref,
         sigma_fleet=sigma_fleet,
         rule=vdf_rule,
+        round_correction=round_corr,
     )
 
     if vdf_persistence_n > 1:

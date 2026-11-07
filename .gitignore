@@ -37,6 +37,9 @@ data/*
 # Trained machine learning and RL models
 models/
 
+# Scratch & temporary scripts
+scratch/
+
 # OS and Editor metadata
 .DS_Store
 Thumbs.db

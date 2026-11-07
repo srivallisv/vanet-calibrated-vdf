@@ -1,0 +1,23 @@
+{
+  "n_rounds": 176,
+  "total_answers_vs_median_R": {
+    "pearson_r": 0.5668112457688723,
+    "pearson_p": 2.398287998406695e-16,
+    "spearman_r": 0.5991175683069152
+  },
+  "total_answers_vs_median_D_FIX": {
+    "pearson_r": 0.6329831695652182,
+    "pearson_p": 4.2965663185667165e-21,
+    "spearman_r": 0.6685983278496996
+  },
+  "total_answers_vs_median_D_CAL": {
+    "pearson_r": 0.5188042620711324,
+    "pearson_p": 1.6301474778032406e-13,
+    "spearman_r": 0.5488897439402973
+  },
+  "total_answers_vs_median_Ta_minus_Te_CAL": {
+    "pearson_r": 0.6118312717374821,
+    "pearson_p": 1.8705467943396453e-19,
+    "spearman_r": 0.6322633528125587
+  }
+}

@@ -505,9 +505,43 @@
 
 ---
 
-## Project Status After Step 7
-- **Current Milestone:** Step 7 Approved; project paused until after 16 November 2026.
-- **Git Checkpoint:** Tagged `pause-after-step-7`.
+---
+
+## Step 7 Follow-Up: Resolution of Open Issue F7.4 (Round Correction)
+- **Status:** COMPLETED & VERIFIED
+- **Date:** 2026-11-07
+- **Work Items Completed:**
+  1. **Provenance Verification:**
+     - Verified commit ID and SHA256 hashes of `beacons.csv` and `vdf_events.csv` for Mix-0 against Mix-1 and Mix-2 (`results/step07_provenance.json`). Confirmed Mix-0 is up to date and verified against the realistic random-walk Sybil model.
+  2. **Detailed Diagnosis of Mix-0 Flag Rate Gap:**
+     - Flagged genuine beacons breakdown (`results/step07_f74_causes.json`): 97.80% of flagged beacons have elevated history score ($SS \approx 0.43, T_{ss} = 0.20$), driven by compounding VDF scores in the 60 s history window.
+     - Puzzle round correlation analysis (`results/step07_f74_rounds.csv`, `results/step07_f74_correlation.json`): Confirmed strong common-mode MAC contention in crowded rounds (Pearson $r = 0.5668, p = 2.4 \times 10^{-16}$ between round answer count and median $R$, and $r = 0.5188, p = 1.6 \times 10^{-13}$ with CAL $D$).
+     - Multi-round congestion streaks (`results/step07_f74_consecutive_congestion.json`): 48.18% of genuine identities experience $\ge 3$ consecutive rounds of contention as they travel through dense intersection zones, explaining why identity-level temporal rolling median ($n=3$) cannot eliminate common-mode congestion.
+  3. **Implementation of Round Correction (Decision D7.5):**
+     - Config parameter `vdf.round_correction: true` in `config.yaml`.
+     - In `src/vdf_scoring.py`, for each puzzle round `(rsu_id, puzzle_id)`, computed $e_{round} = \text{median}_{j \ne i}(Ta_j - Te_j)$ across answered in-range answers in that round, excluding identity $i$'s own answer.
+     - Updated expected solve time $Te'_i = Te_i + \max(0, e_{round})$ applied identically to E13 ($D$), E15 ($VDF\_score$), and E16 ($q$) for all 4 methods (FIX, CLS, CAL, ORC).
+  4. **Verification Re-Checks (ON vs OFF, `results/step07_f74_recheck.json` / `results/step07_f74_recheck.csv`):**
+     - **Mix-0 Genuine Flag Rates:**
+       - OFF: FIX = 12.34%, CAL = 22.19% (Gap = +9.84 points, mean $|ss\text{ diff}| = 0.0727$) $\implies$ **FAIL**.
+       - ON: FIX = **0.98%** (PASS $\le 2\%$), CAL = **7.26%** (Gap = +6.28 points, mean $|ss\text{ diff}| = \mathbf{0.0381}$, PASS $< 0.05$).
+     - **Mix-2 Genuine Flag Rates by Class:**
+       - OFF: Class H = 0.55%, Class M = 0.10%, Class L = 0.68% $\implies$ **PASS**.
+       - ON: Class H = **0.52%**, Class M = **0.48%**, Class L = **0.67%** $\implies$ **PASS** ($\le 5\%$ all classes).
+       - (Under FIX on Mix-2: Class H jumps to 29.45% due to class heterogeneity, whereas CAL remains $< 0.52\%$).
+     - **Sybil Detection ($\kappa \ge 1.5$):**
+       - Mix-1: OFF = 90.90% vs ON = **89.69%** (Drop = **1.22 points**, PASS $\le 3.0$ points).
+       - Mix-2: OFF = 93.52% vs ON = **93.20%** (Drop = **0.32 points**, PASS $\le 3.0$ points).
+     - **Step 6 ROC-AUC Ordering:**
+       - Mix-1: FIX = 0.7083, CLS = 0.8180, CAL = 0.8304, ORC = 0.8264 $\implies$ **PASS**.
+       - Mix-2: FIX = 0.7949, CLS = 0.8536, CAL = 0.8678, ORC = 0.8707 $\implies$ **PASS** ($\text{ORC} \ge \text{CAL} > \text{CLS} > \text{FIX}$).
+     - **Regression Suite:** Regenerated `data/baseline_seed01.csv` (58,604 rows), **72 / 72 tests passed**.
+
+---
+
+## Project Status After Step 7 Follow-Up
+- **Current Milestone:** Step 7 and Open Issue F7.4 completed; project paused until after 16 November 2026.
+- **Git Checkpoint:** Tagged `pause-after-step-7-f74`.
 - **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` updated with latest logs, code, docs, and results.
 - **Next Task:** Step 8 (Data packets, routing, packet dropping, overhearing) — strictly on hold until resumption after 16 November 2026.
 

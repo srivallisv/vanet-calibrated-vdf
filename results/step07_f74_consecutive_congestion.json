@@ -1,0 +1,13 @@
+{
+  "description": "Multi-round congestion streak analysis for genuine identities in Mix-0",
+  "n_genuine_identities": 523,
+  "identities_with_cal_streak_ge_1": 488,
+  "identities_with_cal_streak_ge_2": 375,
+  "identities_with_cal_streak_ge_3": 252,
+  "identities_with_cal_streak_ge_4": 178,
+  "identities_with_cal_streak_ge_5": 118,
+  "identities_with_r_spike_streak_ge_3": 162,
+  "pct_identities_with_cal_streak_ge_3": 48.18355640535373,
+  "max_observed_cal_streak": 21,
+  "explanation": "When a vehicle travels through a dense RSU coverage zone (e.g. RSU 0 intersection), it participates in consecutive puzzle rounds spaced 10 s apart. In dense traffic, 30-50 vehicles answer simultaneously in every round, maintaining high MAC contention for 30-60+ seconds. Because the congestion lasts for 3+ consecutive rounds, a rolling median filter of length n=3 preserves the elevated score instead of rejecting it."
+}

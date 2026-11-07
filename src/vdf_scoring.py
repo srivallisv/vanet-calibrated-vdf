@@ -112,6 +112,7 @@ def score_vdf_dataset(
     z_tol: float = 2.0,
     epsilon: float = 1.0e-06,
     rule: str = "Rule_R2",
+    round_correction: bool = True,
 ) -> pd.DataFrame:
     """Score all puzzle events in df_vdf under the 4 methods and specified no_response rule.
 
@@ -120,6 +121,7 @@ def score_vdf_dataset(
         df_profiles: DataFrame of profiles.csv (optional).
         t_ref, r_ref, sigma_fleet, delta_0, z_tol, epsilon: VDF parameters.
         rule: 'Rule_R2' (Active, default) or 'Rule_G' (Sensitivity analysis).
+        round_correction: Whether to apply common-mode round network delay correction.
 
     Returns:
         DataFrame with vdf_Te_*, vdf_D_*, vdf_delta_*, vdf_score_*, vdf_q_*, vdf_missing_* for all 4 methods.
@@ -150,6 +152,8 @@ def score_vdf_dataset(
         # Consecutive if next event exists, is in_range, and is also no_response
         df["consecutive_no_resp"] = (df["no_response"] == 1) & (next_no_resp == 1) & (next_in_range == 1)
 
+    round_cols = [c for c in ["rsu_id", "puzzle_id"] if c in df.columns]
+
     for m in METHODS:
         col_te = f"vdf_Te_{m}"
         col_d = f"vdf_D_{m}"
@@ -158,58 +162,21 @@ def score_vdf_dataset(
         col_q = f"vdf_q_{m}"
         col_missing = f"vdf_missing_{m}"
 
-        tes = []
-        ds = []
+        raw_tes = []
         deltas = []
-        scores = []
-        qs = []
-        missings = []
+        answered_mask = []
 
         for idx, row in df.iterrows():
-            # Check exclusions
             in_range = int(row.get("in_range", 1))
             busy_calib = int(row.get("busy_calibrating", 0))
             no_resp = int(row.get("no_response", 0))
 
-            if in_range == 0 or busy_calib == 1:
-                # Excluded from scoring
-                tes.append(np.nan)
-                ds.append(np.nan)
+            if in_range == 0 or busy_calib == 1 or no_resp == 1:
+                raw_tes.append(np.nan)
                 deltas.append(np.nan)
-                scores.append(0.0)
-                qs.append(1.0)
-                missings.append(1)
+                answered_mask.append(False)
                 continue
 
-            if no_resp == 1:
-                if not is_rule_r2:
-                    # Rule G (Guide Step 4.6): lost answer gives score 1.0
-                    tes.append(np.nan)
-                    ds.append(np.nan)
-                    deltas.append(np.nan)
-                    scores.append(1.0)
-                    qs.append(1.0)
-                    missings.append(0)
-                else:
-                    # Rule R2: score 1.0 only if consecutive; else missing
-                    is_consec = bool(row.get("consecutive_no_resp", False))
-                    if is_consec:
-                        tes.append(np.nan)
-                        ds.append(np.nan)
-                        deltas.append(np.nan)
-                        scores.append(1.0)
-                        qs.append(1.0)
-                        missings.append(0)
-                    else:
-                        tes.append(np.nan)
-                        ds.append(np.nan)
-                        deltas.append(np.nan)
-                        scores.append(0.0)
-                        qs.append(1.0)
-                        missings.append(1)
-                continue
-
-            # Answered event
             Ta = float(row["Ta"])
             T = float(row["T"])
             dev_cls = str(row.get("device_class", "H"))
@@ -230,28 +197,113 @@ def score_vdf_dataset(
                 prof_r_v=pr,
                 profile_ok=pok,
             )
-            d = abs(Ta - te) / (te + epsilon)
             delta = compute_tolerance(
                 m, delta_0, z_tol, sigma_fleet,
                 prof_sigma_rel=psig,
                 profile_ok=pok,
             )
-            sc = float(np.clip(d - delta, 0.0, 1.0))
-            q = float(Ta / (te + epsilon))
-
-            tes.append(te)
-            ds.append(d)
+            raw_tes.append(te)
             deltas.append(delta)
+            answered_mask.append(True)
+
+        df[f"_raw_te_{m}"] = raw_tes
+        df[f"_delta_{m}"] = deltas
+        df[f"_answered_{m}"] = answered_mask
+
+        # Compute e_round per round if enabled
+        if round_correction and len(round_cols) > 0:
+            e_rounds = np.zeros(len(df), dtype=float)
+            ans_indices = df[df[f"_answered_{m}"]].index
+            if len(ans_indices) > 0:
+                df_ans = df.loc[ans_indices].copy()
+                df_ans["res"] = df_ans["Ta"] - df_ans[f"_raw_te_{m}"]
+                for _, grp in df_ans.groupby(round_cols):
+                    res_vals = grp["res"].values
+                    idxs = grp.index.values
+                    n_grp = len(res_vals)
+                    if n_grp <= 1:
+                        e_rounds[idxs] = 0.0
+                    else:
+                        for k in range(n_grp):
+                            others = np.delete(res_vals, k)
+                            e_rounds[idxs[k]] = float(np.median(others))
+            df[f"_e_round_{m}"] = e_rounds
+        else:
+            df[f"_e_round_{m}"] = 0.0
+
+        final_tes = []
+        ds = []
+        final_deltas = []
+        scores = []
+        qs = []
+        missings = []
+
+        for idx, row in df.iterrows():
+            in_range = int(row.get("in_range", 1))
+            busy_calib = int(row.get("busy_calibrating", 0))
+            no_resp = int(row.get("no_response", 0))
+
+            if in_range == 0 or busy_calib == 1:
+                final_tes.append(np.nan)
+                ds.append(np.nan)
+                final_deltas.append(np.nan)
+                scores.append(0.0)
+                qs.append(1.0)
+                missings.append(1)
+                continue
+
+            if no_resp == 1:
+                if not is_rule_r2:
+                    final_tes.append(np.nan)
+                    ds.append(np.nan)
+                    final_deltas.append(np.nan)
+                    scores.append(1.0)
+                    qs.append(1.0)
+                    missings.append(0)
+                else:
+                    is_consec = bool(row.get("consecutive_no_resp", False))
+                    if is_consec:
+                        final_tes.append(np.nan)
+                        ds.append(np.nan)
+                        final_deltas.append(np.nan)
+                        scores.append(1.0)
+                        qs.append(1.0)
+                        missings.append(0)
+                    else:
+                        final_tes.append(np.nan)
+                        ds.append(np.nan)
+                        final_deltas.append(np.nan)
+                        scores.append(0.0)
+                        qs.append(1.0)
+                        missings.append(1)
+                continue
+
+            # Answered event: apply round correction
+            raw_te = row[f"_raw_te_{m}"]
+            e_rnd = row[f"_e_round_{m}"]
+            corr_te = raw_te + max(0.0, e_rnd)
+            Ta = float(row["Ta"])
+            delta = row[f"_delta_{m}"]
+
+            d = abs(Ta - corr_te) / (corr_te + epsilon)
+            sc = float(np.clip(d - delta, 0.0, 1.0))
+            q = float(Ta / (corr_te + epsilon))
+
+            final_tes.append(corr_te)
+            ds.append(d)
+            final_deltas.append(delta)
             scores.append(sc)
             qs.append(q)
             missings.append(0)
 
-        df[col_te] = tes
+        df[col_te] = final_tes
         df[col_d] = ds
-        df[col_delta] = deltas
+        df[col_delta] = final_deltas
         df[col_score] = scores
         df[col_q] = qs
         df[col_missing] = missings
+
+        df.drop(columns=[f"_raw_te_{m}", f"_delta_{m}", f"_answered_{m}", f"_e_round_{m}"], inplace=True)
 
     return df
 

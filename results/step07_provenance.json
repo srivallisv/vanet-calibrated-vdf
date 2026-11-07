@@ -1,0 +1,53 @@
+{
+  "Mix-0": {
+    "run_id": "s01_n150_r20_m0_aMIX_pMIX",
+    "beacons_rows": 61303,
+    "beacons_sha256": "a0ef07480d99c8c45456cad88ee5c94f7f77278cf281f6ef1c06951923cf5d12",
+    "vdf_events_rows": 8206,
+    "vdf_events_sha256": "116431227d73eb93e5b035ab100fd251d9efcc9997d2d49880d0f54cd69109e7",
+    "sybil_j1_offset_mean": 1.8510820085071833,
+    "sybil_j1_offset_median": 1.0699749999999995,
+    "sybil_j1_offset_max": 12.674602999999934,
+    "sybil_jge2_offset_mean": 19.871983410842475,
+    "sybil_jge2_offset_median": 20.761158601504793,
+    "sybil_jge2_offset_max": 40.91285687149338,
+    "sybil_step_size_mean": 1.880937598037941,
+    "sybil_step_size_median": 1.5481517606778339,
+    "sybil_step_size_std": 1.3843290938195787,
+    "sybil_step_size_max": 12.796484251794261
+  },
+  "Mix-1": {
+    "run_id": "s01_n150_r20_m1_aMIX_pMIX",
+    "beacons_rows": 61574,
+    "beacons_sha256": "995c6a76752bbf5f74c11211de544fe0b0dfc48900516c366675699e68269ebc",
+    "vdf_events_rows": 8236,
+    "vdf_events_sha256": "a025008cf49b326c802d73b2d165b0afa4ed066431c8a56d71233a5d3a190fa3",
+    "sybil_j1_offset_mean": 1.8272746581665613,
+    "sybil_j1_offset_median": 1.0808059999999955,
+    "sybil_j1_offset_max": 12.668142999999986,
+    "sybil_jge2_offset_mean": 20.639947430883865,
+    "sybil_jge2_offset_median": 22.02443336618844,
+    "sybil_jge2_offset_max": 39.49538443128496,
+    "sybil_step_size_mean": 1.8686395584555182,
+    "sybil_step_size_median": 1.5295069596814648,
+    "sybil_step_size_std": 1.336274551382354,
+    "sybil_step_size_max": 10.489682301846734
+  },
+  "Mix-2": {
+    "run_id": "s01_n150_r20_m2_aMIX_pMIX",
+    "beacons_rows": 61509,
+    "beacons_sha256": "7854a3c62d4401734f25d290f0b48bdf7abe754e58307b6e3147a629d328a79e",
+    "vdf_events_rows": 8218,
+    "vdf_events_sha256": "bc722df1f9bc965635313a8586e73fd743c27afbe2948631d186b5b570c0f5bf",
+    "sybil_j1_offset_mean": 1.8247718088080864,
+    "sybil_j1_offset_median": 1.067358000000013,
+    "sybil_j1_offset_max": 12.270897999999988,
+    "sybil_jge2_offset_mean": 21.437508587740652,
+    "sybil_jge2_offset_median": 22.667208429243534,
+    "sybil_jge2_offset_max": 41.69607746234728,
+    "sybil_step_size_mean": 1.8591842784378336,
+    "sybil_step_size_median": 1.5115292123157045,
+    "sybil_step_size_std": 1.3506159554027601,
+    "sybil_step_size_max": 10.356988677970648
+  }
+}

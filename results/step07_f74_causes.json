@@ -1,0 +1,59 @@
+{
+  "description": "Mix-0 genuine beacon flags broken down by scoring component",
+  "CAL": {
+    "method": "CAL",
+    "total_genuine_beacons": 35584,
+    "flagged_genuine_beacons": 7895,
+    "flag_rate_pct": 22.18693794964029,
+    "causes": {
+      "vdf_elevated_count": 4696,
+      "vdf_elevated_pct_of_flags": 59.480683977200755,
+      "spatial_elevated_count": 386,
+      "spatial_elevated_pct_of_flags": 4.889170360987967,
+      "temporal_elevated_count": 0,
+      "temporal_elevated_pct_of_flags": 0.0,
+      "history_elevated_count": 7721,
+      "history_elevated_pct_of_flags": 97.79607346421786,
+      "vdf_and_history_conjoint_count": 4522,
+      "vdf_and_history_pct_of_flags": 57.276757441418624,
+      "vdf_only_count": 139,
+      "history_only_count": 3199,
+      "temporal_only_count": 0
+    },
+    "mean_scores_on_flagged": {
+      "mean_vdf": 0.29075094645219707,
+      "mean_spatial": 0.02477005445163474,
+      "mean_temporal": 0.005906182483385977,
+      "mean_history": 0.9220463658772572,
+      "mean_ss": 0.433940941784347
+    }
+  },
+  "FIX": {
+    "method": "FIX",
+    "total_genuine_beacons": 35584,
+    "flagged_genuine_beacons": 4392,
+    "flag_rate_pct": 12.342625899280575,
+    "causes": {
+      "vdf_elevated_count": 1666,
+      "vdf_elevated_pct_of_flags": 37.93260473588342,
+      "spatial_elevated_count": 248,
+      "spatial_elevated_pct_of_flags": 5.646630236794172,
+      "temporal_elevated_count": 0,
+      "temporal_elevated_pct_of_flags": 0.0,
+      "history_elevated_count": 4300,
+      "history_elevated_pct_of_flags": 97.90528233151184,
+      "vdf_and_history_conjoint_count": 1580,
+      "vdf_and_history_pct_of_flags": 35.974499089253186,
+      "vdf_only_count": 57,
+      "history_only_count": 2720,
+      "temporal_only_count": 0
+    },
+    "mean_scores_on_flagged": {
+      "mean_vdf": 0.17586452969002905,
+      "mean_spatial": 0.028137490887040654,
+      "mean_temporal": 0.005762826404242302,
+      "mean_history": 0.9277863160618232,
+      "mean_ss": 0.37453676044190426
+    }
+  }
+}

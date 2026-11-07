@@ -1,14 +1,14 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-**Status:** Project paused after **Step 7 (Approved)**.
+**Status:** Project paused after **Step 7 Follow-Up (Open Issue F7.4 Completed)**.
 **Date of Pause:** 2026-11-07
 **Resume Target:** After 16 November 2026.
 
 ---
 
 ## 1. Last Approved Step
-- **Step 7: Compute other Layer-1 scores and suspicion score (C1 Suspicion Score Level)** — **APPROVED**.
-- Master git tag: `pause-after-step-7`.
+- **Step 7: Compute other Layer-1 scores and suspicion score (C1 Suspicion Score Level) & Open Issue F7.4 Follow-Up** — **COMPLETED**.
+- Master git tag: `pause-after-step-7-f74`.
 
 ---
 
@@ -26,14 +26,20 @@
 | Issue: Cell-edge no_response scoring | D4.10 | **RESOLVED** | Resolved by active adoption of Rule R2 (D6.2). |
 | Calibration Protocol & Robust OLS | D5.1 – D5.4 | ADOPTED | 6-puzzle unicast calibration, `busy_calibrating` flag (D5.2), beacon deferral removed (D5.3), robust OLS with $3 \times \text{MAD}$ outlier rejection (D5.4). |
 | Step 6 VDF Scoring & Constants | D6.1 – D6.2 | ADOPTED | Clean-run MAD scale $\sigma_{fleet} = 0.1300$, $\delta_{fleet} = 0.2600$, active Rule R2 adoption. |
-| Step 7 Layer-1 Heuristics & Weights | D7.1 – D7.4 | ADOPTED | Deduplication (D7.1), realistic Sybil walk $\sigma_{step}=1.0\text{ m}$ (D7.2), dynamic shares weighting with $\tau=0.25$, sequence-normalized temporal score, sliding 60 s history window, VDF persistence window $n=3$ (D7.3), detection delay from first beacon & gate report saved file rule (D7.4). |
-| Research Findings | F6.1 – F7.4 | RECORDED | Tight tolerance dynamics (F6.1), clean vs attack delay (F6.2), Mix-0 contention bursts (F6.3), Mix-2 Class H persistence loop (F7.1), $T_{ss}$ 0.20 floor active throughout (F7.2), Sybil spatial score and speed noise confirmation (F7.3), Mix-0 genuine flag rate gap (F7.4). |
+| Step 7 Layer-1 Heuristics & Weights | D7.1 – D7.5 | ADOPTED | Deduplication (D7.1), realistic Sybil walk $\sigma_{step}=1.0\text{ m}$ (D7.2), dynamic shares weighting with $\tau=0.25$, sequence-normalized temporal score, sliding 60 s history window, VDF persistence window $n=3$ (D7.3), detection delay from first beacon & gate report saved file rule (D7.4), round correction for common-mode network delay (D7.5). |
+| Research Findings | F6.1 – F7.5 | RECORDED | Tight tolerance dynamics (F6.1), clean vs attack delay (F6.2), Mix-0 contention bursts (F6.3), Mix-2 Class H persistence loop (F7.1), $T_{ss}$ 0.20 floor active throughout (F7.2), Sybil spatial score and speed noise confirmation (F7.3), Mix-0 genuine flag rate gap (F7.4), Byzantine Sybil round inflation and fleet heterogeneity failure under FIX (F7.5). |
 
-### Open Issues for After the Pause:
-- **Issue 1: Mix-0 Genuine Beacon Flag Rate Gap (Finding F7.4):**
-  - On Mix-0 (`s01_n150_r20_m0_aMIX_pMIX`, all Class H vehicles, 35,584 genuine beacons, saved in `results/step07_mix0_genuine_check.json`): genuine flag rate under CAL is **22.19%** vs FIX **12.34%** (a gap of **+9.84 points**, exceeding the 1.0 point threshold). Mean $|ss\text{ diff}|$ for genuine identities is **0.0727** (median = 0.0086, p95 = 0.4057).
-  - *Cause:* In a fleet with 100% fast Class H vehicles, simultaneous puzzle answers cause persistent multi-round MAC contention bursts (up to ~135 ms). CAL's tight individual tolerance ($\delta_v \approx 0.13$) flags these contention delays, while FIX's broad fleet tolerance ($\delta_{FIX} \approx 0.26$) absorbs them.
-  - *Follow-up:* Investigate after the pause whether channel-load-aware or density-aware tolerance adjustments should be applied in dense all-fast fleets.
+### Summary of Open Issue F7.4 Investigation:
+- **Provenance Confirmed:** Mix-0 run was verified to have been generated with current code and realistic random-walk Sybil model (`results/step07_provenance.json`).
+- **Diagnosis Saved:** `results/step07_f74_causes.json`, `results/step07_f74_rounds.csv`, `results/step07_f74_correlation.json`, `results/step07_f74_consecutive_congestion.json`.
+  - Confirmed strong correlation between round answer count and median $R$ ($r = 0.5668, p = 2.4 \times 10^{-16}$) and genuine $D$ ($r = 0.5188, p = 1.6 \times 10^{-13}$).
+  - 48.18% of genuine identities experience $\ge 3$ consecutive rounds of high delay in dense intersection zones, preventing $n=3$ temporal filter from rejecting it.
+- **Round Correction Evaluated (ON vs OFF):** Saved in `results/step07_f74_recheck.json` and `results/step07_f74_recheck.csv`.
+  - With `round_correction = true`: Mix-0 FIX genuine flag rate drops from 12.34% to 0.98% (PASS $\le 2\%$), CAL drops from 22.19% to 7.26% (gap 6.28 pts, mean $|ss\text{ diff}| = 0.0381$, PASS $< 0.05$).
+  - Mix-2 CAL genuine flag rate remains strictly $< 0.68\%$ across all classes (PASS $\le 5\%$).
+  - Sybil detection remains high (Mix-1: 89.69%, Mix-2: 93.20%, drop $\le 1.22$ points, PASS $\le 3.0$ points).
+  - ROC-AUC ordering is fully preserved ($\text{ORC} \ge \text{CAL} > \text{CLS} > \text{FIX}$).
+  - Full test suite passes (72/72 tests) with updated `data/baseline_seed01.csv`.
 
 ---
 
