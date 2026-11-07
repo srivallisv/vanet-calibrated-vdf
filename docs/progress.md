@@ -379,12 +379,13 @@
      - **Fix A:** Flagged 94 regular puzzles dropped during calibration as `busy_calibrating = 1`, excluding them from scoring ($vdf\_missing = 1$).
      - **Fix B:** Aligned calibration answer frames to `UserPriority = 3` (`AC_BE`), matching regular answers. Per Decision D5.3, periodic beacon deferral was removed to preserve timing regularity for Step 7 temporal scoring. Empirical median $R$ difference between calibration answers and regular answers remains strictly $< 0.47$ ms across all classes (H: 0.037 ms, M: 0.465 ms, L: 0.393 ms), well below the 1.0 ms target. Final failed profile rate: 0.00%.
 
-- [x] **Step 6: Compute VDF score with four methods (FIX, CLS, CAL, ORC) (C1 Core)**
-  1. **Decisions & Implementation (Decisions D6.1, D5.3, D5.4, D6.2, [`src/vdf_scoring.py`](file:///d:/VANET_Journal/src/vdf_scoring.py)):**
+- [x] **Step 6: Compute VDF score with four methods (FIX, CLS, CAL, ORC) (C1 Core) — APPROVED**
+  1. **Decisions & Implementation (Decisions D6.1, D5.3, D5.4, D6.2, Findings F6.1–F6.3, [`src/vdf_scoring.py`](file:///d:/VANET_Journal/src/vdf_scoring.py)):**
      - Clean run `s01_n150_r00_m0_aS0_p000` (Mix-0, $\rho=0$, $N=150$, 600 s) diagnosed across 5,827 genuine in-range answered events: raw $D$ percentiles were p50=0.1853, p90=0.6276, p99=1.1908, max=1.9962 (inflated by MAC contention bursts). Robust scale estimation via MAD yielded $\sigma_{fleet} = 0.1300$ (matching the $0.08$–$0.13$ hardware variation range) and $\delta_{fleet} = 0.2600$ with $r_{ref} = 9.105$ ms, saved in `data/calibration_constants.json`.
-     - Robust OLS profile fitting implemented in `sim/FogNode.cc`: points with residual $> 3.0 \times \text{MAD}$ (5 ms floor) are filtered if at least 4 points remain. Dropped class M mean $err_v$ from $+11.49\%$ to $+0.77\%$ (Class H: $+0.69\%$, Class L: $+0.68\%$, all near 0; median $|err_v| \le 8.43\% \le 20\%$).
+     - Robust OLS profile fitting implemented in `sim/FogNode.cc`: points with residual $> 3.0 \times \text{MAD}$ (5 ms floor) are filtered if at least 4 points remain. Dropped class M mean $err_v$ from $+11.49\%$ to $+0.77\%$ (Class H: $+0.69\%$, Class L: $+0.68\%$, all near 0; median $|err_v| \le 8.43\% \le 20\%$). Robust parameters stored in `config.yaml` (`robust_mad_multiplier: 3.0`, `robust_resid_cut_floor: 0.005`, `robust_min_points: 4`, `sigma_rel_max: 0.25`, `mad_normal_scale: 1.4826`).
      - Tolerance $\delta$: FIX, CLS, ORC use fleet tolerance $\delta = \max(0.05, 2.0 \cdot \sigma_{fleet}) = 0.2600$. CAL uses vehicle relative calibration residuals $\sigma_{rel, v}$, yielding $\delta_v \approx 0.125$–$0.140$.
      - Evaluated all metrics under both **Rule R2** (Active default in `config.yaml` and `src/vdf_scoring.py`) and **Rule G** (Guide Step 4.6 sensitivity analysis).
+     - Findings recorded: F6.1 (CAL tighter tolerance and higher ROC-AUC vs CLS), F6.2 ($r_{ref} = 9.105$ ms burst delay explains CAL vs ORC on Mix-1), F6.3 (All-H MAC contention bursts in Mix-0).
      - Pipeline joining: most recent puzzle result within 10 s is linked to beacons; older/absent puzzles set $vdf\_score = 0$, $vdf\_q = 1$, $vdf\_missing = 1$.
   2. **Simulations Executed:**
      - Clean Run: `s01_n150_r00_m0_aS0_p000` (96.74 s)
@@ -420,3 +421,13 @@
        - Mix-2: FIX/CLS/ORC $\delta = 0.2600$ (Median $D = 1.7838$ on FIX, $0.0876$ on CLS, $0.0565$ on ORC); CAL $\delta = 0.1249$ (Median $D = 0.0788$, Std $D = 0.1129$).
   4. **Regression Testing:**
      - **66 passed, 0 skipped, 0 failed** in pytest (including 5 new dedicated Step 6 tests in [`tests/test_step06_vdf_scoring.py`](file:///d:/VANET_Journal/tests/test_step06_vdf_scoring.py)).
+
+---
+
+## Project Pause Status (2026-11-07)
+- **Current Milestone:** Step 6 Approved.
+- **Git Checkpoint:** Tagged `pause-after-step-6`.
+- **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` with `docs/` and verified run logs.
+- **Resume Protocol:** Documented in [`docs/RESUME.md`](file:///d:/VANET_Journal/docs/RESUME.md).
+- **Next Task upon Resume:** Execute Step 7 (Layer-1 handcrafted features and baseline heuristics).
+

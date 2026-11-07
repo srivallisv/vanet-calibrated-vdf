@@ -133,6 +133,11 @@ calibration:
   recalibration_period: 300.0
   ewma_weight_gamma_p: 0.3
   drift_limit: 0.5
+  robust_mad_multiplier: 3.0
+  robust_resid_cut_floor: 0.005
+  robust_min_points: 4
+  sigma_rel_max: 0.25
+  mad_normal_scale: 1.4826
   r_v_range:
   - 0.0
   - 0.5
