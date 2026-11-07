@@ -132,7 +132,7 @@ def run_sim(
         f.write(launchd_content)
 
     # 4. Clean previous log files in log_dir
-    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "vdf_events.csv", "profiles.csv", "calibration_details.csv", "v2v_receptions.csv", "v2v_snapshots.csv", "v2v_summary.txt", "stats.sca"]:
+    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "vdf_events.csv", "profiles.csv", "calibration_details.csv", "calibration_answers.csv", "v2v_receptions.csv", "v2v_snapshots.csv", "v2v_summary.txt", "stats.sca"]:
         fpath = log_dir / fname
         if fpath.exists():
             fpath.unlink()
@@ -192,6 +192,11 @@ def run_sim(
         result["v2v_snap_exist"] = (log_dir / "v2v_snapshots.csv").exists()
         result["vdf_exist"] = (log_dir / "vdf_events.csv").exists()
         result["profiles_exist"] = (log_dir / "profiles.csv").exists()
+
+        for fname in ["profiles.csv", "calibration_details.csv", "calibration_answers.csv"]:
+            temp_f = PROJECT_ROOT / "sim" / fname
+            if temp_f.exists():
+                shutil.move(temp_f, log_dir / fname)
 
         temp_sca = PROJECT_ROOT / "sim" / "stats.sca"
         if temp_sca.exists():

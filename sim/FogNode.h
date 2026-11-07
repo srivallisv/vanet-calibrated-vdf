@@ -63,6 +63,7 @@ struct VehicleProfile {
     double a_v;
     double r_v;
     double sigma_v;
+    double sigma_rel;
     double s_hat;
     int profile_ok;
     int profile_drift;
@@ -71,6 +72,11 @@ struct VehicleProfile {
     double trueSpeedFactor;
     int attempt;
     bool hasProfile;
+};
+
+struct CalibInterval {
+    simtime_t start;
+    simtime_t end;
 };
 
 struct CalibSession {
@@ -113,6 +119,7 @@ protected:
     std::ofstream vdfLog;
     std::ofstream profilesLog;
     std::ofstream calibDetailsLog;
+    std::ofstream calibAnswersLog;
     bool logInitialized;
 
     int difficultyScale;
@@ -137,6 +144,7 @@ protected:
     std::map<std::string, VehicleProfile> profiles;
     std::map<std::string, VehicleContactInfo> contacts;
     std::map<std::string, CalibSession> activeSessions;
+    std::map<std::string, std::vector<CalibInterval>> calibHistory;
     std::map<int, std::string> calibPuzzleToVeh;
     std::map<std::string, cMessage*> recalibTimers;
     std::set<std::string> permanentlyFailedProfiles;

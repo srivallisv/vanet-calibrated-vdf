@@ -119,7 +119,7 @@ void FogNode::initLoggers()
 
     vdfLog.open(vPath, std::ios::out | std::ios::app);
     if (needVHeader && vdfLog.is_open()) {
-        vdfLog << "run_id,puzzle_id,rsu_id,identity_id,phys_id,t_send,t_recv,T,Ta,C,R,valid,no_response,in_range,k_conc,kappa,device_class,true_speed_factor,load_factor_u,dist_to_rsu,rssi_dbm,Dn,Sn,Ln\n";
+        vdfLog << "run_id,puzzle_id,rsu_id,identity_id,phys_id,t_send,t_recv,T,Ta,C,R,valid,no_response,in_range,busy_calibrating,k_conc,kappa,device_class,true_speed_factor,load_factor_u,dist_to_rsu,rssi_dbm,Dn,Sn,Ln\n";
     }
 
     // 4. profiles.csv (Specification: Guide Step 5, Decision D4)
@@ -130,7 +130,7 @@ void FogNode::initLoggers()
 
     profilesLog.open(pPath, std::ios::out | std::ios::app);
     if (needPHeader && profilesLog.is_open()) {
-        profilesLog << "phys_id,t_calibrated,a_v,r_v,sigma_v,s_hat,profile_ok,profile_drift,err_v,device_class,true_speed_factor,attempt\n";
+        profilesLog << "phys_id,t_calibrated,a_v,r_v,sigma_v,sigma_rel,s_hat,profile_ok,profile_drift,err_v,device_class,true_speed_factor,attempt\n";
     }
 
     // 5. calibration_details.csv (Empirical calibration audit log)
@@ -142,6 +142,17 @@ void FogNode::initLoggers()
     calibDetailsLog.open(cdPath, std::ios::out | std::ios::app);
     if (needCDHeader && calibDetailsLog.is_open()) {
         calibDetailsLog << "phys_id,attempt,is_recalib,t_start,t_end,duration_s,n_msgs,n_bytes,profile_ok\n";
+    }
+
+    // 6. calibration_answers.csv (Empirical per-puzzle calibration answer audit log for Fix B)
+    std::string caPath = logDir + "/calibration_answers.csv";
+    std::ifstream checkCA(caPath);
+    bool needCAHeader = (!checkCA.good() || checkCA.peek() == std::ifstream::traits_type::eof());
+    checkCA.close();
+
+    calibAnswersLog.open(caPath, std::ios::out | std::ios::app);
+    if (needCAHeader && calibAnswersLog.is_open()) {
+        calibAnswersLog << "phys_id,attempt,seq,t_send,t_recv,T,Ta,C,R,device_class\n";
     }
 
     logInitialized = true;
@@ -280,6 +291,22 @@ void FogNode::handleMessage(cMessage* msg)
                 double t_tx = ans->getSendTime().dbl();
                 double Ta = t_rx - t_tx;
                 int T = ans->getDifficultyT();
+                double C = ans->getComputeTimeC();
+                double R = Ta - C;
+
+                if (calibAnswersLog.is_open()) {
+                    calibAnswersLog << phys << ","
+                                    << sess.attempt << ","
+                                    << sess.currentPuzzleIndex << ","
+                                    << std::fixed << std::setprecision(4) << t_tx << ","
+                                    << std::fixed << std::setprecision(4) << t_rx << ","
+                                    << T << ","
+                                    << std::fixed << std::setprecision(6) << Ta << ","
+                                    << std::fixed << std::setprecision(6) << C << ","
+                                    << std::fixed << std::setprecision(6) << R << ","
+                                    << ans->getDeviceClass() << "\n";
+                    calibAnswersLog.flush();
+                }
 
                 sess.T_received.push_back(T);
                 sess.Ta_received.push_back(Ta);
@@ -335,6 +362,7 @@ void FogNode::handleMessage(cMessage* msg)
                    << 1 << "," // valid
                    << 0 << "," // no_response
                    << 1 << "," // in_range
+                   << 0 << "," // busy_calibrating
                    << ans->getKConc() << ","
                    << std::fixed << std::setprecision(4) << ans->getKappa() << ","
                    << ans->getDeviceClass() << ","
@@ -611,6 +639,7 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
     double a_v = 0.0;
     double r_v = 0.0;
     double sigma_v = 0.0;
+    double sigma_rel = 0.0;
     double s_hat = 0.0;
     double err_v = 0.0;
     int profile_drift = 0;
@@ -637,12 +666,16 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
             a_v = num / den;
             r_v = meanTa - a_v * meanT;
             double ssResid = 0.0;
+            double ssRelResid = 0.0;
             for (size_t i = 0; i < 6; ++i) {
                 double pred = a_v * sess.T_received[i] + r_v;
                 double e = sess.Ta_received[i] - pred;
                 ssResid += e * e;
+                double rel_e = e / (pred + 1e-9);
+                ssRelResid += rel_e * rel_e;
             }
             sigma_v = std::sqrt(ssResid / 4.0); // m_cal - 2 = 6 - 2 = 4
+            sigma_rel = std::sqrt(ssRelResid / 4.0); // Note 2: relative calibration residuals
 
             // Safety rules: clip r_v to [0.0, 0.5 s]
             r_v = std::max(0.0, std::min(0.5, r_v));
@@ -656,6 +689,7 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
 
     if (validFit) {
         ci.hasEverCalibrated = true;
+        calibHistory[physId].push_back({sess.sessionStartTime, simTime()});
         if (ci.firstProfileTime == 0.0) {
             ci.firstProfileTime = simTime();
         }
@@ -669,12 +703,14 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
                 a_v = oldProf.a_v;
                 r_v = oldProf.r_v;
                 sigma_v = oldProf.sigma_v;
+                sigma_rel = oldProf.sigma_rel;
             } else {
                 profile_drift = 0;
                 // Equation E11: a_v <- (1 - gamma_p)*a_v + gamma_p*a_new
                 a_v = (1.0 - gammaP) * oldProf.a_v + gammaP * a_v;
                 r_v = (1.0 - gammaP) * oldProf.r_v + gammaP * r_v;
                 sigma_v = (1.0 - gammaP) * oldProf.sigma_v + gammaP * sigma_v;
+                sigma_rel = (1.0 - gammaP) * oldProf.sigma_rel + gammaP * sigma_rel;
             }
         }
 
@@ -688,6 +724,7 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
         prof.a_v = a_v;
         prof.r_v = r_v;
         prof.sigma_v = sigma_v;
+        prof.sigma_rel = sigma_rel;
         prof.s_hat = s_hat;
         prof.profile_ok = 1;
         prof.profile_drift = profile_drift;
@@ -712,12 +749,14 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
 
     // Attempt failed
     if (sess.attempt == 1) {
+        calibHistory[physId].push_back({sess.sessionStartTime, simTime()});
         VehicleProfile failedProf;
         failedProf.physId = physId;
         failedProf.tCalibrated = simTime().dbl();
         failedProf.a_v = a_v;
         failedProf.r_v = r_v;
         failedProf.sigma_v = sigma_v;
+        failedProf.sigma_rel = 0.0;
         failedProf.s_hat = 0.0;
         failedProf.profile_ok = 0;
         failedProf.profile_drift = 0;
@@ -729,21 +768,19 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
         logProfileRow(failedProf);
         logCalibDetails(physId, 1, sess.isRecalibration, sess.sessionStartTime, simTime(), sess.msgCount, sess.byteCount, false);
 
-        // Retry once (Guide Step 5.3)
+        // Retry once on next received beacon when vehicle has advanced deeper into coverage (Guide Step 5.3)
         ci.needsRetry = true;
-        if (simTime() - ci.lastSeen <= 2.0) {
-            ci.needsRetry = false;
-            startCalibrationSession(physId, /*attempt=*/2, sess.isRecalibration);
-        }
     } else {
         // Attempt 2 failed: finalize profile_ok = 0
         ci.hasEverCalibrated = true;
+        calibHistory[physId].push_back({sess.sessionStartTime, simTime()});
         VehicleProfile failedProf;
         failedProf.physId = physId;
         failedProf.tCalibrated = simTime().dbl();
         failedProf.a_v = a_v;
         failedProf.r_v = r_v;
         failedProf.sigma_v = sigma_v;
+        failedProf.sigma_rel = 0.0;
         failedProf.s_hat = 0.0;
         failedProf.profile_ok = 0;
         failedProf.profile_drift = 0;
@@ -768,6 +805,7 @@ void FogNode::logProfileRow(const VehicleProfile& p)
                 << std::scientific << std::setprecision(8) << p.a_v << ","
                 << std::fixed << std::setprecision(6) << p.r_v << ","
                 << std::fixed << std::setprecision(6) << p.sigma_v << ","
+                << std::fixed << std::setprecision(6) << p.sigma_rel << ","
                 << std::fixed << std::setprecision(6) << p.s_hat << ","
                 << p.profile_ok << ","
                 << p.profile_drift << ","
@@ -909,6 +947,35 @@ void FogNode::handlePuzzleTimeout(int puzzleId)
         // Decision D4.1: in_range = 1 if RSU heard at least one beacon within [t_send - 1.0, t_send + 1.0]
         bool inRange = (beaconCount >= 1);
 
+        // Fix A: Check if vehicle dropped the regular puzzle because it was busy calibrating
+        bool busyCalibrating = false;
+        auto cit = contacts.find(bEntry->physId);
+        if (cit != contacts.end()) {
+            if (cit->second.firstProfileTime == 0.0 || ap.sendTime < cit->second.firstProfileTime) {
+                busyCalibrating = true;
+            } else {
+                auto hit = calibHistory.find(bEntry->physId);
+                if (hit != calibHistory.end()) {
+                    for (const auto& iv : hit->second) {
+                        if (ap.sendTime >= iv.start && ap.sendTime <= iv.end) {
+                            busyCalibrating = true;
+                            break;
+                        }
+                    }
+                }
+                auto sit = activeSessions.find(bEntry->physId);
+                if (sit != activeSessions.end()) {
+                    if (ap.sendTime >= sit->second.sessionStartTime) {
+                        busyCalibrating = true;
+                    }
+                }
+            }
+        }
+
+        int noResponseVal = busyCalibrating ? 0 : 1;
+        int inRangeVal = busyCalibrating ? 1 : (inRange ? 1 : 0);
+        int busyCalibVal = busyCalibrating ? 1 : 0;
+
         std::string devClass = "H";
         double speedFactor = 1.0;
         int k = 1;
@@ -937,8 +1004,9 @@ void FogNode::handlePuzzleTimeout(int puzzleId)
                    << "NaN" << "," // C
                    << "NaN" << "," // R
                    << 0 << "," // valid
-                   << 1 << "," // no_response
-                   << (inRange ? 1 : 0) << ","
+                   << noResponseVal << "," // no_response (0 if busy_calibrating)
+                   << inRangeVal << "," // in_range
+                   << busyCalibVal << "," // busy_calibrating (Fix A)
                    << k << ","
                    << std::fixed << std::setprecision(4) << kappa << ","
                    << devClass << ","
@@ -962,6 +1030,7 @@ void FogNode::finish()
     if (vdfLog.is_open()) vdfLog.close();
     if (profilesLog.is_open()) profilesLog.close();
     if (calibDetailsLog.is_open()) calibDetailsLog.close();
+    if (calibAnswersLog.is_open()) calibAnswersLog.close();
 }
 
 } // namespace vanet_c1c2

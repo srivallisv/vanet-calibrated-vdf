@@ -47,6 +47,7 @@ VehicleBeaconApp::~VehicleBeaconApp()
 {
     cancelAndDelete(beaconTimer);
     cancelAndDelete(snapshotTimer);
+    cancelAndDelete(calibSafetyTimer);
     for (cMessage* msg : pendingDelayedBeacons) {
         if (msg) cancelAndDelete(msg);
     }
@@ -311,12 +312,21 @@ void VehicleBeaconApp::handlePositionUpdate(cObject* obj)
 void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
 {
     if (msg == beaconTimer) {
+        if (isCalibrating) {
+            // Postpone periodic beacon by 50 ms so calibration sequence finishes with zero internal MAC queue contention
+            scheduleAt(simTime() + 0.05, beaconTimer);
+            return;
+        }
         if (hasPosition && mobility != nullptr) {
             sendBeacon();
         }
         // Independent beacon timer: 1s + small random jitter (uniform 0 to 5 ms)
         double jitter = uniform(0.0, 0.005);
         scheduleAt(simTime() + beaconInterval + jitter, beaconTimer);
+        return;
+    }
+    else if (msg == calibSafetyTimer) {
+        isCalibrating = false;
         return;
     }
     else if (msg == snapshotTimer) {
@@ -502,6 +512,14 @@ void VehicleBeaconApp::solveVdfPuzzle(VdfPuzzleMessage* pmsg)
 void VehicleBeaconApp::solveVdfCalibPuzzle(VdfPuzzleMessage* pmsg)
 {
     ensureAttackConfig();
+    isCalibrating = true;
+    if (!calibSafetyTimer) {
+        calibSafetyTimer = new cMessage("CALIB_SAFETY_TIMER");
+    } else {
+        cancelEvent(calibSafetyTimer);
+    }
+    scheduleAt(simTime() + 3.0, calibSafetyTimer);
+
     // Calibration puzzle solved alone: k_conc = 1, kappa = 1.0
     double s_v = attackConfig.trueSpeedFactor;
     if (s_v <= 0.0) s_v = 1.0;
@@ -545,13 +563,17 @@ void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
     // Unicast to RSU MAC address with ACKs enabled (rcvId = rsuMacAddress)
     populateWSM(frame, ans->getRsuMacAddress(), seqNum++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
-    frame->setUserPriority(ans->isCalibration() ? 7 : 3);
+    // Fix B: use identical Access Category AC_BE (UserPriority = 3) for calibration answers and regular answers
+    frame->setUserPriority(3);
     sendDown(frame);
 
     if (ans->isCalibration() && ans->getCalibSeq() == 5) {
         // Finished all 6 calibration puzzles of this session
         isCalibrating = false;
         isCalibrated = true;
+        if (calibSafetyTimer) {
+            cancelEvent(calibSafetyTimer);
+        }
     }
 }
 

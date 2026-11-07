@@ -36,6 +36,7 @@ class VehicleBeaconApp : public veins::DemoBaseApplLayer {
 protected:
     cMessage* beaconTimer = nullptr;
     cMessage* snapshotTimer = nullptr;
+    cMessage* calibSafetyTimer = nullptr;
     std::vector<cMessage*> pendingDelayedBeacons;
     std::vector<cMessage*> pendingDelayedAnswers;
 

@@ -187,6 +187,15 @@ DATA_COLUMNS: List[ColumnDef] = [
         valid_range="H, M, L",
     ),
     ColumnDef(
+        name="device_class",
+        group="Ground truth",
+        meaning="Hardware capability class of physical OBU (evaluation)",
+        formula="H | M | L",
+        role="ground_truth",
+        unit="string",
+        valid_range="H, M, L",
+    ),
+    ColumnDef(
         name="true_speed_factor",
         group="Ground truth",
         meaning="True hidden compute speed factor of vehicle OBU",
@@ -194,6 +203,24 @@ DATA_COLUMNS: List[ColumnDef] = [
         role="ground_truth",
         unit="float",
         valid_range="[0.1, 1.5]",
+    ),
+    ColumnDef(
+        name="err_v",
+        group="Ground truth",
+        meaning="Relative hardware speed estimation error (evaluation only)",
+        formula="(s_hat_v - s_v) / s_v",
+        role="ground_truth",
+        unit="ratio",
+        valid_range="[-1.0, 1.0]",
+    ),
+    ColumnDef(
+        name="busy_calibrating",
+        group="Ground truth",
+        meaning="Flag: vehicle was busy calibrating when regular puzzle was issued (evaluation only)",
+        formula="1 if vehicle calibrating at t_send else 0",
+        role="evaluation_only",
+        unit="binary",
+        valid_range="{0, 1}",
     ),
 
     # -------------------------------------------------------------------------
