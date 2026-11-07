@@ -78,9 +78,12 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
 
     # 2b. Ta by device class at similar T
     print("\n--- 2b. Ta by Device Class at Similar T ---")
-    # Bin difficulty T into bins [500-1000), [1000-1500), [1500-2000), [2000-2500), [2500-3000]
-    bins = [500, 1000, 1500, 2000, 2500, 3001]
-    labels = ["500-1000", "1000-1500", "1500-2000", "2000-2500", "2500-3000"]
+    if df_answered["T"].max() > 3000:
+        bins = [5000, 10000, 15000, 20000, 25000, 30001]
+        labels = ["5000-10000", "10000-15000", "15000-20000", "20000-25000", "25000-30000"]
+    else:
+        bins = [500, 1000, 1500, 2000, 2500, 3001]
+        labels = ["500-1000", "1000-1500", "1500-2000", "2000-2500", "2500-3000"]
     df_answered["T_bin"] = pd.cut(df_answered["T"], bins=bins, labels=labels, right=False)
 
     # For honest vehicles (k_conc == 1)
@@ -88,12 +91,34 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
     class_table = df_honest.groupby(["T_bin", "device_class"], observed=False)["Ta"].agg(["count", "mean", "median", "std"]).reset_index()
     print(class_table.to_string())
 
-    # Overall honest median by class
-    print("\nOverall Honest Ta by Class across all T:")
+    # Overall honest Ta, C, R and share of R by class (Target: share of R < 15%)
+    print("\n--- 2c. Ta, C, and R Summary and Share of R by Device Class (Honest Vehicles) ---")
+    cr_summary = []
     for cls in ["H", "M", "L"]:
-        sub = df_honest[df_honest["device_class"] == cls]["Ta"]
+        sub = df_honest[df_honest["device_class"] == cls]
         if len(sub) > 0:
-            print(f"  Class {cls} (n={len(sub)}): Mean={sub.mean()*1000:.2f} ms, Median={sub.median()*1000:.2f} ms, Std={sub.std()*1000:.2f} ms")
+            med_ta = sub["Ta"].median() * 1000.0
+            std_ta = sub["Ta"].std() * 1000.0
+            med_c = sub["C"].median() * 1000.0
+            std_c = sub["C"].std() * 1000.0
+            med_r = sub["R"].median() * 1000.0
+            std_r = sub["R"].std() * 1000.0
+            r_share_pct = (sub["R"].median() / sub["Ta"].median()) * 100.0
+            pass_15 = r_share_pct < 15.0
+            cr_summary.append({
+                "class": cls,
+                "count": len(sub),
+                "Ta_med_ms": round(med_ta, 2),
+                "Ta_std_ms": round(std_ta, 2),
+                "C_med_ms": round(med_c, 2),
+                "C_std_ms": round(std_c, 2),
+                "R_med_ms": round(med_r, 2),
+                "R_std_ms": round(std_r, 2),
+                "R_share_pct": round(r_share_pct, 2),
+                "target_<15%": "PASS" if pass_15 else "FAIL",
+            })
+    df_cr = pd.DataFrame(cr_summary)
+    print(df_cr.to_string(index=False))
 
     # Plot Ta by device class
     plt.figure(figsize=(8, 5))
@@ -166,7 +191,7 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
     plt.close()
     print(f"Saved honest vehicle linearity plot to: {plot_honest_path}")
 
-    # 4. Sybil vehicles with k > c_v: median Ta / median honest Ta vs kappa
+    # 4. Sybil vehicles with k > c_v: C ratio and Ta ratio against kappa
     print("\n--- 4. Sybil Slowdown Ratio vs Theoretical Slowdown Factor kappa (E5) ---")
     sybil_check_results = []
     # Identify sybil vehicles where k_conc > cores
@@ -175,28 +200,24 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
     for (dev_class, k_val), group in df_sybil.groupby(["device_class", "k_conc"]):
         cores = 4 if dev_class == "H" else (2 if dev_class == "M" else 1)
         kappa = max(1.0, k_val / cores)
-        if kappa <= 1.0:
+        honest_ref = df_honest[df_honest["device_class"] == dev_class]
+        if len(honest_ref) == 0:
             continue
 
-        honest_ref = df_honest[df_honest["device_class"] == dev_class]
-        # Match by difficulty bins
-        ratios = []
-        for t_bin in labels:
-            h_sub = honest_ref[honest_ref["T_bin"] == t_bin]["Ta"]
-            s_sub = group[group["T_bin"] == t_bin]["Ta"]
-            if len(h_sub) >= 3 and len(s_sub) >= 3:
-                ratios.append(s_sub.median() / h_sub.median())
-
-        empirical_ratio = float(np.median(ratios)) if len(ratios) > 0 else (group["Ta"].median() / honest_ref["Ta"].median())
-        dev_pct = abs(empirical_ratio - kappa) / kappa * 100.0
+        c_ratio = float(group["C"].median() / honest_ref["C"].median())
+        ta_ratio = float(group["Ta"].median() / honest_ref["Ta"].median())
+        c_dev_pct = abs(c_ratio - kappa) / kappa * 100.0
+        ta_dev_pct = abs(ta_ratio - kappa) / kappa * 100.0
 
         sybil_check_results.append({
             "device_class": dev_class,
             "cores": cores,
             "k": k_val,
             "kappa": kappa,
-            "empirical_ratio": empirical_ratio,
-            "deviation_pct": dev_pct,
+            "C_ratio": round(c_ratio, 4),
+            "C_dev_pct": round(c_dev_pct, 2),
+            "Ta_ratio": round(ta_ratio, 4),
+            "Ta_dev_pct": round(ta_dev_pct, 2),
             "sample_count": len(group),
         })
 
@@ -264,7 +285,7 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
 
     # 8. Live vs Offline Spatial Score Verification
     print("\n--- 8. Live FogNode Spatial Score vs Offline Python Recomputation ---")
-    df_offline_spatial = compute_spatial_scores_for_dataframe(df_beacons)
+    df_offline_spatial = compute_spatial_scores_for_dataframe(df_beacons, d_min=1.0)
     diff = np.abs(df_beacons["spatial_score"] - df_offline_spatial)
     print(f"Total Beacons Evaluated: {len(df_beacons):,}")
     print(f"Mean Absolute Difference: {diff.mean():.6e}")
@@ -281,6 +302,14 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
     print(f"Percentage of Beacons with Difference < 0.01: {pct_within_01:.2f}%")
     spatial_check_pass = moving_pass and overall_mean_pass and pct_within_01 >= 99.0
     print(f"Live vs Offline Equivalence: {'PASS' if spatial_check_pass else 'FAIL'} (moving max diff={moving_diff.max():.6e} < 5e-4, mean diff={diff.mean():.6e} < 1e-3, {pct_within_01:.2f}% within 0.01)")
+
+    # Spatial score distribution for genuine vs sybil
+    df_beacons["phys_id_str"] = df_beacons["phys_id"].astype(str)
+    gen_b = df_beacons[df_beacons["phys_id_str"].isin(genuine_pids)]["spatial_score"]
+    syb_b = df_beacons[~df_beacons["phys_id_str"].isin(genuine_pids)]["spatial_score"]
+    print("\n--- 8b. Spatial Score Distribution (d_min=1.0m) ---")
+    print(f"Genuine Beacons (n={len(gen_b):,}): Median={gen_b.median():.4f}, 95th={gen_b.quantile(0.95):.4f}, Share > 0.5={(gen_b > 0.5).mean()*100.0:.2f}%")
+    print(f"Sybil Beacons (n={len(syb_b):,}): Median={syb_b.median():.4f}, 95th={syb_b.quantile(0.95):.4f}, Share > 0.5={(syb_b > 0.5).mean()*100.0:.2f}%")
 
     print("\n================================================================================")
     print("STEP 4 ANALYSIS COMPLETE")

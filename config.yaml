@@ -109,10 +109,11 @@ devices:
   t_ref: 7.2635e-06
   t_ref_is_provisional: false
 vdf:
-  T_min: 500
-  T_max: 3000
+  difficulty_scale: 10
+  T_min: 5000
+  T_max: 30000
   broadcast_period: 10.0
-  timeout: 2.0
+  timeout: 5.0
   active_method: CAL
   weight_density: 0.45
   weight_threat: 0.35
@@ -123,9 +124,9 @@ vdf:
   t_ref_is_provisional: false
 calibration:
   T_cal:
-  - 100
-  - 200
-  - 400
+  - 1000
+  - 2000
+  - 4000
   repeats: 2
   m_cal: 6
   recalibration_period: 300.0
@@ -138,6 +139,7 @@ calibration:
   z_tol: 2.0
   epsilon: 1.0e-06
 layer1:
+  d_min: 1.0
   window_W: 7
   lambda_hist: 0.3
   k_g: 1.5

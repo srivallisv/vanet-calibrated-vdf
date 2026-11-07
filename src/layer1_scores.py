@@ -29,9 +29,12 @@ def compute_spatial_score_e18(
     y2: float,
     v2: float,
     t2: float,
-    eps: float = 1e-6,
+    d_min: float = 1.0,
 ) -> float:
-    """Compute Layer-1 Spatial Score according to Guide Equation E18.
+    """Compute Layer-1 Spatial Score according to Guide Equation E18 with small-displacement floor d_min.
+
+    Formula:
+        Spatial_i = clip(|D_obs - V_avg * dt| / max(V_avg * dt, d_min), 0.0, 1.0)
 
     Args:
         x1, y1: Prior claimed coordinates (meters).
@@ -40,7 +43,7 @@ def compute_spatial_score_e18(
         x2, y2: Current claimed coordinates (meters).
         v2: Current claimed speed (m/s).
         t2: Current timestamp (seconds).
-        eps: Small epsilon to prevent division by zero (default 1e-6).
+        d_min: Small-displacement floor in meters (default 1.0 m, Decision D4.9).
 
     Returns:
         float: Spatial score clipped to [0.0, 1.0].
@@ -55,7 +58,8 @@ def compute_spatial_score_e18(
     v_avg = 0.5 * (v1 + v2)
     expected_dist = v_avg * dt
 
-    raw_score = abs(d_obs - expected_dist) / (expected_dist + eps)
+    denom = max(expected_dist, d_min)
+    raw_score = abs(d_obs - expected_dist) / denom
     return max(0.0, min(1.0, float(raw_score)))
 
 
@@ -67,7 +71,7 @@ def compute_spatial_scores_for_dataframe(
     x_col: str = "claimed_x",
     y_col: str = "claimed_y",
     speed_col: str = "claimed_speed",
-    eps: float = 1e-6,
+    d_min: float = 1.0,
 ) -> pd.Series:
     """Compute offline spatial scores for every row in a beacons dataframe.
 
@@ -98,7 +102,7 @@ def compute_spatial_scores_for_dataframe(
             else:
                 x1, y1, v1, t1 = prior
                 x2, y2, v2, t2 = curr
-                s = compute_spatial_score_e18(x1, y1, v1, t1, x2, y2, v2, t2, eps=eps)
+                s = compute_spatial_score_e18(x1, y1, v1, t1, x2, y2, v2, t2, d_min=d_min)
                 scores[idx] = s
                 prior = curr
                 prior_seq = curr_seq

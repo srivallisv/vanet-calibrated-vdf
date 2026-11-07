@@ -83,12 +83,14 @@ def test_devices_parameters(cfg):
 
 
 def test_vdf_parameters(cfg):
-    """Verify VDF parameters (Guide Appendix A.2 & Step 6.7)."""
+    """Verify VDF parameters (Guide Appendix A.2 & Decision D4.7 difficulty scaling)."""
     vdf = cfg["vdf"]
-    assert vdf["T_min"] == 500
-    assert vdf["T_max"] == 3000
+    scale = vdf.get("difficulty_scale", 10)
+    assert scale == 10
+    assert vdf["T_min"] == 500 * scale
+    assert vdf["T_max"] == 3000 * scale
     assert vdf["broadcast_period"] == 10.0
-    assert vdf["timeout"] == 2.0
+    assert vdf["timeout"] == 5.0
     assert vdf["weight_density"] == 0.45
     assert vdf["weight_threat"] == 0.35
     assert vdf["weight_speed"] == 0.20
@@ -98,9 +100,10 @@ def test_vdf_parameters(cfg):
 
 
 def test_calibration_parameters(cfg):
-    """Verify Calibration parameters (Guide Appendix A.2)."""
+    """Verify Calibration parameters (Guide Appendix A.2 scaled by difficulty_scale)."""
     cal = cfg["calibration"]
-    assert cal["T_cal"] == [100, 200, 400]
+    scale = cfg["vdf"].get("difficulty_scale", 10)
+    assert cal["T_cal"] == [100 * scale, 200 * scale, 400 * scale]
     assert cal["repeats"] == 2
     assert cal["m_cal"] == 6
     assert cal["recalibration_period"] == 300.0
@@ -113,8 +116,9 @@ def test_calibration_parameters(cfg):
 
 
 def test_layer1_parameters(cfg):
-    """Verify Layer-1 parameters (Guide Appendix A.2)."""
+    """Verify Layer-1 parameters (Guide Appendix A.2 & Decision D4.9 d_min floor)."""
     l1 = cfg["layer1"]
+    assert l1["d_min"] == 1.0
     assert l1["window_W"] == 7
     assert l1["lambda_hist"] == 0.3
     assert l1["k_g"] == 1.5

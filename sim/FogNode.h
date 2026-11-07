@@ -66,6 +66,10 @@ protected:
     std::ofstream vdfLog;
     bool logInitialized;
 
+    int difficultyScale;
+    double timeoutDuration;
+    double dMin;
+
     int nextPuzzleId;
     cMessage* rsuPuzzleTimers[3];
     std::map<int, cMessage*> timeoutTimers;

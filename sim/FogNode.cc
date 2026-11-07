@@ -10,6 +10,9 @@ Define_Module(FogNode);
 
 FogNode::FogNode()
     : logInitialized(false)
+    , difficultyScale(10)
+    , timeoutDuration(5.0)
+    , dMin(1.0)
     , nextPuzzleId(0)
     , rosterLoaded(false)
 {
@@ -36,6 +39,9 @@ FogNode::~FogNode()
 void FogNode::initialize()
 {
     logDir = par("logDir").stdstringValue();
+    difficultyScale = par("difficultyScale").intValue();
+    timeoutDuration = par("timeout").doubleValue();
+    dMin = par("dMin").doubleValue();
 
     // Extract runId from logDir (e.g., "logs/s01_n150_r20_m1_aMIX_pMIX" -> "s01_n150_r20_m1_aMIX_pMIX")
     runId = logDir;
@@ -264,14 +270,15 @@ void FogNode::handleMessage(cMessage* msg)
                 hChange = std::abs(heading - it->second.lastHeading);
                 while (hChange > 180.0) hChange = std::abs(360.0 - hChange);
 
-                // Layer-1 Spatial Score (Equation E18)
+                // Layer-1 Spatial Score (Equation E18) with small-displacement floor d_min (Decision D4.9)
                 double dt = evt->getPosTime() - it->second.lastPosTime;
                 if (dt <= 0.0) {
                     dt = std::max(0.0001, t - it->second.lastBeaconTime);
                 }
                 double v_avg = 0.5 * (speed + it->second.lastSpeed);
                 double expected_dist = v_avg * dt;
-                spatialScore = std::abs(pJump - expected_dist) / (expected_dist + 1e-6);
+                double denom = std::max(expected_dist, dMin);
+                spatialScore = std::abs(pJump - expected_dist) / denom;
                 spatialScore = std::min(1.0, std::max(0.0, spatialScore));
 
                 it->second.lastSeqNum = sNum;
@@ -368,9 +375,9 @@ void FogNode::issuePuzzleForRsu(int rsu)
     int count2s = 0;
     double cutoff2s = curT - 2.0;
 
-    // 2. Threat Level Ln: share of distinct identities seen in [curT - 60.0, curT] with spatial score > 0.5
+    // 2. Threat Level Ln: share of distinct identities seen in [curT - 60.0, curT] whose median spatial score > 0.5 (Decision D4.8)
     std::set<std::string> distinct60s;
-    std::set<std::string> threat60s;
+    std::map<std::string, std::vector<double>> scores60s;
     double cutoff60s = curT - 60.0;
 
     for (const auto& rec : rsuBeacons[rsu]) {
@@ -381,20 +388,34 @@ void FogNode::issuePuzzleForRsu(int rsu)
         }
         if (rec.t >= cutoff60s) {
             distinct60s.insert(rec.identityId);
-            if (rec.spatialScore > 0.5) {
-                threat60s.insert(rec.identityId);
-            }
+            scores60s[rec.identityId].push_back(rec.spatialScore);
+        }
+    }
+
+    int threatCount = 0;
+    for (auto& pair : scores60s) {
+        auto& scores = pair.second;
+        std::sort(scores.begin(), scores.end());
+        size_t n = scores.size();
+        double medianScore = 0.0;
+        if (n % 2 == 1) {
+            medianScore = scores[n / 2];
+        } else {
+            medianScore = 0.5 * (scores[(n / 2) - 1] + scores[n / 2]);
+        }
+        if (medianScore > 0.5) {
+            threatCount++;
         }
     }
 
     double Dn = std::min(1.0, static_cast<double>(distinct2s.size()) / 300.0);
     double meanSpeed = count2s == 0 ? 0.0 : (speedSum / count2s);
     double Sn = std::min(1.0, meanSpeed / 13.9);
-    double Ln = distinct60s.empty() ? 0.0 : (static_cast<double>(threat60s.size()) / static_cast<double>(distinct60s.size()));
+    double Ln = scores60s.empty() ? 0.0 : (static_cast<double>(threatCount) / static_cast<double>(scores60s.size()));
 
-    // Equation E3: factor and difficulty T
+    // Equation E3: factor and difficulty T scaled by difficultyScale (Decision D4.7)
     double factor = std::min(1.0, std::max(0.0, 0.45 * Dn + 0.35 * Ln + 0.20 * (1.0 - Sn)));
-    int T = static_cast<int>(std::round(500.0 + 2500.0 * factor));
+    int T = difficultyScale * static_cast<int>(std::round(500.0 + 2500.0 * factor));
 
     int pid = ++nextPuzzleId;
 
@@ -409,11 +430,11 @@ void FogNode::issuePuzzleForRsu(int rsu)
     ap.Ln = Ln;
     activePuzzles[pid] = ap;
 
-    // Schedule timeout at sendTime + 2.0s
+    // Schedule timeout at sendTime + timeoutDuration (e.g. 5.0s)
     cMessage* tout = new cMessage("PUZZLE_TIMEOUT");
     tout->setKind(pid);
     timeoutTimers[pid] = tout;
-    scheduleAt(simTime() + 2.0, tout);
+    scheduleAt(simTime() + timeoutDuration, tout);
 
     // Send puzzle message to RSU via wired link
     VdfPuzzleMessage* pmsg = new VdfPuzzleMessage("VDF_PUZZLE");
@@ -436,7 +457,7 @@ void FogNode::handlePuzzleTimeout(int pid)
     ActivePuzzle ap = pit->second;
     int rsu = ap.rsuId;
     double t_send = ap.sendTime.dbl();
-    double t_timeout = t_send + 2.0;
+    double t_timeout = t_send + timeoutDuration;
 
     // Collect all identities that sent a beacon received by this RSU within [t_send - 1.0, t_send + 1.0]
     double winStart = t_send - 1.0;
@@ -487,7 +508,7 @@ void FogNode::handlePuzzleTimeout(int pid)
                        << std::fixed << std::setprecision(4) << t_send << ","
                        << std::fixed << std::setprecision(4) << t_timeout << ","
                        << ap.difficultyT << ","
-                       << std::fixed << std::setprecision(6) << 2.0 << "," // Ta = 2.0 on timeout
+                       << std::fixed << std::setprecision(6) << timeoutDuration << "," // Ta = timeout on timeout
                        << std::fixed << std::setprecision(6) << 0.0 << "," // C unobserved
                        << std::fixed << std::setprecision(6) << 0.0 << "," // R unobserved
                        << 0 << "," // valid = 0
@@ -539,7 +560,7 @@ void FogNode::handlePuzzleTimeout(int pid)
                            << std::fixed << std::setprecision(4) << t_send << ","
                            << std::fixed << std::setprecision(4) << t_timeout << ","
                            << ap.difficultyT << ","
-                           << std::fixed << std::setprecision(6) << 2.0 << ","
+                           << std::fixed << std::setprecision(6) << timeoutDuration << ","
                            << std::fixed << std::setprecision(6) << 0.0 << ","
                            << std::fixed << std::setprecision(6) << 0.0 << ","
                            << 0 << "," // valid = 0
