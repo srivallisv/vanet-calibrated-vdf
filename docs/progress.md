@@ -506,8 +506,8 @@
 ---
 
 ## Project Status After Step 7
-- **Current Milestone:** Step 7 Completed; awaiting user gate approval before Step 8.
-- **Git Checkpoint:** To be committed and tagged after Step 7 gate.
-- **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` updated.
-- **Next Task:** Step 8 (Data packets, routing, packet dropping, overhearing) — strictly on hold until Step 7 approval.
+- **Current Milestone:** Step 7 Approved; project paused until after 16 November 2026.
+- **Git Checkpoint:** Tagged `pause-after-step-7`.
+- **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` updated with latest logs, code, docs, and results.
+- **Next Task:** Step 8 (Data packets, routing, packet dropping, overhearing) — strictly on hold until resumption after 16 November 2026.
 

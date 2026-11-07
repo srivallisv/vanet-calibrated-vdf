@@ -1,14 +1,14 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-**Status:** Project paused after **Step 6 (Approved)**.
+**Status:** Project paused after **Step 7 (Approved)**.
 **Date of Pause:** 2026-11-07
 **Resume Target:** After 16 November 2026.
 
 ---
 
 ## 1. Last Approved Step
-- **Step 6: Compute VDF score with four methods (FIX, CLS, CAL, ORC) (C1 Core)** — **APPROVED**.
-- Master git tag: `pause-after-step-6`.
+- **Step 7: Compute other Layer-1 scores and suspicion score (C1 Suspicion Score Level)** — **APPROVED**.
+- Master git tag: `pause-after-step-7`.
 
 ---
 
@@ -26,30 +26,34 @@
 | Issue: Cell-edge no_response scoring | D4.10 | **RESOLVED** | Resolved by active adoption of Rule R2 (D6.2). |
 | Calibration Protocol & Robust OLS | D5.1 – D5.4 | ADOPTED | 6-puzzle unicast calibration, `busy_calibrating` flag (D5.2), beacon deferral removed (D5.3), robust OLS with $3 \times \text{MAD}$ outlier rejection (D5.4). |
 | Step 6 VDF Scoring & Constants | D6.1 – D6.2 | ADOPTED | Clean-run MAD scale $\sigma_{fleet} = 0.1300$, $\delta_{fleet} = 0.2600$, active Rule R2 adoption. |
-| Research Findings | F6.1 – F6.3 | RECORDED | Tight tolerance dynamics (F6.1), clean vs attack $r_{ref}$ delay (F6.2), all-H MAC contention bursts in Mix-0 (F6.3). |
+| Step 7 Layer-1 Heuristics & Weights | D7.1 – D7.4 | ADOPTED | Deduplication (D7.1), realistic Sybil walk $\sigma_{step}=1.0\text{ m}$ (D7.2), dynamic shares weighting with $\tau=0.25$, sequence-normalized temporal score, sliding 60 s history window, VDF persistence window $n=3$ (D7.3), detection delay from first beacon & gate report saved file rule (D7.4). |
+| Research Findings | F6.1 – F7.4 | RECORDED | Tight tolerance dynamics (F6.1), clean vs attack delay (F6.2), Mix-0 contention bursts (F6.3), Mix-2 Class H persistence loop (F7.1), $T_{ss}$ 0.20 floor active throughout (F7.2), Sybil spatial score and speed noise confirmation (F7.3), Mix-0 genuine flag rate gap (F7.4). |
 
-**Current Open Issues:** **ZERO (0)** open issues blocking execution.
+### Open Issues for After the Pause:
+- **Issue 1: Mix-0 Genuine Beacon Flag Rate Gap (Finding F7.4):**
+  - On Mix-0 (`s01_n150_r20_m0_aMIX_pMIX`, all Class H vehicles, 35,584 genuine beacons, saved in `results/step07_mix0_genuine_check.json`): genuine flag rate under CAL is **22.19%** vs FIX **12.34%** (a gap of **+9.84 points**, exceeding the 1.0 point threshold). Mean $|ss\text{ diff}|$ for genuine identities is **0.0727** (median = 0.0086, p95 = 0.4057).
+  - *Cause:* In a fleet with 100% fast Class H vehicles, simultaneous puzzle answers cause persistent multi-round MAC contention bursts (up to ~135 ms). CAL's tight individual tolerance ($\delta_v \approx 0.13$) flags these contention delays, while FIX's broad fleet tolerance ($\delta_{FIX} \approx 0.26$) absorbs them.
+  - *Follow-up:* Investigate after the pause whether channel-load-aware or density-aware tolerance adjustments should be applied in dense all-fast fleets.
 
 ---
 
 ## 3. Known Follow-Ups for Upcoming Steps
 
-### Step 7 (Layer-1 Feature Extraction & Heuristic Baseline Scoring):
-1. **Displacement Floor:** Spatial score E18 must use $d_{min} = 1.0$ m (Decision D4.9, configured at `config.yaml:layer1.d_min`) to prevent floating-point division spikes for stationary vehicles.
-2. **Active no_response Rule:** Rule R2 is the default active rule (`config.yaml:vdf.no_response_rule: R2`), requiring consecutive missed in-range puzzles to trigger score 1.0. Rule G must remain accessible for sensitivity analysis.
-3. **Beacon Regularity:** Vehicle beacon timers are desynchronized with no artificial deferral during calibration (Decision D5.3), preserving true inter-arrival jitter for temporal score E19.
-4. **Consistency Score E20:** Mutual consistency between spatial displacement and reported speed factor.
-
 ### Step 8 (Black Hole Attacker & CBR Data Traffic):
 1. Implementation of CBR communications between vehicle pairs across RSU hops.
-2. Puzzle distribution on communication requests (deferred from Step 4 per D4.4).
+2. Greedy geographic routing, packet dropping (black-hole / gray-hole), and passive 1-hop overhearing in OMNeT++/Veins.
+3. Puzzle distribution on communication requests (deferred from Step 4 per D4.4).
 
 ### Step 10 (Dataset Construction & Feature Engineering):
 1. **Multi-RSU Deduplication (Decision D3.3):** Beacons logged at multiple RSUs must be merged by `(identity_id, seq_num)` from the fog view before calculating rolling window features (`beacon_interval`, `neighbor_count`).
 2. **Profile & VDF Joining:** Merge latest profile $err_v, a_v, r_v$ and latest VDF puzzle score within 10 s; mark missing or dropped (`busy_calibrating = 1`) events with $vdf\_missing = 1$ and $vdf\_score = 0$.
 
 ### Step 14 (Evaluation E6 - Class Cheating):
-1. Finding F6.1: CLS relies on self-declared hardware class; E6 tests cheating attackers claiming slow class M/L on fast H hardware, where CAL will outperform CLS.
+1. **Class-Cheating Test E6 (Finding F6.1):** CLS relies on self-declared hardware class; E6 tests cheating attackers claiming slow class M/L on fast H hardware, where CAL will outperform CLS.
+2. **Sybil Detection Delay (Decision D7.4):** Sybil detection delay must be measured strictly from the identity's first beacon timestamp (`t_first_beacon`), not from its first evaluated beacon.
+
+### Gate Reporting Rule (Decision D7.4):
+- For all future gate reports, every number in a report must come from a saved results file (e.g., `results/stepNN_*.json` or `.csv`) produced by an executable script. List the file names in the report. Do not retype numbers by hand.
 
 ---
 
@@ -72,7 +76,10 @@ python scripts\run_simulation.py --seed 1 --N 150 --rho 0.20 --mix 2 --scenario 
 # 4. Evaluate Step 6 VDF scores under Rule R2 and Rule G
 python scripts\run_step06_evaluation.py
 
-# 5. Run full test suite
+# 5. Evaluate Step 7 Layer-1 scores and generate baseline
+python scripts\run_step07_evaluation.py
+
+# 6. Run full test suite
 pytest
 ```
 
@@ -83,5 +90,5 @@ pytest
 **Step 8: Simulate data packets, geographic routing, packet dropping, and overhearing.**
 - Reference: Guide Step 8 and Section 5A.4.
 - Scope: Implement greedy forwarding, black-hole / gray-hole dropping, and passive overhearing in OMNeT++/Veins.
-- Prerequisite: Step 7 gate approval from user. Do NOT start before approval.
+- Prerequisite: Step 7 gate approved by user. Resume execution after 16 November 2026. Do NOT start before resuming.
 

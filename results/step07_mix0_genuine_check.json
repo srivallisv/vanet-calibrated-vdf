@@ -1,0 +1,16 @@
+{
+  "run_id": "s01_n150_r20_m0_aMIX_pMIX",
+  "description": "Mix-0 genuine vs Sybil comparison between FIX and CAL (n=3)",
+  "n_genuine_beacons": 35584,
+  "n_genuine_identities": 531,
+  "genuine_flag_rate_cal_pct": 22.18693794964029,
+  "genuine_flag_rate_fix_pct": 12.342625899280575,
+  "genuine_flag_rate_gap_pct": 9.844312050359713,
+  "genuine_mean_abs_ss_diff": 0.07273936150051462,
+  "genuine_median_abs_ss_diff": 0.00856249630918933,
+  "genuine_p95_abs_ss_diff": 0.4056950854502351,
+  "all_mean_abs_ss_diff": 0.06918650395018687,
+  "sybil_flag_rate_cal_pct": 68.98926180960177,
+  "sybil_flag_rate_fix_pct": 70.5301680550874,
+  "is_gap_over_1_point": true
+}
