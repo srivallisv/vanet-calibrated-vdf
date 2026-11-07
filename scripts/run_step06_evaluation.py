@@ -119,25 +119,33 @@ def evaluate_step06(rule: str = "Rule_G"):
         results["check1_status"] = ch1_status
 
     # ---------------------------------------------------------
-    # Check 2: Mix-2 Class Separation (Core of C1)
+    # Check 2: Mix-2 Class Separation (Share with Score > 0.5 & Score > 0.2)
     # ---------------------------------------------------------
-    print("\n--- Check 2: Mix-2 Class Separation (Share of Honest Events with Score > 0.5) ---")
+    print("\n--- Check 2: Mix-2 Class Separation (Share of Honest Events with Score > 0.5 & > 0.2) ---")
     if "Mix-2" in scored_runs:
         df_m2 = scored_runs["Mix-2"]
         honest_m2 = df_m2[(df_m2["is_attacker"] == 0) & (df_m2["vdf_missing_CAL"] == 0)]
         print(f"Honest answered events in Mix-2: {len(honest_m2)}")
 
-        table2 = []
+        table2_50 = []
+        table2_20 = []
         for cls in ["H", "M", "L"]:
             cls_sub = honest_m2[honest_m2["device_class"] == cls]
-            row_dict = {"class": cls, "count": len(cls_sub)}
+            row_50 = {"class": cls, "count": len(cls_sub)}
+            row_20 = {"class": cls, "count": len(cls_sub)}
             for m in METHODS:
-                share = (cls_sub[f"vdf_score_{m}"] > 0.5).mean() * 100.0
-                row_dict[m] = share
-            table2.append(row_dict)
+                row_50[m] = (cls_sub[f"vdf_score_{m}"] > 0.5).mean() * 100.0
+                row_20[m] = (cls_sub[f"vdf_score_{m}"] > 0.2).mean() * 100.0
+            table2_50.append(row_50)
+            table2_20.append(row_20)
 
-        t2_df = pd.DataFrame(table2)
+        t2_df = pd.DataFrame(table2_50)
+        print("\nShare with Score > 0.5 (%):")
         print(t2_df.to_string(index=False))
+
+        t2_20_df = pd.DataFrame(table2_20)
+        print("\nShare with Score > 0.2 (%):")
+        print(t2_20_df.to_string(index=False))
 
         # Verification targets:
         # FIX should flag M and L (> 50%)
@@ -148,7 +156,7 @@ def evaluate_step06(rule: str = "Rule_G"):
 
         ch2_pass = (fix_flags_l > 50.0) and (cal_flags_l < 10.0) and (orc_flags_l < 10.0)
         ch2_status = "PASS" if ch2_pass else "FAIL"
-        print(f"Check 2 Status: {ch2_status} (FIX Class L: {fix_flags_l:.1f}% > 50%, CAL Class L: {cal_flags_l:.1f}% < 10%, ORC Class L: {orc_flags_l:.1f}% < 10%)")
+        print(f"\nCheck 2 Status: {ch2_status} (FIX Class L: {fix_flags_l:.1f}% > 50%, CAL Class L: {cal_flags_l:.1f}% < 10%, ORC Class L: {orc_flags_l:.1f}% < 10%)")
         results["check2_status"] = ch2_status
 
     # ---------------------------------------------------------
@@ -230,9 +238,9 @@ def evaluate_step06(rule: str = "Rule_G"):
 
 
 if __name__ == "__main__":
-    print("Evaluating under Rule G...")
-    res_g = evaluate_step06(rule="Rule_G")
-    print("\n" + "="*70)
-    print("Evaluating under Rule R2...")
+    print("Evaluating under Rule R2 (Active Method)...")
     res_r2 = evaluate_step06(rule="Rule_R2")
+    print("\n" + "="*70)
+    print("Evaluating under Rule G (Sensitivity Analysis)...")
+    res_g = evaluate_step06(rule="Rule_G")
 

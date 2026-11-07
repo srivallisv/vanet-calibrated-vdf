@@ -665,23 +665,82 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
         if (den > 0.0) {
             a_v = num / den;
             r_v = meanTa - a_v * meanT;
+
+            // Robust calibration fit (Item 2): remove points with residual > 3 x MAD
+            std::vector<double> resids(6);
+            std::vector<double> sortedResids(6);
+            for (size_t i = 0; i < 6; ++i) {
+                resids[i] = sess.Ta_received[i] - (a_v * sess.T_received[i] + r_v);
+                sortedResids[i] = resids[i];
+            }
+            std::sort(sortedResids.begin(), sortedResids.end());
+            double medResid = 0.5 * (sortedResids[2] + sortedResids[3]);
+
+            std::vector<double> absDev(6);
+            for (size_t i = 0; i < 6; ++i) {
+                absDev[i] = std::abs(resids[i] - medResid);
+            }
+            std::sort(absDev.begin(), absDev.end());
+            double mad = 0.5 * (absDev[2] + absDev[3]);
+            double thresh = std::max(0.005, 3.0 * mad);
+
+            std::vector<int> keptT;
+            std::vector<double> keptTa;
+            for (size_t i = 0; i < 6; ++i) {
+                if (std::abs(resids[i] - medResid) <= thresh) {
+                    keptT.push_back(sess.T_received[i]);
+                    keptTa.push_back(sess.Ta_received[i]);
+                }
+            }
+
+            if (keptT.size() >= 4 && keptT.size() < 6) {
+                // Re-fit OLS on uncontaminated kept points
+                double kSumT = 0.0, kSumTa = 0.0;
+                for (size_t i = 0; i < keptT.size(); ++i) {
+                    kSumT += keptT[i];
+                    kSumTa += keptTa[i];
+                }
+                double kMeanT = kSumT / keptT.size();
+                double kMeanTa = kSumTa / keptT.size();
+                double kNum = 0.0, kDen = 0.0;
+                for (size_t i = 0; i < keptT.size(); ++i) {
+                    double dt = keptT[i] - kMeanT;
+                    double dta = keptTa[i] - kMeanTa;
+                    kNum += dt * dta;
+                    kDen += dt * dt;
+                }
+                if (kDen > 0.0) {
+                    a_v = kNum / kDen;
+                    r_v = kMeanTa - a_v * kMeanT;
+                }
+            }
+
+            size_t nPts = (keptT.size() >= 4) ? keptT.size() : 6;
+            const auto& finalT = (keptT.size() >= 4) ? keptT : sess.T_received;
+            const auto& finalTa = (keptT.size() >= 4) ? keptTa : sess.Ta_received;
+
             double ssResid = 0.0;
             double ssRelResid = 0.0;
-            for (size_t i = 0; i < 6; ++i) {
-                double pred = a_v * sess.T_received[i] + r_v;
-                double e = sess.Ta_received[i] - pred;
+            double finalMeanTa = 0.0;
+            for (size_t i = 0; i < nPts; ++i) {
+                double pred = a_v * finalT[i] + r_v;
+                double e = finalTa[i] - pred;
                 ssResid += e * e;
                 double rel_e = e / (pred + 1e-9);
                 ssRelResid += rel_e * rel_e;
+                finalMeanTa += finalTa[i];
             }
-            sigma_v = std::sqrt(ssResid / 4.0); // m_cal - 2 = 6 - 2 = 4
-            sigma_rel = std::sqrt(ssRelResid / 4.0); // Note 2: relative calibration residuals
+            finalMeanTa /= nPts;
+            double dof = static_cast<double>(nPts - 2);
+
+            sigma_v = std::sqrt(ssResid / dof);
+            sigma_rel = std::sqrt(ssRelResid / dof);
 
             // Safety rules: clip r_v to [0.0, 0.5 s]
             r_v = std::max(0.0, std::min(0.5, r_v));
 
-            // Valid only if a_v > 0 and sigma_v < 0.5 * mean(Ta)
-            if (a_v > 0.0 && sigma_v < 0.5 * meanTa) {
+            // Valid fit: positive slope, residual spread < 0.5 meanTa, relative residual < 0.25, at least 4 points
+            if (a_v > 0.0 && sigma_v < 0.5 * finalMeanTa && sigma_rel < 0.25 && keptT.size() >= 4) {
                 validFit = true;
             }
         }

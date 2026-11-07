@@ -110,7 +110,7 @@ def score_vdf_dataset(
     delta_0: float = 0.05,
     z_tol: float = 2.0,
     epsilon: float = 1.0e-06,
-    rule: str = "Rule_G",
+    rule: str = "Rule_R2",
 ) -> pd.DataFrame:
     """Score all puzzle events in df_vdf under the 4 methods and specified no_response rule.
 
@@ -118,12 +118,13 @@ def score_vdf_dataset(
         df_vdf: DataFrame of vdf_events.csv.
         df_profiles: DataFrame of profiles.csv (optional).
         t_ref, r_ref, sigma_fleet, delta_0, z_tol, epsilon: VDF parameters.
-        rule: 'Rule_G' (Guide Step 4.6) or 'Rule_R2' (D4.10 / Note 3).
+        rule: 'Rule_R2' (Active, default) or 'Rule_G' (Sensitivity analysis).
 
     Returns:
         DataFrame with vdf_Te_*, vdf_D_*, vdf_delta_*, vdf_score_*, vdf_q_*, vdf_missing_* for all 4 methods.
     """
     df = df_vdf.copy()
+    is_rule_r2 = rule in ["Rule_R2", "R2"]
 
     # Pre-merge profiles by phys_id (using latest valid profile before or at event time)
     prof_map = {}
@@ -140,7 +141,7 @@ def score_vdf_dataset(
 
     # Evaluate consecutive no_response for Rule R2
     # Rule R2: no_response = 1 gives score 1.0 ONLY if next in-range puzzle for same identity is ALSO no_response
-    if rule == "Rule_R2":
+    if is_rule_r2:
         df = df.sort_values(by=["identity_id", "t_send"]).reset_index(drop=True)
         # Determine consecutive no_response
         next_no_resp = df.groupby("identity_id")["no_response"].shift(-1)
@@ -180,15 +181,15 @@ def score_vdf_dataset(
                 continue
 
             if no_resp == 1:
-                if rule == "Rule_G":
-                    # Guide Step 4.6: lost answer gives score 1.0
+                if not is_rule_r2:
+                    # Rule G (Guide Step 4.6): lost answer gives score 1.0
                     tes.append(np.nan)
                     ds.append(np.nan)
                     deltas.append(np.nan)
                     scores.append(1.0)
                     qs.append(1.0)
                     missings.append(0)
-                elif rule == "Rule_R2":
+                else:
                     # Rule R2: score 1.0 only if consecutive; else missing
                     is_consec = bool(row.get("consecutive_no_resp", False))
                     if is_consec:

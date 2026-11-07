@@ -312,11 +312,6 @@ void VehicleBeaconApp::handlePositionUpdate(cObject* obj)
 void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
 {
     if (msg == beaconTimer) {
-        if (isCalibrating) {
-            // Postpone periodic beacon by 50 ms so calibration sequence finishes with zero internal MAC queue contention
-            scheduleAt(simTime() + 0.05, beaconTimer);
-            return;
-        }
         if (hasPosition && mobility != nullptr) {
             sendBeacon();
         }

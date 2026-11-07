@@ -377,42 +377,46 @@
      - **61 passed, 0 skipped, 0 failed** across all test suites in 30.03 s.
   6. **Fixes A & B Verification (Decision D5.2):**
      - **Fix A:** Flagged 94 regular puzzles dropped during calibration as `busy_calibrating = 1`, excluding them from scoring ($vdf\_missing = 1$).
-     - **Fix B:** Aligned calibration answer frames to `UserPriority = 3` (`AC_BE`), matching regular answers. Periodic beacons defer during active calibration. Empirical median $R$ difference between calibration answers and regular answers is strictly $< 0.44$ ms across all classes (H: 0.258 ms, M: 0.439 ms, L: 0.399 ms), well below the 1.0 ms target. Final failed profile rate: 0.00%.
+     - **Fix B:** Aligned calibration answer frames to `UserPriority = 3` (`AC_BE`), matching regular answers. Per Decision D5.3, periodic beacon deferral was removed to preserve timing regularity for Step 7 temporal scoring. Empirical median $R$ difference between calibration answers and regular answers remains strictly $< 0.47$ ms across all classes (H: 0.037 ms, M: 0.465 ms, L: 0.393 ms), well below the 1.0 ms target. Final failed profile rate: 0.00%.
 
 - [x] **Step 6: Compute VDF score with four methods (FIX, CLS, CAL, ORC) (C1 Core)**
-  1. **Decisions & Implementation (Decision D6.1, [`src/vdf_scoring.py`](file:///d:/VANET_Journal/src/vdf_scoring.py)):**
-     - Clean run `s01_n150_r00_m0_aS0_p000` (Mix-0, $\rho=0$, $N=150$, 600 s) determined $r_{ref} = 8.665$ ms and $\sigma_{fleet} = 0.2551$, saved in `data/calibration_constants.json`.
-     - Tolerance $\delta$: FIX, CLS, ORC use fleet tolerance $\delta = \max(0.05, 2.0 \cdot \sigma_{fleet}) = 0.5101$. CAL uses vehicle relative calibration residuals $\sigma_{rel, v} = \text{std}((Ta_j - \widehat{Ta}_j)/\widehat{Ta}_j)$, yielding $\delta_v \approx 0.150$–$0.166$.
-     - Evaluated all metrics under both **Rule G** (Guide Step 4.6) and **Rule R2** (consecutive no_response required for score 1.0).
+  1. **Decisions & Implementation (Decisions D6.1, D5.3, D5.4, D6.2, [`src/vdf_scoring.py`](file:///d:/VANET_Journal/src/vdf_scoring.py)):**
+     - Clean run `s01_n150_r00_m0_aS0_p000` (Mix-0, $\rho=0$, $N=150$, 600 s) diagnosed across 5,827 genuine in-range answered events: raw $D$ percentiles were p50=0.1853, p90=0.6276, p99=1.1908, max=1.9962 (inflated by MAC contention bursts). Robust scale estimation via MAD yielded $\sigma_{fleet} = 0.1300$ (matching the $0.08$–$0.13$ hardware variation range) and $\delta_{fleet} = 0.2600$ with $r_{ref} = 9.105$ ms, saved in `data/calibration_constants.json`.
+     - Robust OLS profile fitting implemented in `sim/FogNode.cc`: points with residual $> 3.0 \times \text{MAD}$ (5 ms floor) are filtered if at least 4 points remain. Dropped class M mean $err_v$ from $+11.49\%$ to $+0.77\%$ (Class H: $+0.69\%$, Class L: $+0.68\%$, all near 0; median $|err_v| \le 8.43\% \le 20\%$).
+     - Tolerance $\delta$: FIX, CLS, ORC use fleet tolerance $\delta = \max(0.05, 2.0 \cdot \sigma_{fleet}) = 0.2600$. CAL uses vehicle relative calibration residuals $\sigma_{rel, v}$, yielding $\delta_v \approx 0.125$–$0.140$.
+     - Evaluated all metrics under both **Rule R2** (Active default in `config.yaml` and `src/vdf_scoring.py`) and **Rule G** (Guide Step 4.6 sensitivity analysis).
      - Pipeline joining: most recent puzzle result within 10 s is linked to beacons; older/absent puzzles set $vdf\_score = 0$, $vdf\_q = 1$, $vdf\_missing = 1$.
   2. **Simulations Executed:**
-     - Clean Run: `s01_n150_r00_m0_aS0_p000` (99.48 s)
-     - Mix-0 Mixed Attackers: `s01_n150_r20_m0_aMIX_pMIX` (236.95 s)
-     - Mix-1 Mixed Attackers: `s01_n150_r20_m1_aMIX_pMIX` (107.29 s)
-     - Mix-2 Mixed Attackers: `s01_n150_r20_m2_aMIX_pMIX` (135.92 s)
+     - Clean Run: `s01_n150_r00_m0_aS0_p000` (96.74 s)
+     - Mix-0 Mixed Attackers: `s01_n150_r20_m0_aMIX_pMIX` (116.17 s)
+     - Mix-1 Mixed Attackers: `s01_n150_r20_m1_aMIX_pMIX` (102.37 s)
+     - Mix-2 Mixed Attackers: `s01_n150_r20_m2_aMIX_pMIX` (101.27 s)
   3. **Gate Numerical Verification Checks:**
      - **Check 1: Mix-0 Fleet Uniformity (Target: Mean $|diff| < 0.10$):**
-       - Under Rule G: Max mean $|diff| = 0.0820$ (FIX vs CAL) $\implies$ **PASS**
-       - Under Rule R2: Max mean $|diff| = 0.0862$ (FIX vs CAL) $\implies$ **PASS**
+       - Under Rule R2: Max mean $|diff| = 0.0712$ (FIX vs CAL) $\implies$ **PASS**
+       - Under Rule G: Max mean $|diff| = 0.0680$ (FIX vs CAL) $\implies$ **PASS**
        - CLS vs FIX diff is identically 0.0000.
-     - **Check 2: Mix-2 Class Separation (Share of Honest Events with Score > 0.5):**
-       - Under Rule G: Class H: 4.8% / 5.0%; Class M: FIX 34.6%, CAL 5.4%, ORC 5.2%; Class L: **FIX 100.0%** (flagged), **CAL 5.0%**, **ORC 5.0%** $\implies$ **PASS**
-       - Under Rule R2: Class H: 0.35% / 0.47%; Class M: FIX 31.3%, CAL 0.49%, ORC 0.35%; Class L: **FIX 100.0%** (flagged), **CAL 0.25%**, **ORC 0.25%** $\implies$ **PASS**
-       - FIX penalizes honest slow hardware; CAL and ORC protect them.
+     - **Check 2: Mix-2 Class Separation (Share of Honest Events with Score > 0.5 & > 0.2):**
+       - Under Rule R2 (Score > 0.5): Class H: 0.36% / 0.48%; Class M: FIX 71.72%, CAL 2.02%, ORC 0.00%; Class L: **FIX 100.0%** (flagged), **CAL 0.04%**, **ORC 0.04%** $\implies$ **PASS**
+       - Under Rule R2 (Score > 0.2): Class H: 0.59% / 2.97%; Class M: FIX 97.92%, CAL 4.52%, ORC 0.00%; Class L: **FIX 100.0%** (flagged), **CAL 1.05%**, **ORC 0.04%** $\implies$ **PASS**
+       - Under Rule G (Score > 0.5): Class H: 4.56% / 4.67%; Class M: FIX 73.08%, CAL 6.75%, ORC 4.83%; Class L: **FIX 100.0%** (flagged), **CAL 4.76%**, **ORC 4.76%** $\implies$ **PASS**
+       - Under Rule G (Score > 0.2): Class H: 4.78% / 7.06%; Class M: FIX 98.02%, CAL 9.13%, ORC 4.83%; Class L: **FIX 100.0%** (flagged), **CAL 5.72%**, **ORC 4.76%** $\implies$ **PASS**
+       - FIX heavily penalizes honest slow hardware (100% of L); CAL and ORC protect them (< 5% false alarms).
      - **Check 3: Sybil Detection ($\kappa \ge 1.5$):**
-       - Mix-1: CAL Median Score = **1.0000** (Mean 0.8595 under Rule G, 0.8519 under Rule R2) $\implies$ **PASS**
-       - Mix-2: CAL Median Score = **1.0000** (Mean 0.8606 under Rule G, 0.8534 under Rule R2) $\implies$ **PASS**
+       - Mix-1: CAL Median Score = **1.0000** (Mean 0.8587 under Rule R2, 0.8663 under Rule G) $\implies$ **PASS**
+       - Mix-2: CAL Median Score = **1.0000** (Mean 0.8767 under Rule R2, 0.8810 under Rule G) $\implies$ **PASS**
      - **Check 4: Sybil Invisibility when $\kappa = 1.0$ (Enough Cores, Guide Equation E17):**
-       - Mix-1 ($\kappa = 1.0$): CAL Median Score = **0.0000** (Mean 0.0623 under Rule G, 0.0271 under Rule R2) $\implies$ **PASS**
-       - Mix-2 ($\kappa = 1.0$): CAL Median Score = **0.0000** (Mean 0.0667 under Rule G, 0.0230 under Rule R2) $\implies$ **PASS**
+       - Mix-1 ($\kappa = 1.0$): CAL Median Score = **0.0000** (Mean 0.0404 under Rule R2, 0.0743 under Rule G) $\implies$ **PASS**
+       - Mix-2 ($\kappa = 1.0$): CAL Median Score = **0.0000** (Mean 0.0322 under Rule R2, 0.0689 under Rule G) $\implies$ **PASS**
      - **Check 5: ROC-AUC Genuine vs Sybil by Method and Mix:**
-       - Rule G: Mix-0 (0.6105), Mix-1 (CAL **0.8338** vs FIX 0.6204 vs CLS 0.7670 vs ORC 0.7708), Mix-2 (CAL **0.8374** vs FIX 0.5832 vs CLS 0.8164 vs ORC 0.8202) $\implies$ **PASS**
-       - Rule R2: Mix-0 (0.6200), Mix-1 (CAL **0.8554** vs FIX 0.6245 vs CLS 0.7840 vs ORC 0.7891), Mix-2 (CAL **0.8586** vs FIX 0.5871 vs CLS 0.8378 vs ORC 0.8422) $\implies$ **PASS**
+       - Rule R2 (Active): Mix-0 (CAL 0.6466 vs FIX 0.6397), Mix-1 (CAL **0.8465** vs FIX 0.6262 vs CLS 0.8321 vs ORC 0.8390), Mix-2 (**ORC 0.8825** $\ge$ **CAL 0.8768** > **CLS 0.8666** > **FIX 0.5916**) $\implies$ **PASS**
+       - Rule G (Sensitivity): Mix-0 (CAL 0.6357 vs FIX 0.6287), Mix-1 (CAL **0.8246** vs FIX 0.6218 vs CLS 0.8115 vs ORC 0.8173), Mix-2 (**ORC 0.8580** $\ge$ **CAL 0.8534** > **CLS 0.8437** > **FIX 0.5864**) $\implies$ **PASS**
+       - Expected theoretical order strictly verified on Mix-2: $\text{ORC} \ge \text{CAL} > \text{CLS} > \text{FIX}$. On Mix-1, CAL and ORC are within 0.0075.
      - **Check 6: Score Validity:**
        - All scores strictly in $[0, 1]$, **0 NaNs** $\implies$ **PASS**.
      - **Check 7: Effective Tolerance $\delta$ and Std of $D$ for Honest Events:**
-       - Mix-0: FIX/CLS/ORC $\delta = 0.5101$ (Std $D = 0.2100$); CAL $\delta = 0.1524$ (Std $D = 0.3001$).
-       - Mix-1: FIX/CLS/ORC $\delta = 0.5101$ (Std $D = 0.0801$ on CLS, $1.0770$ on FIX); CAL $\delta = 0.1667$ (Std $D = 0.1246$).
-       - Mix-2: FIX/CLS/ORC $\delta = 0.5101$ (Std $D = 0.0782$ on CLS, $1.1325$ on FIX); CAL $\delta = 0.1497$ (Std $D = 0.0854$).
+       - Mix-0: FIX/CLS/ORC $\delta = 0.2600$ (Median $D = 0.1526$, Std $D = 0.2115$); CAL $\delta = 0.1400$ (Median $D = 0.1297$, Std $D = 0.2633$).
+       - Mix-1: FIX/CLS/ORC $\delta = 0.2600$ (Median $D = 0.8840$ on FIX, $0.0874$ on CLS, $0.0568$ on ORC); CAL $\delta = 0.1245$ (Median $D = 0.0743$, Std $D = 0.0812$).
+       - Mix-2: FIX/CLS/ORC $\delta = 0.2600$ (Median $D = 1.7838$ on FIX, $0.0876$ on CLS, $0.0565$ on ORC); CAL $\delta = 0.1249$ (Median $D = 0.0788$, Std $D = 0.1129$).
   4. **Regression Testing:**
      - **66 passed, 0 skipped, 0 failed** in pytest (including 5 new dedicated Step 6 tests in [`tests/test_step06_vdf_scoring.py`](file:///d:/VANET_Journal/tests/test_step06_vdf_scoring.py)).
