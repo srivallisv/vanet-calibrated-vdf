@@ -29,7 +29,10 @@ Makefile
 
 
 # Generated dataset and simulation artifacts
-data/
+data/*
+!data/calibration_constants.json
+!data/data_dictionary.csv
+!data/baseline_seed01.csv
 
 # Trained machine learning and RL models
 models/

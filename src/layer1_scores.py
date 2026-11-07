@@ -1,23 +1,27 @@
-"""Layer-1 scoring functions for VANET C1+C2 project.
+"""Layer-1 scoring functions and heuristic pipeline for VANET C1+C2 project.
 
 Specification:
-- Guide Step 7 & Prompt Section 5A.3:
-  - Equation E18: Spatial score
-    Spatial_i = clip(|D_obs - V_avg * dt| / (V_avg * dt + eps), 0.0, 1.0)
-    where:
-      D_obs = sqrt((x2 - x1)^2 + (y2 - y1)^2)
-      V_avg = 0.5 * (v1 + v2)
-      dt = t2 - t1
-      eps = 1e-6
-- Decision D3.3 & D4.3:
-  - Duplicate receptions of the same physical beacon (same identity_id and seq_num)
-    preserve the spatial score computed for that beacon.
+- Guide Step 7 & ANTIGRAVITY_PROMPT.md Section 5A.3:
+  - Equation E18: Spatial score with small-displacement floor d_min = 1.0 m (Decision D4.9)
+  - Equation E19: Temporal score over last temporal window W (7 beacon intervals) with past 100 s CV_max (floor 0.05)
+  - Equation E20: History score from pipeline flags h_i (lambda = 0.3)
+  - Equation E21: Category thresholds T_g = clip(median(S_g) + 1.5 * MAD(S_g), 0.10, 0.95)
+  - Equation E22: Softmax dynamic weights w_g = exp(C_g - C_max) / sum_h exp(C_h - C_max)
+  - Equation E23: Suspicion score SS_i = sum_g w_g * S_g,i
+  - Equation E24: Moving threshold T_ss = clip(median(B_SS) + 1.0 * MAD(B_SS), 0.20, 0.80) from past B=200 buffer
+- Decision D3.3:
+  - Deduplicate duplicate receptions per (identity_id, seq_num) from the fog view before scoring.
 """
 
+from collections import deque
 import math
-from typing import List, Optional
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
+
+from src.config_loader import load_config
+from src.vdf_scoring import load_calibration_constants, score_vdf_dataset, join_vdf_to_beacons
 
 
 def compute_spatial_score_e18(
@@ -35,18 +39,6 @@ def compute_spatial_score_e18(
 
     Formula:
         Spatial_i = clip(|D_obs - V_avg * dt| / max(V_avg * dt, d_min), 0.0, 1.0)
-
-    Args:
-        x1, y1: Prior claimed coordinates (meters).
-        v1: Prior claimed speed (m/s).
-        t1: Prior timestamp (seconds).
-        x2, y2: Current claimed coordinates (meters).
-        v2: Current claimed speed (m/s).
-        t2: Current timestamp (seconds).
-        d_min: Small-displacement floor in meters (default 1.0 m, Decision D4.9).
-
-    Returns:
-        float: Spatial score clipped to [0.0, 1.0].
     """
     if t2 <= t1:
         return 0.0
@@ -73,11 +65,7 @@ def compute_spatial_scores_for_dataframe(
     speed_col: str = "claimed_speed",
     d_min: float = 1.0,
 ) -> pd.Series:
-    """Compute offline spatial scores for every row in a beacons dataframe.
-
-    Rows are processed per identity in chronological order. Duplicate receptions
-    of the same physical beacon across multiple RSUs share the same spatial score.
-    """
+    """Compute offline spatial scores for every row in a beacons dataframe."""
     actual_t_col = t_col if t_col in df.columns else ("t" if "t" in df.columns else t_col)
     df_sorted = df.sort_values(by=[identity_col, actual_t_col]).copy()
     scores = {}
@@ -97,7 +85,6 @@ def compute_spatial_scores_for_dataframe(
                 prior_seq = curr_seq
                 prior_score = 0.0
             elif curr_seq is not None and curr_seq == prior_seq:
-                # Duplicate reception of the exact same beacon at another RSU (Decision D3.3)
                 scores[idx] = prior_score
             else:
                 x1, y1, v1, t1 = prior
@@ -109,3 +96,272 @@ def compute_spatial_scores_for_dataframe(
                 prior_score = s
 
     return pd.Series([scores.get(i, 0.0) for i in df.index], index=df.index, name="spatial_score_offline")
+
+
+def compute_history_score_e20(h_i: int, lambda_hist: float = 0.3) -> float:
+    """Compute Layer-1 History Score according to Guide Equation E20."""
+    return float(1.0 - math.exp(-lambda_hist * max(0, h_i)))
+
+
+def compute_dynamic_weights_e21_e22(
+    active_scores_mat: np.ndarray,
+    k_g: float = 1.5,
+    clip_T_g: Tuple[float, float] = (0.10, 0.95),
+) -> np.ndarray:
+    """Compute dynamic Softmax category weights w_g across active identities.
+
+    Args:
+        active_scores_mat: Array of shape (N_identities, 4) with columns [VDF, Spatial, Temporal, History].
+        k_g: Multiplier on MAD (default 1.5).
+        clip_T_g: Bounds for category thresholds (default [0.10, 0.95]).
+
+    Returns:
+        np.ndarray of 4 weights summing to 1.0.
+    """
+    if len(active_scores_mat) < 2:
+        return np.array([0.25, 0.25, 0.25, 0.25])
+
+    meds = np.median(active_scores_mat, axis=0)
+    mads = np.median(np.abs(active_scores_mat - meds), axis=0)
+    tgs = np.clip(meds + k_g * mads, clip_T_g[0], clip_T_g[1])
+    cgs = np.sum(active_scores_mat > tgs, axis=0)
+    cmax = np.max(cgs)
+    expc = np.exp(cgs - cmax)
+    total_exp = np.sum(expc)
+    if total_exp <= 0.0 or np.isnan(total_exp):
+        return np.array([0.25, 0.25, 0.25, 0.25])
+    return expc / total_exp
+
+
+def compute_moving_threshold_e24(
+    b_ss_buffer: deque,
+    k_ss: float = 1.0,
+    clip_T_ss: Tuple[float, float] = (0.20, 0.80),
+) -> float:
+    """Compute moving threshold T_ss according to Guide Equation E24 from past B_SS buffer."""
+    if len(b_ss_buffer) == 0:
+        return clip_T_ss[0]
+    b_arr = np.array(b_ss_buffer)
+    med = np.median(b_arr)
+    mad = np.median(np.abs(b_arr - med))
+    raw_tss = med + k_ss * mad
+    return float(np.clip(raw_tss, clip_T_ss[0], clip_T_ss[1]))
+
+
+def run_layer1_pipeline(
+    df_beacons: pd.DataFrame,
+    df_vdf: pd.DataFrame,
+    df_profiles: Optional[pd.DataFrame] = None,
+    df_attackers: Optional[pd.DataFrame] = None,
+    vdf_method: str = "CAL",
+    vdf_rule: str = "Rule_R2",
+    calibration_constants: Optional[Dict[str, float]] = None,
+    cfg: Optional[dict] = None,
+) -> pd.DataFrame:
+    """Run full Layer-1 pipeline on a simulation run.
+
+    Deduplicates beacons across RSUs (Decision D3.3), joins VDF scores, and computes
+    Layer-1 features (Spatial, Temporal, History, Softmax weights, SS, T_ss, flag_ss).
+
+    Returns:
+        DataFrame with deduplicated fog view and the 10 base Layer-1 columns plus metadata and gating flags.
+    """
+    if cfg is None:
+        cfg = load_config()
+
+    l1_cfg = cfg.get("layer1", {})
+    d_min = float(l1_cfg.get("d_min", 1.0))
+    window_W = int(l1_cfg.get("window_W", 7))
+    lambda_hist = float(l1_cfg.get("lambda_hist", 0.3))
+    k_g = float(l1_cfg.get("k_g", 1.5))
+    clip_T_g = tuple(l1_cfg.get("clip_T_g", [0.10, 0.95]))
+    buffer_B = int(l1_cfg.get("buffer_B", 200))
+    clip_T_ss = tuple(l1_cfg.get("clip_T_ss", [0.20, 0.80]))
+    cv_max_percentile = float(l1_cfg.get("cv_max_percentile", 95))
+    cv_max_window_s = float(l1_cfg.get("cv_max_window_s", 100.0))
+    cv_max_floor = float(l1_cfg.get("cv_max_floor", 0.05))
+
+    # 1. Deduplicate multi-RSU beacon receptions per (identity_id, seq_num) (Decision D3.3)
+    df_dedup = df_beacons.sort_values(by=["identity_id", "seq_num", "t"]).drop_duplicates(
+        subset=["identity_id", "seq_num"], keep="first"
+    ).sort_values(by="t").reset_index(drop=True)
+
+    # 2. Score VDF puzzles and join to deduplicated beacons
+    if calibration_constants is None:
+        calibration_constants = load_calibration_constants()
+
+    t_ref = calibration_constants["t_ref"]
+    r_ref = calibration_constants["r_ref"]
+    sigma_fleet = calibration_constants["sigma_fleet"]
+
+    df_scored_vdf = score_vdf_dataset(
+        df_vdf,
+        df_profiles=df_profiles,
+        t_ref=t_ref,
+        r_ref=r_ref,
+        sigma_fleet=sigma_fleet,
+        rule=vdf_rule,
+    )
+
+    df_joined = join_vdf_to_beacons(
+        df_dedup,
+        df_scored_vdf,
+        active_method=vdf_method,
+        max_age_s=10.0,
+    )
+
+    # Attach attacker labels if available
+    if df_attackers is not None and "phys_id" in df_attackers.columns and "phys_id" in df_joined.columns:
+        att_cols = [c for c in ["phys_id", "y_mal", "y_sybil", "y_bh", "scenario", "k", "c_v", "kappa", "device_class", "true_speed_factor"] if c in df_attackers.columns]
+        merge_cols = ["phys_id"] + [c for c in att_cols if c != "phys_id" and c not in df_joined.columns]
+        df_joined = df_joined.merge(df_attackers[merge_cols], on="phys_id", how="left")
+
+    # 3. Process time-ordered Layer-1 scores
+    n_rows = len(df_joined)
+    spatial_scores = np.zeros(n_rows, dtype=np.float64)
+    temporal_scores = np.zeros(n_rows, dtype=np.float64)
+    history_scores = np.zeros(n_rows, dtype=np.float64)
+    warmup_flags = np.zeros(n_rows, dtype=np.int32)
+    w_vdfs = np.zeros(n_rows, dtype=np.float64)
+    w_spats = np.zeros(n_rows, dtype=np.float64)
+    w_temps = np.zeros(n_rows, dtype=np.float64)
+    w_hists = np.zeros(n_rows, dtype=np.float64)
+    ss_vals = np.zeros(n_rows, dtype=np.float64)
+    t_ss_vals = np.zeros(n_rows, dtype=np.float64)
+    flag_ss_vals = np.zeros(n_rows, dtype=np.int32)
+    ss_margins = np.zeros(n_rows, dtype=np.float64)
+
+    # State tracking
+    id_last_beacon: Dict[str, Tuple[float, float, float, float]] = {}
+    id_times: Dict[str, List[float]] = {}
+    id_history: Dict[str, int] = {}
+    id_latest_scores: Dict[str, Tuple[float, float, float, float, float]] = {}
+
+    cv_history: List[Tuple[float, float]] = []
+    b_ss: deque = deque(maxlen=buffer_B)
+
+    cv_max = cv_max_floor
+    last_cv_t = -1.0
+    last_w_t = -1.0
+    curr_weights = np.array([0.25, 0.25, 0.25, 0.25])
+
+    # Extract column numpy arrays for performance
+    ident_arr = df_joined["identity_id"].values
+    t_arr = df_joined["t"].values
+    pos_t_arr = df_joined["pos_time"].values if "pos_time" in df_joined.columns else t_arr
+    x_arr = df_joined["claimed_x"].values
+    y_arr = df_joined["claimed_y"].values
+    spd_arr = df_joined["claimed_speed"].values
+    vdf_sc_arr = df_joined["vdf_score"].values
+
+    for i in range(n_rows):
+        ident = ident_arr[i]
+        t = float(t_arr[i])
+        pos_t = float(pos_t_arr[i])
+        x = float(x_arr[i])
+        y = float(y_arr[i])
+        spd = float(spd_arr[i])
+        vdf_sc = float(vdf_sc_arr[i])
+
+        # (a) Spatial score (E18)
+        if ident not in id_last_beacon:
+            spat_sc = 0.0
+        else:
+            px, py, pspd, ppos_t = id_last_beacon[ident]
+            spat_sc = compute_spatial_score_e18(px, py, pspd, ppos_t, x, y, spd, pos_t, d_min=d_min)
+        id_last_beacon[ident] = (x, y, spd, pos_t)
+
+        # (b) Temporal score (E19)
+        if ident not in id_times:
+            id_times[ident] = []
+        id_times[ident].append(t)
+        times = id_times[ident]
+
+        if len(times) <= window_W:
+            temp_sc = 0.0
+            w_flag = 1
+        else:
+            intervals = [times[-k] - times[-k - 1] for k in range(1, window_W + 1)]
+            m_int = np.mean(intervals)
+            s_int = np.std(intervals, ddof=1)
+            cv = s_int / max(m_int, 1e-6)
+
+            # Update CV_max over past 100 s
+            if t - last_cv_t >= 0.5:
+                cut_t = t - cv_max_window_s
+                cv_history = [item for item in cv_history if item[0] >= cut_t]
+                if len(cv_history) > 0:
+                    past_cv_vals = [c for (pt, c) in cv_history]
+                    cv_max = max(cv_max_floor, float(np.percentile(past_cv_vals, cv_max_percentile)))
+                else:
+                    cv_max = cv_max_floor
+                last_cv_t = t
+
+            temp_sc = float(np.clip(cv / cv_max, 0.0, 1.0))
+            w_flag = 0
+            cv_history.append((t, cv))
+
+        # (c) History score (E20)
+        h_i = id_history.get(ident, 0)
+        hist_sc = compute_history_score_e20(h_i, lambda_hist=lambda_hist)
+
+        # Update latest score tuple for this identity
+        id_latest_scores[ident] = (vdf_sc, spat_sc, temp_sc, hist_sc, t)
+
+        # (d) Dynamic weights (E21, E22)
+        if t - last_w_t >= 0.5 or i == 0:
+            active = [v[:4] for v in id_latest_scores.values() if t - v[4] <= 10.0]
+            if len(active) >= 2:
+                curr_weights = compute_dynamic_weights_e21_e22(
+                    np.array(active), k_g=k_g, clip_T_g=clip_T_g
+                )
+            else:
+                curr_weights = np.array([0.25, 0.25, 0.25, 0.25])
+            last_w_t = t
+
+        w_v, w_sp, w_tm, w_hi = curr_weights
+
+        # (e) Suspicion score (E23)
+        ss = float(w_v * vdf_sc + w_sp * spat_sc + w_tm * temp_sc + w_hi * hist_sc)
+        ss = float(np.clip(ss, 0.0, 1.0))
+
+        # (f) Moving threshold T_ss from past values only (E24)
+        tss = compute_moving_threshold_e24(b_ss, k_ss=1.0, clip_T_ss=clip_T_ss)
+        fl = 1 if ss > tss else 0
+        margin = float(ss - tss)
+
+        # Push to past buffer
+        b_ss.append(ss)
+
+        # Increment history count for subsequent beacons if flagged
+        if fl == 1:
+            id_history[ident] = h_i + 1
+
+        spatial_scores[i] = spat_sc
+        temporal_scores[i] = temp_sc
+        history_scores[i] = hist_sc
+        warmup_flags[i] = w_flag
+        w_vdfs[i] = w_v
+        w_spats[i] = w_sp
+        w_temps[i] = w_tm
+        w_hists[i] = w_hi
+        ss_vals[i] = ss
+        t_ss_vals[i] = tss
+        flag_ss_vals[i] = fl
+        ss_margins[i] = margin
+
+    # Assign output columns
+    df_joined["spatial_score"] = spatial_scores
+    df_joined["temporal_score"] = temporal_scores
+    df_joined["history_score"] = history_scores
+    df_joined["warmup_flag"] = warmup_flags
+    df_joined["w_vdf"] = w_vdfs
+    df_joined["w_spatial"] = w_spats
+    df_joined["w_temporal"] = w_temps
+    df_joined["w_history"] = w_hists
+    df_joined["ss"] = ss_vals
+    df_joined["t_ss"] = t_ss_vals
+    df_joined["flag_ss"] = flag_ss_vals
+    df_joined["ss_margin"] = ss_margins
+
+    return df_joined

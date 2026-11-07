@@ -80,7 +80,8 @@ pytest
 
 ## 5. Exact Next Step
 
-**Step 7: Extract Layer-1 handcrafted features and baseline heuristics.**
-- Reference: Guide Step 7 and equations E18–E20.
-- Scope: Compute Layer-1 spatial anomaly score, temporal anomaly score, and mutual consistency score live and offline.
-- Prerequisite: Verify all tests pass before starting.
+**Step 8: Simulate data packets, geographic routing, packet dropping, and overhearing.**
+- Reference: Guide Step 8 and Section 5A.4.
+- Scope: Implement greedy forwarding, black-hole / gray-hole dropping, and passive overhearing in OMNeT++/Veins.
+- Prerequisite: Step 7 gate approval from user. Do NOT start before approval.
+
