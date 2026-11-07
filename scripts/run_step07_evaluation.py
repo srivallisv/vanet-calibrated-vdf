@@ -14,6 +14,7 @@ from pathlib import Path
 import sys
 import numpy as np
 import pandas as pd
+import xml.etree.ElementTree as ET
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -208,7 +209,7 @@ def evaluate_step07():
     # Part A Verification: Sybil Spatial Offset & Offset Change per Beacon
     # =========================================================================
     print("\n" + "=" * 75)
-    print("PART A: REALISTIC SYBIL BEHAVIOUR (OFFSETS & STEP CHANGES)")
+    print("PART A: REALISTIC SYBIL BEHAVIOUR (OFFSETS, STEPS & SPEED NOISE)")
     print("=" * 75)
     for mix_key, mix_name in [("mix1", "Mix-1"), ("mix2", "Mix-2")]:
         rdir = PROJECT_ROOT / "logs" / runs[mix_key][0]
@@ -217,6 +218,46 @@ def evaluate_step07():
         print(f"  Identity j = 1 (True position): n={len(j1_off)}, Mean={j1_off.mean():.4f} m, Median={j1_off.median():.4f} m, Max={j1_off.max():.4f} m")
         print(f"  Identity j >= 2 (30m circle):  n={len(jge2_off)}, Mean={jge2_off.mean():.4f} m, Median={jge2_off.median():.4f} m, Max={jge2_off.max():.4f} m")
         print(f"  Offset Change per Beacon (j >= 2): n={len(steps)}, Mean={steps.mean():.4f} m, Median={steps.median():.4f} m, Std={steps.std():.4f} m, Max={steps.max():.4f} m")
+
+        # Sybil j >= 2 speed noise on true_speed > 4 m/s
+        fcd_xml = rdir / "fcd_output.xml"
+        df_att_cur = pd.read_csv(rdir / "attackers.csv", dtype={"phys_id": str})
+        syb_cur = df_att_cur[df_att_cur["scenario"].isin(["S1", "S3"])]
+        sybil_jge2_ids = set()
+        for ids in syb_cur["identity_ids"]:
+            for x in str(ids).split(";")[1:]:
+                sybil_jge2_ids.add(x)
+
+        tree_lookup = {}
+        if fcd_xml.exists():
+            tree = ET.parse(fcd_xml)
+            for step in tree.getroot().findall("timestep"):
+                t_val = round(float(step.get("time")), 1)
+                for v in step.findall("vehicle"):
+                    tree_lookup[(t_val, str(v.get("id")).strip())] = float(v.get("speed"))
+        else:
+            tp_csv = rdir / "true_positions.csv"
+            if tp_csv.exists():
+                df_tp = pd.read_csv(tp_csv, dtype={"phys_id": str})
+                for _, r in df_tp.iterrows():
+                    tree_lookup[(round(float(r["pos_time"]), 1), str(r["phys_id"]).strip())] = float(r["true_speed"])
+
+        df_b_cur = scored_dfs[mix_key]
+        df_jge2_b = df_b_cur[df_b_cur["identity_id"].isin(sybil_jge2_ids)]
+        s_diffs = []
+        for _, row in df_jge2_b.iterrows():
+            vid = str(row["phys_id"]).strip()
+            t_sample = float(row["pos_time"])
+            key = (round(t_sample - 0.1, 1), vid)
+            if key not in tree_lookup:
+                key = (round(t_sample, 1), vid)
+            if key in tree_lookup:
+                fspeed = tree_lookup[key]
+                if fspeed > 4.0:
+                    s_diffs.append(float(row["claimed_speed"]) - fspeed)
+
+        print(f"  Sybil j >= 2 Speed Noise (true_speed > 4 m/s): n={len(s_diffs)}, Mean={np.mean(s_diffs):.4f} m/s, Std={np.std(s_diffs):.4f} m/s (Target ~2.0 m/s)")
+        print(f"  Sybil j >= 2 Spatial Score: p50={df_jge2_b['spatial_score'].median():.4f}, p95={df_jge2_b['spatial_score'].quantile(0.95):.4f}, Mean={df_jge2_b['spatial_score'].mean():.4f}")
 
     # =========================================================================
     # Check 1: Validity ([0, 1] Bounds & No NaNs; T_ss in [0.20, 0.80])
@@ -266,9 +307,21 @@ def evaluate_step07():
     print("CHECK 3: SCORE DISTRIBUTIONS (P50 & P95) ON MIX-1")
     print("=" * 75)
     df_m1 = scored_dfs["mix1"]
+
+    # Separate Sybil j=1 and j>=2
+    df_att_m1 = pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "attackers.csv", dtype={"phys_id": str})
+    syb_m1 = df_att_m1[df_att_m1["scenario"].isin(["S1", "S3"])]
+    sybil_j1_ids = set(syb_m1["identity_ids"].apply(lambda s: s.split(";")[0]))
+    sybil_jge2_ids = set()
+    for ids in syb_m1["identity_ids"]:
+        for x in str(ids).split(";")[1:]:
+            sybil_jge2_ids.add(x)
+
     groups = [
         ("Genuine", df_m1["y_mal"] == 0),
-        ("Sybil", df_m1["y_sybil"] == 1),
+        ("Sybil (All Pooled)", df_m1["y_sybil"] == 1),
+        ("Sybil (j = 1 True Pos)", df_m1["identity_id"].isin(sybil_j1_ids)),
+        ("Sybil (j >= 2 Walk)", df_m1["identity_id"].isin(sybil_jge2_ids)),
         ("S2 (Black-Hole only)", df_m1["scenario"] == "S2"),
     ]
     for g_name, mask in groups:
@@ -429,6 +482,96 @@ def evaluate_step07():
         print(f"  Mean Weights: w_VDF={df_tau['w_vdf'].mean():.4f}, w_Spatial={df_tau['w_spatial'].mean():.4f}, w_Temporal={df_tau['w_temporal'].mean():.4f}, w_History={df_tau['w_history'].mean():.4f}")
         print(f"  Genuine: Median SS = {hon_sub['ss'].median():.4f}, Flag Rate = {(hon_sub['flag_ss'] == 1).mean() * 100:.2f}%")
         print(f"  Sybil:   Median SS = {syb_sub['ss'].median():.4f}, Flag Rate = {(syb_sub['flag_ss'] == 1).mean() * 100:.2f}%")
+
+    # =========================================================================
+    # Check 11: VDF Persistence Analysis (n = 1, 3, 5)
+    # =========================================================================
+    print("\n" + "=" * 75)
+    print("CHECK 11: VDF PERSISTENCE ANALYSIS (n = 1, 3, 5)")
+    print("=" * 75)
+    for n_val in [1, 3, 5]:
+        print(f"\n--- Persistence Window n = {n_val} ---")
+        cfg_n = dict(cfg)
+        cfg_n["layer1"] = dict(cfg.get("layer1", {}))
+        cfg_n["layer1"]["vdf_persistence_n"] = n_val
+
+        # Mix-0 FIX vs CAL
+        l1_cal_m0_n = run_layer1_pipeline(
+            df_beacons=df_beacons_m0, df_vdf=df_vdf_m0, df_profiles=df_prof_m0, df_attackers=df_att_m0,
+            vdf_method="CAL", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+        )
+        l1_fix_m0_n = run_layer1_pipeline(
+            df_beacons=df_beacons_m0, df_vdf=df_vdf_m0, df_profiles=df_prof_m0, df_attackers=df_att_m0,
+            vdf_method="FIX", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+        )
+        diff_n = np.abs(l1_cal_m0_n["ss"] - l1_fix_m0_n["ss"])
+        mean_diff_n = diff_n.mean()
+        pass_diff = mean_diff_n < 0.05
+        print(f"Mix-0 FIX vs CAL |ss diff|: Mean = {mean_diff_n:.4f}, Median = {diff_n.median():.4f}, p95 = {diff_n.quantile(0.95):.4f} (Target < 0.05) -> {'PASS' if pass_diff else 'FAIL'}")
+
+        # Mix-2 Genuine Flag Rate by Class
+        l1_cal_m2_n = run_layer1_pipeline(
+            df_beacons=df_beacons_m2, df_vdf=df_vdf_m2, df_profiles=df_prof_m2, df_attackers=df_att_m2,
+            vdf_method="CAL", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+        )
+        l1_fix_m2_n = run_layer1_pipeline(
+            df_beacons=df_beacons_m2, df_vdf=df_vdf_m2, df_profiles=df_prof_m2, df_attackers=df_att_m2,
+            vdf_method="FIX", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+        )
+        cal_rates_n = {}
+        fix_rates_n = {}
+        all_cal_pass = True
+        for c in ["H", "M", "L"]:
+            s_fix = l1_fix_m2_n[(l1_fix_m2_n["y_mal"] == 0) & (l1_fix_m2_n["device_class"] == c)]
+            s_cal = l1_cal_m2_n[(l1_cal_m2_n["y_mal"] == 0) & (l1_cal_m2_n["device_class"] == c)]
+            rf = (s_fix["flag_ss"] == 1).mean() * 100.0
+            rc = (s_cal["flag_ss"] == 1).mean() * 100.0
+            cal_rates_n[c] = rc
+            fix_rates_n[c] = rf
+            if rc > 5.0:
+                all_cal_pass = False
+            print(f"  Mix-2 Class {c}: FIX = {rf:.2f}%, CAL = {rc:.2f}%, Gap = {rc - rf:+.2f}%")
+
+        h_gap_n = cal_rates_n["H"] - fix_rates_n["H"]
+        pass_h_gap = h_gap_n <= 2.0
+        print(f"  CAL Class H vs FIX Class H gap: {h_gap_n:+.2f} points (Target <= 2.0) -> {'PASS' if pass_h_gap else 'FAIL'}")
+        print(f"  All CAL <= 5%: {'PASS' if all_cal_pass else 'FAIL'}")
+
+        # Mix-1 & Mix-2 Sybil kappa >= 1.5 detection & delay
+        for mix_k, mix_n in [("mix1", "Mix-1"), ("mix2", "Mix-2")]:
+            if mix_k == "mix2":
+                df_eval = l1_cal_m2_n
+            else:
+                df_eval = run_layer1_pipeline(
+                    df_beacons=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "beacons.csv"),
+                    df_vdf=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "vdf_events.csv"),
+                    df_profiles=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "profiles.csv"),
+                    df_attackers=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "attackers.csv"),
+                    vdf_method="CAL", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+                )
+            syb_k15 = df_eval[(df_eval["y_sybil"] == 1) & (df_eval["kappa"] >= 1.5)]
+            f_rate = (syb_k15["flag_ss"] == 1).mean() * 100.0
+            delays = []
+            for ident, grp in syb_k15.groupby("identity_id"):
+                t_first_b = grp["t"].min()
+                fl = grp[grp["flag_ss"] == 1]
+                if len(fl) > 0:
+                    delays.append(fl["t"].min() - t_first_b)
+
+            med_d = float(np.median(delays)) if len(delays) > 0 else np.nan
+            p95_d = float(np.percentile(delays, 95)) if len(delays) > 0 else np.nan
+            print(f"  {mix_n} Sybil kappa >= 1.5: Flag Rate = {f_rate:.2f}%, Delay p50 = {med_d:.2f} s, Delay p95 = {p95_d:.2f} s")
+
+        # T_ss distribution on Mix-1
+        df_m1_n = run_layer1_pipeline(
+            df_beacons=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "beacons.csv"),
+            df_vdf=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "vdf_events.csv"),
+            df_profiles=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "profiles.csv"),
+            df_attackers=pd.read_csv(PROJECT_ROOT / "logs" / runs["mix1"][0] / "attackers.csv"),
+            vdf_method="CAL", vdf_rule="Rule_R2", calibration_constants=constants, cfg=cfg_n,
+        )
+        share_floor = (df_m1_n["t_ss"] <= 0.200001).mean() * 100.0
+        print(f"  Mix-1 T_ss floor (0.20) share: {share_floor:.2f}% (p50={df_m1_n['t_ss'].median():.4f}, p95={df_m1_n['t_ss'].quantile(0.95):.4f})")
 
     print("\n" + "=" * 75)
     print("                      STEP 7 EVALUATION COMPLETE                       ")

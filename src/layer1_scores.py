@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from src.config_loader import load_config
-from src.vdf_scoring import load_calibration_constants, score_vdf_dataset, join_vdf_to_beacons
+from src.vdf_scoring import load_calibration_constants, score_vdf_dataset, join_vdf_to_beacons, apply_vdf_persistence
 
 
 def compute_spatial_score_e18(
@@ -195,6 +195,7 @@ def run_layer1_pipeline(
     cv_max_floor = float(l1_cfg.get("cv_max_floor", 0.05))
     weight_tau = float(l1_cfg.get("weight_tau", 0.25))
     history_window_s = float(l1_cfg.get("history_window_s", 60.0))
+    vdf_persistence_n = int(l1_cfg.get("vdf_persistence_n", 3))
 
     # 1. Deduplicate multi-RSU beacon receptions per (identity_id, seq_num) (Decision D3.3)
     df_dedup = df_beacons.sort_values(by=["identity_id", "seq_num", "t"]).drop_duplicates(
@@ -217,6 +218,9 @@ def run_layer1_pipeline(
         sigma_fleet=sigma_fleet,
         rule=vdf_rule,
     )
+
+    if vdf_persistence_n > 1:
+        df_scored_vdf = apply_vdf_persistence(df_scored_vdf, n=vdf_persistence_n)
 
     df_joined = join_vdf_to_beacons(
         df_dedup,

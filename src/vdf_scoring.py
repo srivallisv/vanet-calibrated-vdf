@@ -25,6 +25,7 @@ Specification:
     - Per identity and beacon time, latest puzzle result at most 10 s old; otherwise score 0, q = 1, vdf_missing = 1 (Guide Step 6.8).
 """
 
+from collections import deque
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 import json
@@ -251,6 +252,42 @@ def score_vdf_dataset(
         df[col_score] = scores
         df[col_q] = qs
         df[col_missing] = missings
+
+    return df
+
+
+def apply_vdf_persistence(df_scored_vdf: pd.DataFrame, n: int = 3) -> pd.DataFrame:
+    """Compute rolling median of last n in-range, scored VDF event scores per identity.
+
+    For each identity and each method (FIX, CLS, CAL, ORC):
+    The VDF score used by Layer 1 is the median of its last n in-range, scored VDF event scores.
+    Hardware and concurrency slowdowns are persistent; MAC delay contention spikes are transient.
+    """
+    if n <= 1:
+        return df_scored_vdf
+
+    df = df_scored_vdf.copy().sort_values(by=["t_send", "identity_id"]).reset_index(drop=True)
+
+    for m in METHODS:
+        col_score = f"vdf_score_{m}"
+        history: Dict[str, deque] = {}
+        new_scores = []
+
+        for idx, row in df.iterrows():
+            ident = str(row["identity_id"])
+            in_range = int(row.get("in_range", 1))
+            busy_cal = int(row.get("busy_calibrating", 0))
+            missing = int(row.get(f"vdf_missing_{m}", 0))
+
+            if in_range == 0 or busy_cal == 1 or missing == 1:
+                new_scores.append(float(row[col_score]))
+                continue
+
+            q = history.setdefault(ident, deque(maxlen=n))
+            q.append(float(row[col_score]))
+            new_scores.append(float(np.median(q)))
+
+        df[col_score] = new_scores
 
     return df
 

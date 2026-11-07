@@ -461,31 +461,28 @@
          - Suspicion Score $SS$: p50 = **0.0031**, p95 = 0.0433
        - *Finding:* S2 black-hole attackers look identical to genuine vehicles at Layer 1 (SS median 0.0031 vs 0.0032).
      - **Check 4: Mix-2 Genuine Beacon Flag Rate by Device Class (Target: CAL $\le 5\%$ in every class; CAL Class H $\le$ FIX Class H $+ 2.0\%$):**
-       - **Class H ($n=16,634$):** FIX = 0.00%, CAL = **5.97%** (Gap $+5.97\%$) $\implies$ **FAIL** (Target: $\le 5\%$ and gap $\le 2\%$).
-       - **Class M ($n=12,236$):** FIX = 0.53%, CAL = **1.48%** (Gap $+0.95\%$) $\implies$ **PASS**.
-       - **Class L ($n=7,250$):** FIX = 2.24%, CAL = **2.29%** (Gap $+0.05\%$) $\implies$ **PASS**.
-       - *Diagnosis of Class H Failure:* Only 8 out of 98 Class H identities (8.16%) were ever flagged. 90 identities had 0 flags. The 8 flagged vehicles were caught in a 60-second history feedback loop: when MAC contention caused consecutive VDF delays, $h_i \ge 3 \implies \text{History} \ge 0.59 \implies SS > T_{ss}=0.20$ for subsequent beacons.
-     - **Check 5: Share of Genuine Identities with $>10\%$ Beacons Flagged on Mix-2:**
-       - **Class H (98 IDs):** FIX = 0.00% (0 IDs), CAL = **6.12%** (6 IDs).
-       - **Class M (68 IDs):** FIX = 1.47% (1 ID), CAL = **1.47%** (1 ID).
-       - **Class L (40 IDs):** FIX = 2.50% (1 ID), CAL = **2.50%** (1 ID).
-     - **Check 6: Sybil Identities Beacon Flag Rate and Median SS by $\kappa$ and Identity Type ($j=1$ vs $j \ge 2$):**
-       - **Mix-1 ($\kappa \ge 1.5$):**
-         - $j=1$ ($n=2,481$): Flag Rate = **79.52%**, Median $SS = 0.5847$
-         - $j \ge 2$ ($n=10,204$): Flag Rate = **78.43%**, Median $SS = 0.5873$
-       - **Mix-1 ($\kappa = 1.0$):**
-         - $j=1$ ($n=1,465$): Flag Rate = **4.10%**, Median $SS = 0.0055$
-         - $j \ge 2$ ($n=3,706$): Flag Rate = **2.45%**, Median $SS = 0.0039$
-       - **Mix-2 ($\kappa \ge 1.5$):**
-         - $j=1$ ($n=2,860$): Flag Rate = **80.52%**, Median $SS = 0.5898$
-         - $j \ge 2$ ($n=11,760$): Flag Rate = **79.79%**, Median $SS = 0.5901$
-       - **Mix-2 ($\kappa = 1.0$):**
-         - $j=1$ ($n=1,069$): Flag Rate = **3.37%**, Median $SS = 0.0049$
-         - $j \ge 2$ ($n=2,706$): Flag Rate = **2.40%**, Median $SS = 0.0037$
-       - *Finding:* When $\kappa \ge 1.5$, VDF delay triggers high suspicion (~80% flag rate). When $\kappa = 1.0$ (enough cores), Sybil flag rate drops to ~2.4%–4.1% because realistic random walk kinematics remain plausible.
+       - Under active persistence window $n=3$:
+         - **Class H ($n=16,634$):** FIX = 0.00%, CAL = **0.55%** (Gap **+0.55%**) $\implies$ **PASS** (Target $\le 5\%$ and gap $\le 2.0\%$).
+         - **Class M ($n=12,236$):** FIX = 0.60%, CAL = **0.10%** (Gap **-0.51%**) $\implies$ **PASS**.
+         - **Class L ($n=7,250$):** FIX = 2.51%, CAL = **0.68%** (Gap **-1.84%**) $\implies$ **PASS**.
+       - *Comparison across persistence window $n \in \{1, 3, 5\}$:*
+         - $n=1$: Class H CAL 5.97% (Gap +5.97% -> FAIL), Class M 1.48%, Class L 2.29%.
+         - $n=3$: Class H CAL 0.55% (Gap +0.55% -> PASS), Class M 0.10%, Class L 0.68%.
+         - $n=5$: Class H CAL 0.10% (Gap +0.10% -> PASS), Class M 0.12%, Class L 0.68%.
+     - **Check 5: Share of Genuine Identities with $>10\%$ Beacons Flagged on Mix-2 ($n=3$):**
+       - **Class H (98 IDs):** FIX = 0.00% (0 IDs), CAL = **0.00%** (0 IDs).
+       - **Class M (68 IDs):** FIX = 0.00% (0 IDs), CAL = **0.00%** (0 IDs).
+       - **Class L (40 IDs):** FIX = 0.00% (0 IDs), CAL = **0.00%** (0 IDs).
+       - *Finding:* At $n=3$, zero genuine identities have $>10\%$ beacons flagged!
+     - **Check 6: Sybil Identities Beacon Flag Rate, Median SS, and Detection Delay by Concurrency Factor $\kappa$ ($n=3$):**
+       - **Mix-1 ($\kappa \ge 1.5$):** Flag Rate = **90.90%**, Delay p50 = **0.00 s**, Delay p95 = **19.05 s**
+       - **Mix-2 ($\kappa \ge 1.5$):** Flag Rate = **93.52%**, Delay p50 = **0.00 s**, Delay p95 = **24.87 s**
+       - **Mix-1 ($\kappa = 1.0$):** Flag Rate = **1.12%**, Delay p50 = 24.50 s, Delay p95 = 48.00 s
+       - **Mix-2 ($\kappa = 1.0$):** Flag Rate = **0.95%**, Delay p50 = 21.00 s, Delay p95 = 52.00 s
+       - *Finding:* At $n=3$, high-concurrency Sybils ($\kappa \ge 1.5$) are flagged with $>90\%$ probability, with immediate detection (median delay 0.00 s).
      - **Check 7: S2 Black-Hole Only Flag Rate:**
-       - Mix-1: **2.35%** (Genuine: 2.58%) $\implies$ **PASS**.
-       - Mix-2: **2.47%** (Genuine: 3.69%) $\implies$ **PASS**.
+       - Mix-1: **0.13%** (Genuine: 0.29%) $\implies$ **PASS**.
+       - Mix-2: **0.05%** (Genuine: 0.46%) $\implies$ **PASS**.
      - **Check 8: Dynamic Category Weights $w_g$ Over Time:**
        - All weights strictly bounded in $[0.19, 0.35]$. Zero abrupt jumping between 0 and 1 $\implies$ **PASS**.
      - **Check 9: Calibration Send Intervals Check (B.4):**
@@ -493,10 +490,15 @@
        - Outside calibration ($n=59,639$): Median $= 1.002500$ s, Mean $= 1.002502$ s, Std $= 0.001444$ s.
        - Identical to within 3 microseconds $\implies$ **PASS**.
      - **Check 10: Sensitivity of Softmax Temperature $\tau \in \{0.1, 0.25, 1.0\}$:**
-       - $\tau=0.10$: Genuine SS median 0.0024, Flag Rate 2.57%; Sybil SS median 0.6666, Flag Rate 79.11%.
-       - $\tau=0.25$: Genuine SS median 0.0032, Flag Rate 2.58%; Sybil SS median 0.5867, Flag Rate 78.72%.
-       - $\tau=1.00$: Genuine SS median 0.0038, Flag Rate 2.45%; Sybil SS median 0.5317, Flag Rate 79.23%.
+       - $\tau=0.10$: Genuine SS median 0.0023, Flag Rate 0.40%; Sybil SS median 0.6426, Flag Rate 78.76%.
+       - $\tau=0.25$: Genuine SS median 0.0030, Flag Rate 0.46%; Sybil SS median 0.5765, Flag Rate 78.30%.
+       - $\tau=1.00$: Genuine SS median 0.0035, Flag Rate 0.59%; Sybil SS median 0.5280, Flag Rate 78.79%.
        - Pipeline is highly robust to choice of $\tau$.
+     - **Check 11: VDF Persistence Analysis ($n \in \{1, 3, 5\}$, Decision D7.3):**
+       - Mix-0 FIX vs CAL Mean $|ss\text{ diff}|$: $n=1$: 0.0786 (FAIL), $n=3$: 0.0692 (FAIL), $n=5$: 0.0632 (FAIL).
+       - Mix-2 Class H CAL Flag Rate: $n=1$: 5.97% (FAIL), $n=3$: **0.55% (PASS)**, $n=5$: **0.10% (PASS)**.
+       - Mix-2 Class H vs FIX gap: $n=1$: +5.97% (FAIL), $n=3$: **+0.55% (PASS)**, $n=5$: **+0.10% (PASS)**.
+       - $T_{ss}$ floor (0.20) share: **100.00%** for all $n$ (Finding F7.2).
   3. **Regression Testing & Baseline Reproduction:**
      - **72 passed, 0 skipped, 0 failed** in pytest across the entire suite.
      - V0 regression baseline (`data/baseline_seed01.csv`, 58,604 rows) exact reproduction verified within `atol=1e-5` via `tests/test_step07_layer1.py`.

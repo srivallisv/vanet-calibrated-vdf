@@ -162,6 +162,7 @@ layer1:
   cv_max_floor: 0.05
   weight_tau: 0.25
   history_window_s: 60.0
+  vdf_persistence_n: 3
 black_hole:
   packet_interval: 2.0
   packet_size_bytes: 512
