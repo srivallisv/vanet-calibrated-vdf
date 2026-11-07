@@ -32,6 +32,23 @@ def wait_for_port(port: int = 9999, timeout: float = 10.0) -> bool:
     return False
 
 
+def format_run_id(seed: int, n: int, rho: float, mix: str, scenario: str, p: float = None) -> str:
+    """Generate standardized run ID according to Guide Step 16 and Prompt decisions."""
+    rho_pct = int(round(rho * 100))
+    mix_clean = mix.lower().replace("mix-", "").replace("mix", "")
+    mix_code = f"m{mix_clean}"
+
+    if scenario.lower() == "mixed":
+        scen_code = "aMIX"
+        p_code = "pMIX"
+    else:
+        scen_code = f"a{scenario}"
+        p_pct = int(round(p * 100)) if p is not None else 100
+        p_code = f"p{p_pct:03d}"
+
+    return f"s{seed:02d}_n{n:03d}_r{rho_pct:02d}_{mix_code}_{scen_code}_{p_code}"
+
+
 def run_sim(
     seed: int = 1,
     n: int = 150,
@@ -46,9 +63,7 @@ def run_sim(
 ) -> dict:
     """Execute one simulation run."""
     if run_id is None:
-        rho_pct = int(round(rho * 100))
-        p_pct = int(round(p * 100))
-        run_id = f"s{seed:02d}_n{n:03d}_r{rho_pct:02d}_m{mix}_a{scenario}_p{p_pct:03d}"
+        run_id = format_run_id(seed=seed, n=n, rho=rho, mix=mix, scenario=scenario, p=p)
 
     log_dir = PROJECT_ROOT / "logs" / run_id
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -213,7 +228,7 @@ if __name__ == "__main__":
 
     fcd_path = None
     if args.enable_fcd:
-        rid = args.run_id or f"s{args.seed:02d}_n{args.N:03d}_r{int(round(args.rho*100)):02d}_m{args.mix}_a{args.scenario}_p{int(round(args.p*100)):03d}"
+        rid = args.run_id or format_run_id(seed=args.seed, n=args.N, rho=args.rho, mix=args.mix, scenario=args.scenario, p=args.p)
         fcd_path = PROJECT_ROOT / "logs" / rid / "fcd_output.xml"
 
     res = run_sim(

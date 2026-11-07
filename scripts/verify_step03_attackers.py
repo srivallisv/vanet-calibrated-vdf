@@ -142,3 +142,4 @@ if __name__ == "__main__":
     res = verify_10_seed_assignments()
     if not res["overall_pass"]:
         sys.exit(1)
+

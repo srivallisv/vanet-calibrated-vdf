@@ -266,9 +266,21 @@ void VehicleBeaconApp::handlePositionUpdate(cObject* obj)
         lastSumoPos.x = omnetPos.x;
         lastSumoPos.y = omnetPos.y;
     }
-    lastSpeed = curSpeed.length();
-    double heading = mobility ? (mobility->getHeading().getRad() * 180.0 / M_PI) : 0.0;
-    if (heading < 0.0) heading += 360.0;
+    try {
+        lastSpeed = mobility ? mobility->getSpeed() : 0.0;
+    } catch (...) {
+        lastSpeed = curSpeed.length();
+    }
+    double heading = 0.0;
+    if (conn != nullptr && mobility != nullptr) {
+        try {
+            heading = conn->omnet2traciHeading(mobility->getHeading());
+        } catch (...) {
+            heading = mobility->getHeading().getRad() * 180.0 / M_PI;
+        }
+    }
+    while (heading < 0.0) heading += 360.0;
+    while (heading >= 360.0) heading -= 360.0;
     lastHeading = heading;
     hasPosition = true;
 }

@@ -198,15 +198,15 @@
 - **Status:** COMPLETED (Step 3 Gate reported)
 - **Date:** 2026-11-07
 - **Implementation & Verifications:**
-  1. **Attacker Count Definition on Dynamic Traffic (Decision D3.1):**
-     - Vehicles enter and leave during a run; $\rho$ applies to all physical vehicles inserted in the run ($N_{inserted}$): $n_{att} = \text{round}(\rho \times N_{inserted})$, drawn without replacement via seeded RNG.
-     - Documented in `docs/decisions.md` (Decision D3.1).
+  1. **Attacker Count Definition on Route-File Vehicles (Decisions D3.1 & D3.2):**
+     - Vehicles enter and leave dynamically; $\rho$ applies to all physical vehicles defined in the SUMO route file ($N_{route}$): $n_{att} = \text{round}(\rho \times N_{route})$, drawn without replacement via seeded RNG.
+     - Documented in `docs/decisions.md` (Decisions D3.1 and D3.2).
   2. **Opaque Random Pseudonym Generation:**
      - Identical format `ps_[0-9a-f]{8}` generated for both genuine and attacking identities via `src/attackers.py`.
      - Zero leakage of physical vehicle ID, threat scenario, or $k$.
-     - Mapping `identity -> phys_id` strictly isolated to ground truth / metadata.
+     - Mapping `identity -> phys_id` strictly isolated to ground truth / metadata (role: `meta`).
   3. **10-Seed Assignment Verification ($N=150, \rho=0.20$, mixed):**
-     - Attacker counts match `round(0.20 * N_inserted)` exactly across all 10 seeds (PASS).
+     - Attacker counts match `round(0.20 * N_route)` exactly across all 10 seeds (PASS).
      - Scenario shares over 10 seeds (1,600 total attackers):
        - S1: 26.25% (target 25%, diff = 1.25% $\le 5\%$) -> PASS.
        - S2: 25.56% (target 25%, diff = 0.56% $\le 5\%$) -> PASS.
@@ -214,26 +214,38 @@
      - Sybil $k$ spread over $\{2, 3, 5\}$: $k=2: 444, k=3: 365, k=5: 382$ (PASS).
      - Ground truth labels match Guide Part 1.5 across all records with 0 mismatches (PASS).
      - Pseudonym format: 0 invalid formats (PASS).
-  4. **Full Simulation Run ($N=150$, Seed 1, $\rho=0.20$, mixed, Mix-1, Run ID: `s01_n150_r20_mMix-1_amixed_p100`):**
-     - Wall-clock simulation time: **88.23 s**.
-     - Total physical vehicles inserted: 794; total attackers: 159 (exactly $\text{round}(0.20 \times 794)$) -> PASS.
-     - Active attacker road presence after warm-up ($t \ge 60$ s): time-averaged share = **19.07%** (target $20.0\% \pm 2.0\%$, deviation 0.93 percentage points) -> PASS.
-     - Genuine vehicles claimed positions match true positions: max offset **0.000000 m** (target == 0 m) -> PASS.
-     - Sybil claimed-position offset distribution:
-       - Min offset: 0.098 m.
-       - Median offset: **21.198 m** (theoretical for disk radius $R=30$ m: $30 \times \sqrt{0.5} = 21.21$ m).
-       - 95th percentile offset: 29.246 m.
-       - Max offset: **29.999 m** (strictly $\le 30.0$ m) -> PASS.
-       - Speed noise std dev: 1.163 m/s (theoretical 2.0 m/s with non-negative clamping) -> PASS.
-     - Sybil beacon transmission rate:
-       - Per-round transmissions matching exactly $k$: **99.97%** (76,785 / 76,807 rounds; remaining 22 rounds are partial arrival exits) -> PASS.
-       - Mean lifetime transmission rate: $k=1: 1.00, k=2: 1.99, k=3: 2.98, k=5: 4.95$ beacons/s -> PASS.
-     - Sybil inter-identity transmission delays: min 0.0000 s, max **0.7986 s** (theoretical max for $k=5$: $0.2 \times 4 = 0.80$ s) -> PASS.
-     - Coordinate & Distance verification against native SUMO FCD output (Defect X1):
-       - Evaluated 40,025 genuine beacon receptions against native SUMO FCD output:
-       - Max position difference: **0.0071 m** ($< 1.0$ m) -> PASS.
-       - Max dist_to_rsu difference: **0.0062 m** ($< 1.0$ m) -> PASS.
+  4. **Full Simulation Run ($N=150$, Seed 1, $\rho=0.20$, mixed, Mix-1, Run ID: `s01_n150_r20_m1_aMIX_pMIX`):**
+     - Wall-clock simulation time: **94.13 s**.
+     - **Vehicle Accounting (Seed 1, N=150):**
+       - Route file vehicles ($N_{route}$): **794**
+       - Vehicles actually inserted (seen in SUMO `fcd-output`): **679**
+       - Vehicles that sent at least one beacon: **679**
+       - Attackers among actually inserted vehicles: **139** (20.47%)
+       - Time-averaged active attacker share on road after warm-up ($t \ge 60$ s): **19.07%** (target $20.0\% \pm 2.0\%$, deviation 0.93 points) -> **PASS**
+       - Sybil vehicles ($k > 1$) in route file: **121**
+       - Sybil vehicles ($k > 1$) actually inserted: **105**
+       - *Explanation of differences:*
+         - $794 \rightarrow 679$: Route file schedules departures over 700 s. In a 600 s run, vehicles with departure times $> 600$ s (or waiting in junction insertion buffers) have not yet entered the simulation ($794 - 679 = 115$ uninserted).
+         - $121 \rightarrow 105$: Exactly 121 route-file vehicles were assigned $S_1$ or $S_3$ ($k \in \{2, 3, 5\}$); 105 entered before $t = 600$ s while the remaining 16 had departure times scheduled after 600 s.
+     - **Speed & Heading Fixes Against Native SUMO FCD Output:**
+       - Genuine vehicle claimed speed: max error = **0.005000 m/s** (target $< 0.01$ m/s) -> **PASS**.
+       - Genuine vehicle claimed heading: max error = **0.005000 deg** (target $< 0.01$ deg) -> **PASS**.
+       - Defect X1 coordinates and distance: max position diff = **0.0071 m**, max distance diff = **0.0070 m** ($< 1.0$ m) -> **PASS**.
+     - **Sybil Speed Noise Check ($v_{true} > 4.0$ m/s):**
+       - Evaluated 13,422 Sybil beacon records with $v_{true} > 4.0$ m/s (unaffected by non-negative clamping):
+       - Mean difference: **0.0012 m/s** (theoretical 0.0 m/s)
+       - Standard deviation: **1.9818 m/s** (target $[1.8, 2.2]$ m/s) -> **PASS**.
+     - **Sybil Claimed-Position Offset Distribution Check (30 m Circle):**
+       - Evaluated 22,106 Sybil beacon records:
+       - Min offset: 0.205 m.
+       - Median offset: **21.151 m** (theoretical $30 \times \sqrt{0.5} = 21.21$ m).
+       - 95th percentile offset: 29.218 m.
+       - Max offset: **29.999 m** (strictly $\le 30.0$ m) -> **PASS**.
+     - **Sybil Beacon Rate & Inter-Identity Transmission Delays:**
+       - Per-round transmissions matching exactly $k$: **99.96%** (76,774 / 76,805 rounds; remaining 31 are arrival exit boundary rounds) -> **PASS**.
+       - Mean lifetime transmission rate: $k=1: 1.00, k=2: 1.99, k=3: 2.98, k=5: 4.95$ beacons/s -> **PASS**.
+       - Sybil inter-identity transmission delays: min = 0.0000 s, max = **0.7998 s** (theoretical max for $k=5$: $0.2 \times 4 = 0.80$ s) -> **PASS**.
   5. **Unified Single-Run Driver (`scripts/run_one.py`):**
      - Supports `--seed --N --rho --mix --scenario --p` per Prompt line 261.
 - **Test Suite Results (`pytest`):**
-  - **46 passed, 1 skipped** across all test suites in 32.42 s.
+  - **50 passed, 1 skipped** across all test suites in 35.52 s.

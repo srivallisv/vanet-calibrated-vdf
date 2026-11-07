@@ -13,7 +13,7 @@ import sys
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.run_simulation import run_sim
+from scripts.run_simulation import run_sim, format_run_id
 
 
 def main():
@@ -30,9 +30,7 @@ def main():
     parser.add_argument("--port", type=int, default=9999, help="TCP port for veins_launchd")
     args = parser.parse_args()
 
-    rho_pct = int(round(args.rho * 100))
-    p_pct = int(round(args.p * 100))
-    run_id = args.run_id or f"s{args.seed:02d}_n{args.N:03d}_r{rho_pct:02d}_m{args.mix}_a{args.scenario}_p{p_pct:03d}"
+    run_id = args.run_id or format_run_id(seed=args.seed, n=args.N, rho=args.rho, mix=args.mix, scenario=args.scenario, p=args.p)
 
     fcd_path = None
     if args.enable_fcd:
@@ -61,3 +59,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

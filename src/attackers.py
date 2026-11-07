@@ -172,3 +172,4 @@ def save_attackers_json(df: pd.DataFrame, output_path: Path) -> None:
         }
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(lookup, f, indent=2)
+

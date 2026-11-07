@@ -119,4 +119,118 @@ def test_decision_d3_1_recorded():
     assert dec_file.exists()
     content = dec_file.read_text(encoding="utf-8")
     assert "D3.1" in content
-    assert "Attacker count definition" in content
+    assert "active road presence" in content.lower() or "active attacker" in content.lower()
+
+
+def test_decision_d3_2_recorded():
+    """Confirm Decision D3.2 is logged in docs/decisions.md."""
+    dec_file = PROJECT_ROOT / "docs" / "decisions.md"
+    assert dec_file.exists()
+    content = dec_file.read_text(encoding="utf-8")
+    assert "D3.2" in content
+    assert "aMIX" in content
+    assert "pMIX" in content
+
+
+def test_run_id_formatting():
+    """Confirm format_run_id matches Guide Step 16 and Prompt decisions."""
+    from scripts.run_simulation import format_run_id
+    rid_mixed = format_run_id(seed=1, n=150, rho=0.20, mix="Mix-1", scenario="mixed")
+    assert rid_mixed == "s01_n150_r20_m1_aMIX_pMIX"
+
+    rid_s1 = format_run_id(seed=1, n=150, rho=0.20, mix="Mix-0", scenario="S1", p=1.0)
+    assert rid_s1 == "s01_n150_r20_m0_aS1_p100"
+
+
+def test_genuine_speed_and_heading_fcd():
+    """Verify genuine vehicles claim exact speed and heading matching SUMO FCD output."""
+    import xml.etree.ElementTree as ET
+
+    run_dir = PROJECT_ROOT / "logs" / "s01_n150_r20_m1_aMIX_pMIX"
+    b_csv = run_dir / "beacons.csv"
+    fcd_xml = run_dir / "fcd_output.xml"
+    att_csv = run_dir / "attackers.csv"
+    if not (b_csv.exists() and fcd_xml.exists() and att_csv.exists()):
+        pytest.skip("Requires simulation run s01_n150_r20_m1_aMIX_pMIX")
+
+    df_att = pd.read_csv(att_csv, dtype={"phys_id": str})
+    sybil_pids = set(df_att[df_att["scenario"].isin(["S1", "S3"])]["phys_id"])
+
+    df_b = pd.read_csv(b_csv, dtype={"phys_id": str})
+    df_b_gen = df_b[~df_b["phys_id"].isin(sybil_pids)]
+
+    # Parse FCD timesteps for a sample of beacons
+    tree = ET.parse(fcd_xml)
+    root = tree.getroot()
+    fcd_lookup = {}
+    for step in root.findall("timestep"):
+        t_val = round(float(step.get("time")), 1)
+        for v in step.findall("vehicle"):
+            fcd_lookup[(t_val, str(v.get("id")).strip())] = (float(v.get("speed")), float(v.get("angle")))
+
+    speed_diffs = []
+    heading_diffs = []
+    for _, row in df_b_gen.head(2000).iterrows():
+        vid = str(row["phys_id"]).strip()
+        t_sample = float(row["pos_time"])
+        key = (round(t_sample - 0.1, 1), vid)
+        if key not in fcd_lookup:
+            key = (round(t_sample, 1), vid)
+
+        if key in fcd_lookup:
+            fspeed, fangle = fcd_lookup[key]
+            speed_diffs.append(abs(float(row["claimed_speed"]) - fspeed))
+
+            h_diff = abs(float(row["claimed_heading"]) - fangle)
+            while h_diff > 180.0:
+                h_diff = abs(360.0 - h_diff)
+            heading_diffs.append(h_diff)
+
+    assert len(speed_diffs) > 100
+    assert max(speed_diffs) < 0.01, f"Max speed error {max(speed_diffs)} >= 0.01 m/s"
+    assert max(heading_diffs) < 0.01, f"Max heading error {max(heading_diffs)} >= 0.01 deg"
+
+
+def test_sybil_speed_noise_std():
+    """Verify Sybil speed noise std in [1.8, 2.2] m/s for true_speed > 4 m/s."""
+    import xml.etree.ElementTree as ET
+
+    run_dir = PROJECT_ROOT / "logs" / "s01_n150_r20_m1_aMIX_pMIX"
+    b_csv = run_dir / "beacons.csv"
+    fcd_xml = run_dir / "fcd_output.xml"
+    att_csv = run_dir / "attackers.csv"
+    if not (b_csv.exists() and fcd_xml.exists() and att_csv.exists()):
+        pytest.skip("Requires simulation run s01_n150_r20_m1_aMIX_pMIX")
+
+    df_att = pd.read_csv(att_csv, dtype={"phys_id": str})
+    sybil_pids = set(df_att[df_att["scenario"].isin(["S1", "S3"])]["phys_id"])
+
+    df_b = pd.read_csv(b_csv, dtype={"phys_id": str})
+    df_b_sybil = df_b[df_b["phys_id"].isin(sybil_pids)]
+
+    tree = ET.parse(fcd_xml)
+    root = tree.getroot()
+    fcd_lookup = {}
+    for step in root.findall("timestep"):
+        t_val = round(float(step.get("time")), 1)
+        for v in step.findall("vehicle"):
+            fcd_lookup[(t_val, str(v.get("id")).strip())] = float(v.get("speed"))
+
+    noise_samples = []
+    for _, row in df_b_sybil.iterrows():
+        vid = str(row["phys_id"]).strip()
+        t_sample = float(row["pos_time"])
+        key = (round(t_sample - 0.1, 1), vid)
+        if key not in fcd_lookup:
+            key = (round(t_sample, 1), vid)
+
+        if key in fcd_lookup:
+            fspeed = fcd_lookup[key]
+            if fspeed > 4.0:
+                noise_samples.append(float(row["claimed_speed"]) - fspeed)
+
+    assert len(noise_samples) > 500
+    std_noise = np.std(noise_samples)
+    assert 1.8 <= std_noise <= 2.2, f"Sybil speed noise std {std_noise:.4f} outside [1.8, 2.2]"
+
+
