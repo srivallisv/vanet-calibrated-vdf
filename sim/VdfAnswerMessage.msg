@@ -23,3 +23,4 @@ packet VdfAnswerMessage {
     double claimedY;
     double posTime;
 }
+

@@ -15,6 +15,7 @@ protected:
     double rsuX;
     double rsuY;
     int rsuSeq;
+    std::vector<cMessage*> pendingRepeatPuzzles;
 
 public:
     RSUBeaconApp();
@@ -25,6 +26,7 @@ public:
 protected:
     virtual void onWSM(veins::BaseFrame1609_4* frame) override;
     virtual void handleFogPuzzle(VdfPuzzleMessage* pmsg);
+    virtual void handleSelfMsg(cMessage* msg) override;
 };
 
 } // namespace vanet_c1c2

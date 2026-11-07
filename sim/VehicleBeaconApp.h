@@ -58,6 +58,7 @@ protected:
     VehicleAttackConfig attackConfig;
     std::map<std::string, NeighbourRecord> neighbourTable;
     std::set<int> solvedPuzzles;
+    std::map<int, int> activeRsuPuzzles;
 
     static std::map<std::string, VehicleAttackConfig> attackerConfigs;
     static bool attackerConfigsLoaded;

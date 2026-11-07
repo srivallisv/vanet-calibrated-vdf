@@ -325,7 +325,22 @@ void VehicleBeaconApp::handleSelfMsg(cMessage* msg)
         if (it != pendingDelayedAnswers.end()) {
             pendingDelayedAnswers.erase(it);
         }
+        int rsu = ans->getRsuId();
         transmitVdfAnswer(ans);
+
+        // Check if there are any remaining pending delayed answers for this RSU
+        bool hasMoreForRsu = false;
+        for (auto* m : pendingDelayedAnswers) {
+            if (VdfAnswerMessage* other = dynamic_cast<VdfAnswerMessage*>(m)) {
+                if (other->getRsuId() == rsu) {
+                    hasMoreForRsu = true;
+                    break;
+                }
+            }
+        }
+        if (!hasMoreForRsu) {
+            activeRsuPuzzles.erase(rsu);
+        }
         return;
     }
     else {
@@ -486,6 +501,7 @@ void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
     // Unicast to RSU MAC address with ACKs enabled (rcvId = rsuMacAddress)
     populateWSM(frame, ans->getRsuMacAddress(), seqNum++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    frame->setUserPriority(3); // AC_BE (contention window CWmin 15, CWmax 1023 allows 40+ vehicles to resolve collisions via exponential backoff)
     sendDown(frame);
 }
 
@@ -496,10 +512,16 @@ void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
     // 1. Check for incoming VDF Puzzle Broadcast from RSU
     VdfPuzzleMessage* pmsg = dynamic_cast<VdfPuzzleMessage*>(enc);
     if (pmsg != nullptr && mobility != nullptr && hasPosition) {
+        int rsu = pmsg->getRsuId();
         int pid = pmsg->getPuzzleId();
         if (solvedPuzzles.count(pid) == 0) {
-            solvedPuzzles.insert(pid);
-            solveVdfPuzzle(pmsg);
+            // At most one active puzzle per RSU at a time (Decision D4.6)
+            auto it = activeRsuPuzzles.find(rsu);
+            if (it == activeRsuPuzzles.end()) {
+                activeRsuPuzzles[rsu] = pid;
+                solvedPuzzles.insert(pid);
+                solveVdfPuzzle(pmsg);
+            }
         }
         return;
     }

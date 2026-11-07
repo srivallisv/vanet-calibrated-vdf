@@ -16,3 +16,4 @@ packet VdfPuzzleMessage {
     double meanSpeed;
     double threatLevel;
 }
+

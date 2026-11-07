@@ -16,6 +16,10 @@ RSUBeaconApp::RSUBeaconApp()
 
 RSUBeaconApp::~RSUBeaconApp()
 {
+    for (auto* m : pendingRepeatPuzzles) {
+        if (m) cancelAndDelete(m);
+    }
+    pendingRepeatPuzzles.clear();
 }
 
 void RSUBeaconApp::initialize(int stage)
@@ -42,15 +46,51 @@ void RSUBeaconApp::handleMessage(cMessage* msg)
     }
 }
 
+void RSUBeaconApp::handleSelfMsg(cMessage* msg)
+{
+    if (msg->isSelfMessage() && std::string(msg->getName()) == "REPEAT_PUZZLE") {
+        auto it = std::find(pendingRepeatPuzzles.begin(), pendingRepeatPuzzles.end(), msg);
+        if (it != pendingRepeatPuzzles.end()) {
+            pendingRepeatPuzzles.erase(it);
+        }
+        VdfPuzzleMessage* pmsg = static_cast<VdfPuzzleMessage*>(msg->getContextPointer());
+        if (pmsg != nullptr) {
+            veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_PUZZLE_FRAME_REP");
+            frame->encapsulate(pmsg);
+            populateWSM(frame, veins::LAddress::L2BROADCAST(), rsuSeq++);
+            frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+            frame->setUserPriority(7);
+            sendDown(frame);
+        }
+        delete msg;
+        return;
+    }
+    veins::DemoBaseApplLayer::handleSelfMsg(msg);
+}
+
 void RSUBeaconApp::handleFogPuzzle(VdfPuzzleMessage* pmsg)
 {
     pmsg->setRsuMacAddress(myId);
 
+    // Initial broadcast frame
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_PUZZLE_FRAME");
-    frame->encapsulate(pmsg);
+    frame->encapsulate(pmsg->dup());
     populateWSM(frame, veins::LAddress::L2BROADCAST(), rsuSeq++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    frame->setUserPriority(7);
     sendDown(frame);
+
+    // Repetition 1 at +2 ms and Repetition 2 at +4 ms (before vehicles finish solving)
+    // to provide triple broadcast redundancy against deep fading dips at 200-300m
+    cMessage* repMsg1 = new cMessage("REPEAT_PUZZLE");
+    repMsg1->setContextPointer(pmsg->dup());
+    pendingRepeatPuzzles.push_back(repMsg1);
+    scheduleAt(simTime() + 0.002, repMsg1);
+
+    cMessage* repMsg2 = new cMessage("REPEAT_PUZZLE");
+    repMsg2->setContextPointer(pmsg);
+    pendingRepeatPuzzles.push_back(repMsg2);
+    scheduleAt(simTime() + 0.004, repMsg2);
 }
 
 void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)

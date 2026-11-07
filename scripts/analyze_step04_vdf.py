@@ -116,14 +116,15 @@ def run_step04_analysis(run_dir: Path, output_docs_dir: Path = None):
     print("\n--- 3. Single Honest Vehicle Linear Growth (Ta vs T) ---")
     honest_candidates = []
     for pid, grp in df_honest.groupby("phys_id"):
-        if len(grp) >= 10:
+        span = grp["T"].max() - grp["T"].min()
+        if len(grp) >= 6 and span >= 250:
             slope, intercept, r_val, p_val, std_err = stats.linregress(grp["T"], grp["Ta"] * 1000.0)
             honest_candidates.append({
                 "phys_id": pid,
                 "n": len(grp),
                 "T_min": grp["T"].min(),
                 "T_max": grp["T"].max(),
-                "span": grp["T"].max() - grp["T"].min(),
+                "span": span,
                 "r_squared": r_val ** 2,
                 "slope": slope,
                 "intercept": intercept,

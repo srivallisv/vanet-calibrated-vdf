@@ -63,7 +63,7 @@ def compute_spatial_scores_for_dataframe(
     df: pd.DataFrame,
     identity_col: str = "identity_id",
     seq_col: str = "seq_num",
-    t_col: str = "t",
+    t_col: str = "pos_time",
     x_col: str = "claimed_x",
     y_col: str = "claimed_y",
     speed_col: str = "claimed_speed",
@@ -74,7 +74,8 @@ def compute_spatial_scores_for_dataframe(
     Rows are processed per identity in chronological order. Duplicate receptions
     of the same physical beacon across multiple RSUs share the same spatial score.
     """
-    df_sorted = df.sort_values(by=[identity_col, t_col]).copy()
+    actual_t_col = t_col if t_col in df.columns else ("t" if "t" in df.columns else t_col)
+    df_sorted = df.sort_values(by=[identity_col, actual_t_col]).copy()
     scores = {}
 
     for ident, group in df_sorted.groupby(identity_col):
@@ -84,7 +85,7 @@ def compute_spatial_scores_for_dataframe(
 
         for idx, row in group.iterrows():
             curr_seq = row[seq_col] if seq_col in row else None
-            curr = (row[x_col], row[y_col], row[speed_col], row[t_col])
+            curr = (row[x_col], row[y_col], row[speed_col], row[actual_t_col])
 
             if prior is None:
                 scores[idx] = 0.0

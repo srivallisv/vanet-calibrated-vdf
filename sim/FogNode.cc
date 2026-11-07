@@ -11,14 +11,18 @@ Define_Module(FogNode);
 FogNode::FogNode()
     : logInitialized(false)
     , nextPuzzleId(0)
-    , puzzleTimer(nullptr)
     , rosterLoaded(false)
 {
+    for (int r = 0; r < 3; ++r) {
+        rsuPuzzleTimers[r] = nullptr;
+    }
 }
 
 FogNode::~FogNode()
 {
-    if (puzzleTimer) cancelAndDelete(puzzleTimer);
+    for (int r = 0; r < 3; ++r) {
+        if (rsuPuzzleTimers[r]) cancelAndDelete(rsuPuzzleTimers[r]);
+    }
     for (auto& pair : timeoutTimers) {
         if (pair.second) cancelAndDelete(pair.second);
     }
@@ -43,9 +47,16 @@ void FogNode::initialize()
     initLoggers();
     loadRoster();
 
-    // Schedule 10-second periodic puzzle broadcasts starting at t = 10s
-    puzzleTimer = new cMessage("puzzleTimer");
-    scheduleAt(simTime() + 10.0, puzzleTimer);
+    // Schedule 10-second periodic puzzle broadcasts staggered across RSUs:
+    // RSU 0: t = 10.000 s
+    // RSU 1: t = 10.000 + 3.333333 s = 13.333333 s
+    // RSU 2: t = 10.000 + 6.666667 s = 16.666667 s
+    for (int r = 0; r < 3; ++r) {
+        std::string timerName = "rsuPuzzleTimer_" + std::to_string(r);
+        rsuPuzzleTimers[r] = new cMessage(timerName.c_str(), r);
+        double offset = r * (10.0 / 3.0);
+        scheduleAt(simTime() + 10.0 + offset, rsuPuzzleTimers[r]);
+    }
 }
 
 void FogNode::initLoggers()
@@ -142,10 +153,12 @@ void FogNode::purgeOldRecords(double currentTime)
 
 void FogNode::handleMessage(cMessage* msg)
 {
-    if (msg == puzzleTimer) {
-        issuePuzzles();
-        scheduleAt(simTime() + 10.0, puzzleTimer);
-        return;
+    for (int r = 0; r < 3; ++r) {
+        if (msg == rsuPuzzleTimers[r]) {
+            issuePuzzleForRsu(r);
+            scheduleAt(simTime() + 10.0, rsuPuzzleTimers[r]);
+            return;
+        }
     }
 
     if (msg->isSelfMessage() && std::string(msg->getName()) == "PUZZLE_TIMEOUT") {
@@ -252,7 +265,10 @@ void FogNode::handleMessage(cMessage* msg)
                 while (hChange > 180.0) hChange = std::abs(360.0 - hChange);
 
                 // Layer-1 Spatial Score (Equation E18)
-                double dt = std::max(0.0001, t - it->second.lastBeaconTime);
+                double dt = evt->getPosTime() - it->second.lastPosTime;
+                if (dt <= 0.0) {
+                    dt = std::max(0.0001, t - it->second.lastBeaconTime);
+                }
                 double v_avg = 0.5 * (speed + it->second.lastSpeed);
                 double expected_dist = v_avg * dt;
                 spatialScore = std::abs(pJump - expected_dist) / (expected_dist + 1e-6);
@@ -268,7 +284,7 @@ void FogNode::handleMessage(cMessage* msg)
                 it->second.lastSpatialScore = spatialScore;
             }
         } else {
-            idStates[id] = {sNum, t, evt->getPosTime(), x, y, speed, heading, 0.0, true};
+            idStates[id] = {sNum, t, evt->getPosTime(), x, y, speed, heading, 0.0, true, t};
         }
 
         // Record beacon in RSU history for density, speed, threat, and timeout resolution
@@ -341,77 +357,75 @@ void FogNode::handleMessage(cMessage* msg)
     delete msg;
 }
 
-void FogNode::issuePuzzles()
+void FogNode::issuePuzzleForRsu(int rsu)
 {
     double curT = simTime().dbl();
     purgeOldRecords(curT);
 
-    for (int rsu = 0; rsu < 3; ++rsu) {
-        // 1. Density Dn and Mean Speed Sn over recent window [curT - 2.0, curT]
-        std::set<std::string> distinct2s;
-        double speedSum = 0.0;
-        int count2s = 0;
-        double cutoff2s = curT - 2.0;
+    // 1. Density Dn and Mean Speed Sn over recent window [curT - 2.0, curT]
+    std::set<std::string> distinct2s;
+    double speedSum = 0.0;
+    int count2s = 0;
+    double cutoff2s = curT - 2.0;
 
-        // 2. Threat Level Ln: share of distinct identities seen in [curT - 60.0, curT] with spatial score > 0.5
-        std::set<std::string> distinct60s;
-        std::set<std::string> threat60s;
-        double cutoff60s = curT - 60.0;
+    // 2. Threat Level Ln: share of distinct identities seen in [curT - 60.0, curT] with spatial score > 0.5
+    std::set<std::string> distinct60s;
+    std::set<std::string> threat60s;
+    double cutoff60s = curT - 60.0;
 
-        for (const auto& rec : rsuBeacons[rsu]) {
-            if (rec.t >= cutoff2s) {
-                distinct2s.insert(rec.identityId);
-                speedSum += rec.speed;
-                count2s++;
-            }
-            if (rec.t >= cutoff60s) {
-                distinct60s.insert(rec.identityId);
-                if (rec.spatialScore > 0.5) {
-                    threat60s.insert(rec.identityId);
-                }
+    for (const auto& rec : rsuBeacons[rsu]) {
+        if (rec.t >= cutoff2s) {
+            distinct2s.insert(rec.identityId);
+            speedSum += rec.speed;
+            count2s++;
+        }
+        if (rec.t >= cutoff60s) {
+            distinct60s.insert(rec.identityId);
+            if (rec.spatialScore > 0.5) {
+                threat60s.insert(rec.identityId);
             }
         }
-
-        double Dn = std::min(1.0, static_cast<double>(distinct2s.size()) / 300.0);
-        double meanSpeed = count2s == 0 ? 0.0 : (speedSum / count2s);
-        double Sn = std::min(1.0, meanSpeed / 13.9);
-        double Ln = distinct60s.empty() ? 0.0 : (static_cast<double>(threat60s.size()) / static_cast<double>(distinct60s.size()));
-
-        // Equation E3: factor and difficulty T
-        double factor = std::min(1.0, std::max(0.0, 0.45 * Dn + 0.35 * Ln + 0.20 * (1.0 - Sn)));
-        int T = static_cast<int>(std::round(500.0 + 2500.0 * factor));
-
-        int pid = ++nextPuzzleId;
-
-        // Store active puzzle
-        ActivePuzzle ap;
-        ap.puzzleId = pid;
-        ap.rsuId = rsu;
-        ap.sendTime = simTime();
-        ap.difficultyT = T;
-        ap.Dn = Dn;
-        ap.Sn = Sn;
-        ap.Ln = Ln;
-        activePuzzles[pid] = ap;
-
-        // Schedule timeout at sendTime + 2.0s
-        cMessage* tout = new cMessage("PUZZLE_TIMEOUT");
-        tout->setKind(pid);
-        timeoutTimers[pid] = tout;
-        scheduleAt(simTime() + 2.0, tout);
-
-        // Send puzzle message to RSU via wired link
-        VdfPuzzleMessage* pmsg = new VdfPuzzleMessage("VDF_PUZZLE");
-        pmsg->setPuzzleId(pid);
-        pmsg->setRsuId(rsu);
-        pmsg->setSendTime(simTime());
-        pmsg->setDifficultyT(T);
-        pmsg->setRsuDensity(Dn);
-        pmsg->setMeanSpeed(Sn);
-        pmsg->setThreatLevel(Ln);
-
-        send(pmsg, "toRsu$o", rsu);
     }
+
+    double Dn = std::min(1.0, static_cast<double>(distinct2s.size()) / 300.0);
+    double meanSpeed = count2s == 0 ? 0.0 : (speedSum / count2s);
+    double Sn = std::min(1.0, meanSpeed / 13.9);
+    double Ln = distinct60s.empty() ? 0.0 : (static_cast<double>(threat60s.size()) / static_cast<double>(distinct60s.size()));
+
+    // Equation E3: factor and difficulty T
+    double factor = std::min(1.0, std::max(0.0, 0.45 * Dn + 0.35 * Ln + 0.20 * (1.0 - Sn)));
+    int T = static_cast<int>(std::round(500.0 + 2500.0 * factor));
+
+    int pid = ++nextPuzzleId;
+
+    // Store active puzzle
+    ActivePuzzle ap;
+    ap.puzzleId = pid;
+    ap.rsuId = rsu;
+    ap.sendTime = simTime();
+    ap.difficultyT = T;
+    ap.Dn = Dn;
+    ap.Sn = Sn;
+    ap.Ln = Ln;
+    activePuzzles[pid] = ap;
+
+    // Schedule timeout at sendTime + 2.0s
+    cMessage* tout = new cMessage("PUZZLE_TIMEOUT");
+    tout->setKind(pid);
+    timeoutTimers[pid] = tout;
+    scheduleAt(simTime() + 2.0, tout);
+
+    // Send puzzle message to RSU via wired link
+    VdfPuzzleMessage* pmsg = new VdfPuzzleMessage("VDF_PUZZLE");
+    pmsg->setPuzzleId(pid);
+    pmsg->setRsuId(rsu);
+    pmsg->setSendTime(simTime());
+    pmsg->setDifficultyT(T);
+    pmsg->setRsuDensity(Dn);
+    pmsg->setMeanSpeed(Sn);
+    pmsg->setThreatLevel(Ln);
+
+    send(pmsg, "toRsu$o", rsu);
 }
 
 void FogNode::handlePuzzleTimeout(int pid)
@@ -431,6 +445,11 @@ void FogNode::handlePuzzleTimeout(int pid)
 
     for (const auto& rec : rsuBeacons[rsu]) {
         if (rec.t >= winStart && rec.t <= winEnd) {
+            // Identity must have been active in the network at or before puzzle send time
+            auto sit = idStates.find(rec.identityId);
+            if (sit != idStates.end() && sit->second.firstBeaconTime > t_send + 0.005) {
+                continue; // Spawned after puzzle was broadcast
+            }
             auto candIt = inRangeCandidates.find(rec.identityId);
             if (candIt == inRangeCandidates.end() || std::abs(rec.t - t_send) < std::abs(candIt->second->t - t_send)) {
                 inRangeCandidates[rec.identityId] = &rec;
@@ -531,7 +550,7 @@ void FogNode::handlePuzzleTimeout(int pid)
                            << devClass << ","
                            << std::fixed << std::setprecision(6) << trueSpeed << ","
                            << std::fixed << std::setprecision(6) << 1.0 << ","
-                           << std::fixed << std::setprecision(2) << 999.0 << ","
+                           << "," // dist_to_rsu empty when unknown (NaN in pandas)
                            << std::fixed << std::setprecision(2) << -100.0 << ","
                            << std::fixed << std::setprecision(4) << ap.Dn << ","
                            << std::fixed << std::setprecision(4) << ap.Sn << ","

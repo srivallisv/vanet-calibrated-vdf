@@ -25,6 +25,7 @@ struct IdentityState {
     double lastHeading;
     double lastSpatialScore;
     bool hasPrior;
+    double firstBeaconTime;
 };
 
 struct RsuBeaconEntry {
@@ -66,7 +67,7 @@ protected:
     bool logInitialized;
 
     int nextPuzzleId;
-    cMessage* puzzleTimer;
+    cMessage* rsuPuzzleTimers[3];
     std::map<int, cMessage*> timeoutTimers;
     std::map<int, ActivePuzzle> activePuzzles;
 
@@ -78,7 +79,7 @@ protected:
     void initLoggers();
     void loadRoster();
     void purgeOldRecords(double currentTime);
-    void issuePuzzles();
+    void issuePuzzleForRsu(int rsu);
     void handlePuzzleTimeout(int puzzleId);
 
 public:

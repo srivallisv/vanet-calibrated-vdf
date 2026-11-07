@@ -26,3 +26,4 @@ packet VdfAnswerEventMessage {
     double rssiDbm;
     simtime_t rsuReceptionTime;
 }
+
