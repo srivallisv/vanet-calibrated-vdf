@@ -38,6 +38,8 @@ VehicleBeaconApp::VehicleBeaconApp()
     , lastSpeed(0.0)
     , lastHeading(0.0)
     , attackConfigLoaded(false)
+    , isCalibrating(false)
+    , isCalibrated(false)
 {
 }
 
@@ -67,6 +69,8 @@ void VehicleBeaconApp::initialize(int stage)
         sigmaL = par("sigmaL").doubleValue();
         hasPosition = false;
         lastPosTime = 0.0;
+        isCalibrating = false;
+        isCalibrated = false;
     }
     else if (stage == 1) {
         initLogger();
@@ -435,6 +439,7 @@ void VehicleBeaconApp::transmitBeacon(const std::string& identityId, double x, d
     bmsg->setPosTime(posTime);
     bmsg->setBeaconTime(simTime());
     bmsg->setSequenceNumber(seqNum++);
+    bmsg->setSenderMacAddress(myId);
 
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("BEACON_FRAME");
     frame->encapsulate(bmsg);
@@ -494,6 +499,45 @@ void VehicleBeaconApp::solveVdfPuzzle(VdfPuzzleMessage* pmsg)
     }
 }
 
+void VehicleBeaconApp::solveVdfCalibPuzzle(VdfPuzzleMessage* pmsg)
+{
+    ensureAttackConfig();
+    // Calibration puzzle solved alone: k_conc = 1, kappa = 1.0
+    double s_v = attackConfig.trueSpeedFactor;
+    if (s_v <= 0.0) s_v = 1.0;
+    int T = pmsg->getDifficultyT();
+
+    // Equation E4: u_i = exp(Z_i), Z_i ~ Normal(0, sigmaL^2)
+    double Z = normal(0.0, sigmaL);
+    double u = std::exp(Z);
+
+    // Equation E6: C = 1.0 * u * (t_ref / s_v) * T
+    double C = 1.0 * u * (tRef / s_v) * static_cast<double>(T);
+
+    VdfAnswerMessage* ans = new VdfAnswerMessage("VDF_CALIB_ANSWER");
+    ans->setPuzzleId(pmsg->getPuzzleId());
+    ans->setRsuId(pmsg->getRsuId());
+    ans->setRsuMacAddress(pmsg->getRsuMacAddress());
+    ans->setIdentityId(physId.c_str());
+    ans->setPhysId(physId.c_str());
+    ans->setSendTime(pmsg->getSendTime());
+    ans->setDifficultyT(T);
+    ans->setComputeTimeC(C);
+    ans->setKConc(1);
+    ans->setKappa(1.0);
+    ans->setLoadFactorU(u);
+    ans->setDeviceClass(attackConfig.deviceClass.c_str());
+    ans->setTrueSpeedFactor(s_v);
+    ans->setClaimedX(lastSumoPos.x);
+    ans->setClaimedY(lastSumoPos.y);
+    ans->setPosTime(lastPosTime.dbl());
+    ans->setIsCalibration(true);
+    ans->setCalibSeq(pmsg->getCalibSeq());
+
+    pendingDelayedAnswers.push_back(ans);
+    scheduleAt(simTime() + C, ans);
+}
+
 void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
 {
     veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_ANSWER_FRAME");
@@ -501,17 +545,38 @@ void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
     // Unicast to RSU MAC address with ACKs enabled (rcvId = rsuMacAddress)
     populateWSM(frame, ans->getRsuMacAddress(), seqNum++);
     frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
-    frame->setUserPriority(3); // AC_BE (contention window CWmin 15, CWmax 1023 allows 40+ vehicles to resolve collisions via exponential backoff)
+    frame->setUserPriority(ans->isCalibration() ? 7 : 3);
     sendDown(frame);
+
+    if (ans->isCalibration() && ans->getCalibSeq() == 5) {
+        // Finished all 6 calibration puzzles of this session
+        isCalibrating = false;
+        isCalibrated = true;
+    }
 }
 
 void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
 {
     cPacket* enc = frame->getEncapsulatedPacket();
 
-    // 1. Check for incoming VDF Puzzle Broadcast from RSU
+    // 1. Check for incoming VDF Puzzle Broadcast or Calibration from RSU
     VdfPuzzleMessage* pmsg = dynamic_cast<VdfPuzzleMessage*>(enc);
     if (pmsg != nullptr && mobility != nullptr && hasPosition) {
+        physId = mobility->getExternalId();
+        if (pmsg->isCalibration()) {
+            if (pmsg->getTargetPhysId() == physId) {
+                isCalibrating = true;
+                solveVdfCalibPuzzle(pmsg);
+            }
+            return;
+        }
+
+        // Regular broadcast puzzle: pseudonyms cannot participate until calibrated,
+        // and cannot participate while currently solving a calibration puzzle
+        if (!isCalibrated || isCalibrating) {
+            return;
+        }
+
         int rsu = pmsg->getRsuId();
         int pid = pmsg->getPuzzleId();
         if (solvedPuzzles.count(pid) == 0) {

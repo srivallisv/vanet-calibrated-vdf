@@ -33,13 +33,17 @@ namespace vanet_c1c2 {
  * {
  *     int puzzleId;
  *     int rsuId;
- *     int rsuMacAddress;
+ *     long rsuMacAddress = -1;
  *     simtime_t sendTime;
  *     int difficultyT;
  *     string challengeX;
  *     double rsuDensity;
  *     double meanSpeed;
  *     double threatLevel;
+ *     bool isCalibration = false;
+ *     int calibSeq = 0;
+ *     long vehicleMacAddress = -1;
+ *     string targetPhysId = "";
  * }
  * </pre>
  */
@@ -48,13 +52,17 @@ class VdfPuzzleMessage : public ::omnetpp::cPacket
   protected:
     int puzzleId = 0;
     int rsuId = 0;
-    int rsuMacAddress = 0;
+    long rsuMacAddress = -1;
     ::omnetpp::simtime_t sendTime = SIMTIME_ZERO;
     int difficultyT = 0;
     ::omnetpp::opp_string challengeX;
     double rsuDensity = 0;
     double meanSpeed = 0;
     double threatLevel = 0;
+    bool isCalibration_ = false;
+    int calibSeq = 0;
+    long vehicleMacAddress = -1;
+    ::omnetpp::opp_string targetPhysId = "";
 
   private:
     void copy(const VdfPuzzleMessage& other);
@@ -77,8 +85,8 @@ class VdfPuzzleMessage : public ::omnetpp::cPacket
     virtual int getRsuId() const;
     virtual void setRsuId(int rsuId);
 
-    virtual int getRsuMacAddress() const;
-    virtual void setRsuMacAddress(int rsuMacAddress);
+    virtual long getRsuMacAddress() const;
+    virtual void setRsuMacAddress(long rsuMacAddress);
 
     virtual ::omnetpp::simtime_t getSendTime() const;
     virtual void setSendTime(::omnetpp::simtime_t sendTime);
@@ -97,6 +105,18 @@ class VdfPuzzleMessage : public ::omnetpp::cPacket
 
     virtual double getThreatLevel() const;
     virtual void setThreatLevel(double threatLevel);
+
+    virtual bool isCalibration() const;
+    virtual void setIsCalibration(bool isCalibration);
+
+    virtual int getCalibSeq() const;
+    virtual void setCalibSeq(int calibSeq);
+
+    virtual long getVehicleMacAddress() const;
+    virtual void setVehicleMacAddress(long vehicleMacAddress);
+
+    virtual const char * getTargetPhysId() const;
+    virtual void setTargetPhysId(const char * targetPhysId);
 };
 
 inline void doParsimPacking(omnetpp::cCommBuffer *b, const VdfPuzzleMessage& obj) {obj.parsimPack(b);}

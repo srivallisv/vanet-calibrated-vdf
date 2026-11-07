@@ -7,6 +7,10 @@ simple FogNode
         int difficultyScale = default(10);
         double timeout @unit(s) = default(5.0s);
         double dMin = default(1.0);
+        double tRef = default(7.2635e-06);
+        double recalibrationPeriod @unit(s) = default(300.0s);
+        double gammaP = default(0.3);
+        double driftLimit = default(0.5);
         @class(FogNode);
         @display("i=device/server");
     gates:

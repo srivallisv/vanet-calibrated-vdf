@@ -193,6 +193,8 @@ void VdfAnswerMessage::copy(const VdfAnswerMessage& other)
     this->claimedX = other.claimedX;
     this->claimedY = other.claimedY;
     this->posTime = other.posTime;
+    this->isCalibration_ = other.isCalibration_;
+    this->calibSeq = other.calibSeq;
 }
 
 void VdfAnswerMessage::parsimPack(omnetpp::cCommBuffer *b) const
@@ -214,6 +216,8 @@ void VdfAnswerMessage::parsimPack(omnetpp::cCommBuffer *b) const
     doParsimPacking(b,this->claimedX);
     doParsimPacking(b,this->claimedY);
     doParsimPacking(b,this->posTime);
+    doParsimPacking(b,this->isCalibration_);
+    doParsimPacking(b,this->calibSeq);
 }
 
 void VdfAnswerMessage::parsimUnpack(omnetpp::cCommBuffer *b)
@@ -235,6 +239,8 @@ void VdfAnswerMessage::parsimUnpack(omnetpp::cCommBuffer *b)
     doParsimUnpacking(b,this->claimedX);
     doParsimUnpacking(b,this->claimedY);
     doParsimUnpacking(b,this->posTime);
+    doParsimUnpacking(b,this->isCalibration_);
+    doParsimUnpacking(b,this->calibSeq);
 }
 
 int VdfAnswerMessage::getPuzzleId() const
@@ -257,12 +263,12 @@ void VdfAnswerMessage::setRsuId(int rsuId)
     this->rsuId = rsuId;
 }
 
-int VdfAnswerMessage::getRsuMacAddress() const
+long VdfAnswerMessage::getRsuMacAddress() const
 {
     return this->rsuMacAddress;
 }
 
-void VdfAnswerMessage::setRsuMacAddress(int rsuMacAddress)
+void VdfAnswerMessage::setRsuMacAddress(long rsuMacAddress)
 {
     this->rsuMacAddress = rsuMacAddress;
 }
@@ -397,6 +403,26 @@ void VdfAnswerMessage::setPosTime(double posTime)
     this->posTime = posTime;
 }
 
+bool VdfAnswerMessage::isCalibration() const
+{
+    return this->isCalibration_;
+}
+
+void VdfAnswerMessage::setIsCalibration(bool isCalibration)
+{
+    this->isCalibration_ = isCalibration;
+}
+
+int VdfAnswerMessage::getCalibSeq() const
+{
+    return this->calibSeq;
+}
+
+void VdfAnswerMessage::setCalibSeq(int calibSeq)
+{
+    this->calibSeq = calibSeq;
+}
+
 class VdfAnswerMessageDescriptor : public omnetpp::cClassDescriptor
 {
   private:
@@ -418,6 +444,8 @@ class VdfAnswerMessageDescriptor : public omnetpp::cClassDescriptor
         FIELD_claimedX,
         FIELD_claimedY,
         FIELD_posTime,
+        FIELD_isCalibration,
+        FIELD_calibSeq,
     };
   public:
     VdfAnswerMessageDescriptor();
@@ -484,7 +512,7 @@ const char *VdfAnswerMessageDescriptor::getProperty(const char *propertyName) co
 int VdfAnswerMessageDescriptor::getFieldCount() const
 {
     omnetpp::cClassDescriptor *base = getBaseClassDescriptor();
-    return base ? 16+base->getFieldCount() : 16;
+    return base ? 18+base->getFieldCount() : 18;
 }
 
 unsigned int VdfAnswerMessageDescriptor::getFieldTypeFlags(int field) const
@@ -512,8 +540,10 @@ unsigned int VdfAnswerMessageDescriptor::getFieldTypeFlags(int field) const
         FD_ISEDITABLE,    // FIELD_claimedX
         FD_ISEDITABLE,    // FIELD_claimedY
         FD_ISEDITABLE,    // FIELD_posTime
+        FD_ISEDITABLE,    // FIELD_isCalibration
+        FD_ISEDITABLE,    // FIELD_calibSeq
     };
-    return (field >= 0 && field < 16) ? fieldTypeFlags[field] : 0;
+    return (field >= 0 && field < 18) ? fieldTypeFlags[field] : 0;
 }
 
 const char *VdfAnswerMessageDescriptor::getFieldName(int field) const
@@ -541,8 +571,10 @@ const char *VdfAnswerMessageDescriptor::getFieldName(int field) const
         "claimedX",
         "claimedY",
         "posTime",
+        "isCalibration",
+        "calibSeq",
     };
-    return (field >= 0 && field < 16) ? fieldNames[field] : nullptr;
+    return (field >= 0 && field < 18) ? fieldNames[field] : nullptr;
 }
 
 int VdfAnswerMessageDescriptor::findField(const char *fieldName) const
@@ -565,6 +597,8 @@ int VdfAnswerMessageDescriptor::findField(const char *fieldName) const
     if (strcmp(fieldName, "claimedX") == 0) return baseIndex + 13;
     if (strcmp(fieldName, "claimedY") == 0) return baseIndex + 14;
     if (strcmp(fieldName, "posTime") == 0) return baseIndex + 15;
+    if (strcmp(fieldName, "isCalibration") == 0) return baseIndex + 16;
+    if (strcmp(fieldName, "calibSeq") == 0) return baseIndex + 17;
     return base ? base->findField(fieldName) : -1;
 }
 
@@ -579,7 +613,7 @@ const char *VdfAnswerMessageDescriptor::getFieldTypeString(int field) const
     static const char *fieldTypeStrings[] = {
         "int",    // FIELD_puzzleId
         "int",    // FIELD_rsuId
-        "int",    // FIELD_rsuMacAddress
+        "long",    // FIELD_rsuMacAddress
         "string",    // FIELD_identityId
         "string",    // FIELD_physId
         "omnetpp::simtime_t",    // FIELD_sendTime
@@ -593,8 +627,10 @@ const char *VdfAnswerMessageDescriptor::getFieldTypeString(int field) const
         "double",    // FIELD_claimedX
         "double",    // FIELD_claimedY
         "double",    // FIELD_posTime
+        "bool",    // FIELD_isCalibration
+        "int",    // FIELD_calibSeq
     };
-    return (field >= 0 && field < 16) ? fieldTypeStrings[field] : nullptr;
+    return (field >= 0 && field < 18) ? fieldTypeStrings[field] : nullptr;
 }
 
 const char **VdfAnswerMessageDescriptor::getFieldPropertyNames(int field) const
@@ -693,6 +729,8 @@ std::string VdfAnswerMessageDescriptor::getFieldValueAsString(omnetpp::any_ptr o
         case FIELD_claimedX: return double2string(pp->getClaimedX());
         case FIELD_claimedY: return double2string(pp->getClaimedY());
         case FIELD_posTime: return double2string(pp->getPosTime());
+        case FIELD_isCalibration: return bool2string(pp->isCalibration());
+        case FIELD_calibSeq: return long2string(pp->getCalibSeq());
         default: return "";
     }
 }
@@ -725,6 +763,8 @@ void VdfAnswerMessageDescriptor::setFieldValueAsString(omnetpp::any_ptr object, 
         case FIELD_claimedX: pp->setClaimedX(string2double(value)); break;
         case FIELD_claimedY: pp->setClaimedY(string2double(value)); break;
         case FIELD_posTime: pp->setPosTime(string2double(value)); break;
+        case FIELD_isCalibration: pp->setIsCalibration(string2bool(value)); break;
+        case FIELD_calibSeq: pp->setCalibSeq(string2long(value)); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfAnswerMessage'", field);
     }
 }
@@ -741,7 +781,7 @@ omnetpp::cValue VdfAnswerMessageDescriptor::getFieldValue(omnetpp::any_ptr objec
     switch (field) {
         case FIELD_puzzleId: return pp->getPuzzleId();
         case FIELD_rsuId: return pp->getRsuId();
-        case FIELD_rsuMacAddress: return pp->getRsuMacAddress();
+        case FIELD_rsuMacAddress: return (omnetpp::intval_t)(pp->getRsuMacAddress());
         case FIELD_identityId: return pp->getIdentityId();
         case FIELD_physId: return pp->getPhysId();
         case FIELD_sendTime: return pp->getSendTime().dbl();
@@ -755,6 +795,8 @@ omnetpp::cValue VdfAnswerMessageDescriptor::getFieldValue(omnetpp::any_ptr objec
         case FIELD_claimedX: return pp->getClaimedX();
         case FIELD_claimedY: return pp->getClaimedY();
         case FIELD_posTime: return pp->getPosTime();
+        case FIELD_isCalibration: return pp->isCalibration();
+        case FIELD_calibSeq: return pp->getCalibSeq();
         default: throw omnetpp::cRuntimeError("Cannot return field %d of class 'VdfAnswerMessage' as cValue -- field index out of range?", field);
     }
 }
@@ -773,7 +815,7 @@ void VdfAnswerMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int fiel
     switch (field) {
         case FIELD_puzzleId: pp->setPuzzleId(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_rsuId: pp->setRsuId(omnetpp::checked_int_cast<int>(value.intValue())); break;
-        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<int>(value.intValue())); break;
+        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<long>(value.intValue())); break;
         case FIELD_identityId: pp->setIdentityId(value.stringValue()); break;
         case FIELD_physId: pp->setPhysId(value.stringValue()); break;
         case FIELD_sendTime: pp->setSendTime(value.doubleValue()); break;
@@ -787,6 +829,8 @@ void VdfAnswerMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int fiel
         case FIELD_claimedX: pp->setClaimedX(value.doubleValue()); break;
         case FIELD_claimedY: pp->setClaimedY(value.doubleValue()); break;
         case FIELD_posTime: pp->setPosTime(value.doubleValue()); break;
+        case FIELD_isCalibration: pp->setIsCalibration(value.boolValue()); break;
+        case FIELD_calibSeq: pp->setCalibSeq(omnetpp::checked_int_cast<int>(value.intValue())); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfAnswerMessage'", field);
     }
 }

@@ -37,7 +37,11 @@ void RSUBeaconApp::handleMessage(cMessage* msg)
     if (msg->getArrivalGate() == gate("toFog$i")) {
         VdfPuzzleMessage* pmsg = dynamic_cast<VdfPuzzleMessage*>(msg);
         if (pmsg != nullptr) {
-            handleFogPuzzle(pmsg);
+            if (pmsg->isCalibration()) {
+                handleFogCalibPuzzle(pmsg);
+            } else {
+                handleFogPuzzle(pmsg);
+            }
         } else {
             delete msg;
         }
@@ -66,6 +70,19 @@ void RSUBeaconApp::handleSelfMsg(cMessage* msg)
         return;
     }
     veins::DemoBaseApplLayer::handleSelfMsg(msg);
+}
+
+void RSUBeaconApp::handleFogCalibPuzzle(VdfPuzzleMessage* pmsg)
+{
+    pmsg->setRsuMacAddress(myId);
+
+    veins::BaseFrame1609_4* frame = new veins::BaseFrame1609_4("VDF_CALIB_PUZZLE_FRAME");
+    frame->encapsulate(pmsg);
+    // Unicast to vehicle MAC address with MAC ACKs
+    populateWSM(frame, pmsg->getVehicleMacAddress(), rsuSeq++);
+    frame->setChannelNumber(static_cast<int>(veins::Channel::cch));
+    frame->setUserPriority(7);
+    sendDown(frame);
 }
 
 void RSUBeaconApp::handleFogPuzzle(VdfPuzzleMessage* pmsg)
@@ -128,6 +145,7 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         evt->setPosTime(bmsg->getPosTime());
         evt->setSequenceNumber(bmsg->getSequenceNumber());
         evt->setReceptionTime(simTime());
+        evt->setSenderMacAddress(bmsg->getSenderMacAddress());
 
         send(evt, "toFog$o");
         return;
@@ -168,6 +186,8 @@ void RSUBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
         evt->setDistToRsu(distToRsu);
         evt->setRssiDbm(rssiDbm);
         evt->setRsuReceptionTime(simTime());
+        evt->setIsCalibration(amsg->isCalibration());
+        evt->setCalibSeq(amsg->getCalibSeq());
 
         send(evt, "toFog$o");
         return;

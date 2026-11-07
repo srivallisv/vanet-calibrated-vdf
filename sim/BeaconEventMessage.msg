@@ -17,5 +17,5 @@ packet BeaconEventMessage {
     double posTime;
     int sequenceNumber;
     simtime_t receptionTime;
+    long senderMacAddress = -1;
 }
-

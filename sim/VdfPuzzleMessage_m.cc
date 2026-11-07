@@ -186,6 +186,10 @@ void VdfPuzzleMessage::copy(const VdfPuzzleMessage& other)
     this->rsuDensity = other.rsuDensity;
     this->meanSpeed = other.meanSpeed;
     this->threatLevel = other.threatLevel;
+    this->isCalibration_ = other.isCalibration_;
+    this->calibSeq = other.calibSeq;
+    this->vehicleMacAddress = other.vehicleMacAddress;
+    this->targetPhysId = other.targetPhysId;
 }
 
 void VdfPuzzleMessage::parsimPack(omnetpp::cCommBuffer *b) const
@@ -200,6 +204,10 @@ void VdfPuzzleMessage::parsimPack(omnetpp::cCommBuffer *b) const
     doParsimPacking(b,this->rsuDensity);
     doParsimPacking(b,this->meanSpeed);
     doParsimPacking(b,this->threatLevel);
+    doParsimPacking(b,this->isCalibration_);
+    doParsimPacking(b,this->calibSeq);
+    doParsimPacking(b,this->vehicleMacAddress);
+    doParsimPacking(b,this->targetPhysId);
 }
 
 void VdfPuzzleMessage::parsimUnpack(omnetpp::cCommBuffer *b)
@@ -214,6 +222,10 @@ void VdfPuzzleMessage::parsimUnpack(omnetpp::cCommBuffer *b)
     doParsimUnpacking(b,this->rsuDensity);
     doParsimUnpacking(b,this->meanSpeed);
     doParsimUnpacking(b,this->threatLevel);
+    doParsimUnpacking(b,this->isCalibration_);
+    doParsimUnpacking(b,this->calibSeq);
+    doParsimUnpacking(b,this->vehicleMacAddress);
+    doParsimUnpacking(b,this->targetPhysId);
 }
 
 int VdfPuzzleMessage::getPuzzleId() const
@@ -236,12 +248,12 @@ void VdfPuzzleMessage::setRsuId(int rsuId)
     this->rsuId = rsuId;
 }
 
-int VdfPuzzleMessage::getRsuMacAddress() const
+long VdfPuzzleMessage::getRsuMacAddress() const
 {
     return this->rsuMacAddress;
 }
 
-void VdfPuzzleMessage::setRsuMacAddress(int rsuMacAddress)
+void VdfPuzzleMessage::setRsuMacAddress(long rsuMacAddress)
 {
     this->rsuMacAddress = rsuMacAddress;
 }
@@ -306,6 +318,46 @@ void VdfPuzzleMessage::setThreatLevel(double threatLevel)
     this->threatLevel = threatLevel;
 }
 
+bool VdfPuzzleMessage::isCalibration() const
+{
+    return this->isCalibration_;
+}
+
+void VdfPuzzleMessage::setIsCalibration(bool isCalibration)
+{
+    this->isCalibration_ = isCalibration;
+}
+
+int VdfPuzzleMessage::getCalibSeq() const
+{
+    return this->calibSeq;
+}
+
+void VdfPuzzleMessage::setCalibSeq(int calibSeq)
+{
+    this->calibSeq = calibSeq;
+}
+
+long VdfPuzzleMessage::getVehicleMacAddress() const
+{
+    return this->vehicleMacAddress;
+}
+
+void VdfPuzzleMessage::setVehicleMacAddress(long vehicleMacAddress)
+{
+    this->vehicleMacAddress = vehicleMacAddress;
+}
+
+const char * VdfPuzzleMessage::getTargetPhysId() const
+{
+    return this->targetPhysId.c_str();
+}
+
+void VdfPuzzleMessage::setTargetPhysId(const char * targetPhysId)
+{
+    this->targetPhysId = targetPhysId;
+}
+
 class VdfPuzzleMessageDescriptor : public omnetpp::cClassDescriptor
 {
   private:
@@ -320,6 +372,10 @@ class VdfPuzzleMessageDescriptor : public omnetpp::cClassDescriptor
         FIELD_rsuDensity,
         FIELD_meanSpeed,
         FIELD_threatLevel,
+        FIELD_isCalibration,
+        FIELD_calibSeq,
+        FIELD_vehicleMacAddress,
+        FIELD_targetPhysId,
     };
   public:
     VdfPuzzleMessageDescriptor();
@@ -386,7 +442,7 @@ const char *VdfPuzzleMessageDescriptor::getProperty(const char *propertyName) co
 int VdfPuzzleMessageDescriptor::getFieldCount() const
 {
     omnetpp::cClassDescriptor *base = getBaseClassDescriptor();
-    return base ? 9+base->getFieldCount() : 9;
+    return base ? 13+base->getFieldCount() : 13;
 }
 
 unsigned int VdfPuzzleMessageDescriptor::getFieldTypeFlags(int field) const
@@ -407,8 +463,12 @@ unsigned int VdfPuzzleMessageDescriptor::getFieldTypeFlags(int field) const
         FD_ISEDITABLE,    // FIELD_rsuDensity
         FD_ISEDITABLE,    // FIELD_meanSpeed
         FD_ISEDITABLE,    // FIELD_threatLevel
+        FD_ISEDITABLE,    // FIELD_isCalibration
+        FD_ISEDITABLE,    // FIELD_calibSeq
+        FD_ISEDITABLE,    // FIELD_vehicleMacAddress
+        FD_ISEDITABLE,    // FIELD_targetPhysId
     };
-    return (field >= 0 && field < 9) ? fieldTypeFlags[field] : 0;
+    return (field >= 0 && field < 13) ? fieldTypeFlags[field] : 0;
 }
 
 const char *VdfPuzzleMessageDescriptor::getFieldName(int field) const
@@ -429,8 +489,12 @@ const char *VdfPuzzleMessageDescriptor::getFieldName(int field) const
         "rsuDensity",
         "meanSpeed",
         "threatLevel",
+        "isCalibration",
+        "calibSeq",
+        "vehicleMacAddress",
+        "targetPhysId",
     };
-    return (field >= 0 && field < 9) ? fieldNames[field] : nullptr;
+    return (field >= 0 && field < 13) ? fieldNames[field] : nullptr;
 }
 
 int VdfPuzzleMessageDescriptor::findField(const char *fieldName) const
@@ -446,6 +510,10 @@ int VdfPuzzleMessageDescriptor::findField(const char *fieldName) const
     if (strcmp(fieldName, "rsuDensity") == 0) return baseIndex + 6;
     if (strcmp(fieldName, "meanSpeed") == 0) return baseIndex + 7;
     if (strcmp(fieldName, "threatLevel") == 0) return baseIndex + 8;
+    if (strcmp(fieldName, "isCalibration") == 0) return baseIndex + 9;
+    if (strcmp(fieldName, "calibSeq") == 0) return baseIndex + 10;
+    if (strcmp(fieldName, "vehicleMacAddress") == 0) return baseIndex + 11;
+    if (strcmp(fieldName, "targetPhysId") == 0) return baseIndex + 12;
     return base ? base->findField(fieldName) : -1;
 }
 
@@ -460,15 +528,19 @@ const char *VdfPuzzleMessageDescriptor::getFieldTypeString(int field) const
     static const char *fieldTypeStrings[] = {
         "int",    // FIELD_puzzleId
         "int",    // FIELD_rsuId
-        "int",    // FIELD_rsuMacAddress
+        "long",    // FIELD_rsuMacAddress
         "omnetpp::simtime_t",    // FIELD_sendTime
         "int",    // FIELD_difficultyT
         "string",    // FIELD_challengeX
         "double",    // FIELD_rsuDensity
         "double",    // FIELD_meanSpeed
         "double",    // FIELD_threatLevel
+        "bool",    // FIELD_isCalibration
+        "int",    // FIELD_calibSeq
+        "long",    // FIELD_vehicleMacAddress
+        "string",    // FIELD_targetPhysId
     };
-    return (field >= 0 && field < 9) ? fieldTypeStrings[field] : nullptr;
+    return (field >= 0 && field < 13) ? fieldTypeStrings[field] : nullptr;
 }
 
 const char **VdfPuzzleMessageDescriptor::getFieldPropertyNames(int field) const
@@ -560,6 +632,10 @@ std::string VdfPuzzleMessageDescriptor::getFieldValueAsString(omnetpp::any_ptr o
         case FIELD_rsuDensity: return double2string(pp->getRsuDensity());
         case FIELD_meanSpeed: return double2string(pp->getMeanSpeed());
         case FIELD_threatLevel: return double2string(pp->getThreatLevel());
+        case FIELD_isCalibration: return bool2string(pp->isCalibration());
+        case FIELD_calibSeq: return long2string(pp->getCalibSeq());
+        case FIELD_vehicleMacAddress: return long2string(pp->getVehicleMacAddress());
+        case FIELD_targetPhysId: return oppstring2string(pp->getTargetPhysId());
         default: return "";
     }
 }
@@ -585,6 +661,10 @@ void VdfPuzzleMessageDescriptor::setFieldValueAsString(omnetpp::any_ptr object, 
         case FIELD_rsuDensity: pp->setRsuDensity(string2double(value)); break;
         case FIELD_meanSpeed: pp->setMeanSpeed(string2double(value)); break;
         case FIELD_threatLevel: pp->setThreatLevel(string2double(value)); break;
+        case FIELD_isCalibration: pp->setIsCalibration(string2bool(value)); break;
+        case FIELD_calibSeq: pp->setCalibSeq(string2long(value)); break;
+        case FIELD_vehicleMacAddress: pp->setVehicleMacAddress(string2long(value)); break;
+        case FIELD_targetPhysId: pp->setTargetPhysId((value)); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfPuzzleMessage'", field);
     }
 }
@@ -601,13 +681,17 @@ omnetpp::cValue VdfPuzzleMessageDescriptor::getFieldValue(omnetpp::any_ptr objec
     switch (field) {
         case FIELD_puzzleId: return pp->getPuzzleId();
         case FIELD_rsuId: return pp->getRsuId();
-        case FIELD_rsuMacAddress: return pp->getRsuMacAddress();
+        case FIELD_rsuMacAddress: return (omnetpp::intval_t)(pp->getRsuMacAddress());
         case FIELD_sendTime: return pp->getSendTime().dbl();
         case FIELD_difficultyT: return pp->getDifficultyT();
         case FIELD_challengeX: return pp->getChallengeX();
         case FIELD_rsuDensity: return pp->getRsuDensity();
         case FIELD_meanSpeed: return pp->getMeanSpeed();
         case FIELD_threatLevel: return pp->getThreatLevel();
+        case FIELD_isCalibration: return pp->isCalibration();
+        case FIELD_calibSeq: return pp->getCalibSeq();
+        case FIELD_vehicleMacAddress: return (omnetpp::intval_t)(pp->getVehicleMacAddress());
+        case FIELD_targetPhysId: return pp->getTargetPhysId();
         default: throw omnetpp::cRuntimeError("Cannot return field %d of class 'VdfPuzzleMessage' as cValue -- field index out of range?", field);
     }
 }
@@ -626,13 +710,17 @@ void VdfPuzzleMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int fiel
     switch (field) {
         case FIELD_puzzleId: pp->setPuzzleId(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_rsuId: pp->setRsuId(omnetpp::checked_int_cast<int>(value.intValue())); break;
-        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<int>(value.intValue())); break;
+        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<long>(value.intValue())); break;
         case FIELD_sendTime: pp->setSendTime(value.doubleValue()); break;
         case FIELD_difficultyT: pp->setDifficultyT(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_challengeX: pp->setChallengeX(value.stringValue()); break;
         case FIELD_rsuDensity: pp->setRsuDensity(value.doubleValue()); break;
         case FIELD_meanSpeed: pp->setMeanSpeed(value.doubleValue()); break;
         case FIELD_threatLevel: pp->setThreatLevel(value.doubleValue()); break;
+        case FIELD_isCalibration: pp->setIsCalibration(value.boolValue()); break;
+        case FIELD_calibSeq: pp->setCalibSeq(omnetpp::checked_int_cast<int>(value.intValue())); break;
+        case FIELD_vehicleMacAddress: pp->setVehicleMacAddress(omnetpp::checked_int_cast<long>(value.intValue())); break;
+        case FIELD_targetPhysId: pp->setTargetPhysId(value.stringValue()); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfPuzzleMessage'", field);
     }
 }

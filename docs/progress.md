@@ -322,3 +322,56 @@
        - Zero occurrences of `Ta = Te` across the codebase.
   5. **Test Suite Results (`pytest`):**
      - **54 passed, 0 skipped, 0 failed** across all test suites in 31.24 s.
+
+## Step 5: Build Device Profile by Calibration (C1 Core)
+- **Status:** COMPLETED (Step 5 Gate reported)
+- **Date:** 2026-11-07
+- **Deliverables & Decisions:**
+  1. **Decision D5.1:** Calibration protocol under long-term certificate (`phys_id`) upon initial RSU contact before pseudonyms participate in regular puzzles, recalibrating every 300 s.
+  2. **Calibration Protocol Implementation:**
+     - 6 sequential unicast puzzles per calibration session ($T_{cal} \in \{1000, 2000, 4000\}$, each twice, $m_{cal} = 6$).
+     - Sent via 802.11p unicast with MAC ACKs (`useAcks = true`, `dot11ShortRetryLimit = 15`) and high priority (`UserPriority = 7`).
+     - Next puzzle is transmitted only after the previous answer arrives or times out ($T_{out} = 5.0$ s).
+     - Vehicles solve calibration puzzles alone ($k_{conc} = 1$, $\kappa = 1.0$), with mutual exclusion against regular broadcast puzzles. If regular puzzle overlaps recalibration, recalibration is delayed by 1.0 s until vehicle is idle. Sybil vehicles calibrate honestly.
+     - All pseudonyms of a vehicle inherit its profile (CA mapping).
+     - Fit Equation E8 via least squares: slope $a_v$, intercept $r_v$, residual spread $\hat{\sigma}_v$.
+     - Safety checks (Guide Step 5.3): all 6 answers arrived, $a_v > 0$, $\hat{\sigma}_v < 0.5 \times \bar{Ta}$, clip $r_v \in [0.0, 0.5\text{ s}]$, one retry on failure, then `profile_ok = 0`.
+     - Estimated speed $\hat{s}_v = t_{ref} / a_v$ (E9) and evaluation error $err_v = (\hat{s}_v - s_v)/s_v$ (E10).
+     - Recalibration update (Equation E11): $a_v \leftarrow (1-\gamma_p) a_v + \gamma_p a_{new}$ ($\gamma_p = 0.3$). If drift $|a_{new} - a_v| / a_v > 0.50$, set `profile_drift = 1` and hold old profile.
+     - Generated `profiles.csv` (schema: `phys_id,t_calibrated,a_v,r_v,sigma_v,s_hat,profile_ok,profile_drift,err_v,device_class,true_speed_factor,attempt`) and empirical `calibration_details.csv`.
+  3. **Full Simulation Run ($N=150$, Seed 1, $\rho=0.20$, mixed, Mix-1, Run ID: `s01_n150_r20_m1_aMIX_pMIX`):**
+     - Wall-clock simulation time: **110.63 s** (1.84 min).
+     - Total calibration events logged: **670** across 667 distinct vehicles reaching RSUs (3 vehicles stayed > 300 s and were recalibrated).
+  4. **Gate Numerical Verification Checks:**
+     - **Check 1: Speed Estimation Error ($err_v$) by Device Class (Target: Median $|err_v| \le 20.0\%$, Mean $err_v \approx 0$):**
+       - Class H ($n=203$): Median $|err_v| = \mathbf{6.33\%}$, Mean $err_v = \mathbf{+1.76\%}$, Std = 9.46% $\implies$ **PASS**
+       - Class M ($n=268$): Median $|err_v| = \mathbf{5.72\%}$, Mean $err_v = \mathbf{+0.58\%}$, Std = 7.98% $\implies$ **PASS**
+       - Class L ($n=199$): Median $|err_v| = \mathbf{6.05\%}$, Mean $err_v = \mathbf{-0.86\%}$, Std = 8.62% $\implies$ **PASS**
+       - Overall ($n=670$): Median $|err_v| = \mathbf{6.08\%}$, Mean $err_v = \mathbf{+0.51\%}$, Std = 8.69% $\implies$ **PASS**
+     - **Check 2: Share of Vehicles with `profile_ok = 0` (Target $< 2.0\%$):**
+       - Distinct vehicles initiating calibration: 667
+       - Vehicles ending with `profile_ok = 0`: **0 (0.00%)** $\implies$ **PASS**
+       - Failure reasons: 0 failures, all 667 vehicles successfully calibrated on attempt 1.
+       - Share relative to all 794 inserted vehicles: 0.00% failed.
+     - **Check 3: Sybil vs Genuine Profiles Comparison by Class (Target: Unshifted, diff $\le 5\%$):**
+       - Class H: Genuine median $|err_v| = 6.22\%$, Sybil median $|err_v| = 7.51\%$ (Mean $a_v$: $7.20 \times 10^{-6}$ vs $7.39 \times 10^{-6}$ s) $\implies$ **PASS**
+       - Class M: Genuine median $|err_v| = 5.76\%$, Sybil median $|err_v| = 5.53\%$ (Mean $a_v$: $1.46 \times 10^{-5}$ vs $1.49 \times 10^{-5}$ s) $\implies$ **PASS**
+       - Class L: Genuine median $|err_v| = 6.05\%$, Sybil median $|err_v| = 6.27\%$ (Mean $a_v$: $2.96 \times 10^{-5}$ vs $3.09 \times 10^{-5}$ s) $\implies$ **PASS**
+       - Confirms Sybil vehicles calibrate honestly alone ($k_{conc} = 1$) without profile distortion.
+     - **Check 4: Calibration Protocol Cost per Vehicle:**
+       - Duration: Median = **0.236 s** (~236 ms), Mean = 0.267 s, Max = 0.589 s.
+       - Messages: Median = **12 messages** (6 puzzles + 6 answers = 12 WSMs + 12 MAC ACKs).
+       - Air data bytes: Median = **1056 bytes** (~1.03 KB).
+       - Protocol overhead is negligible $\implies$ **PASS**.
+     - **Check 5: Time from Insertion to First Valid Profile & Unprofiled Time:**
+       - Median $\Delta t$: **1.42 s**.
+       - 95th percentile $\Delta t$: **24.32 s**.
+       - Share of vehicle-time without a profile: **5.75%** of active on-road vehicle-seconds $\implies$ **PASS**.
+     - **Check 6: Step 4 Extra Check (Median $C / (T \cdot t_{ref} / s_v)$ vs Concurrency Factor $\kappa$):**
+       - Class H ($k=1,2,3,5$): Median = 1.0031, 1.0038, 0.9850, 1.2452 vs $\kappa \in \{1.00, 1.00, 1.00, 1.25\}$ (Diff $\le 0.0150$) $\implies$ **PASS**
+       - Class M ($k=1,2,3,5$): Median = 1.0014, 0.9918, 1.4924, 2.5000 vs $\kappa \in \{1.00, 1.00, 1.50, 2.50\}$ (Diff $\le 0.0082$) $\implies$ **PASS**
+       - Class L ($k=1,2,3,5$): Median = 0.9965, 2.0149, 3.0316, 5.0088 vs $\kappa \in \{1.00, 2.00, 3.00, 5.00\}$ (Diff $\le 0.0316$) $\implies$ **PASS**
+     - **Check 7: Simulation Wall-Clock Execution Time:**
+       - **110.63 s** (1.84 min) $\implies$ **PASS**.
+  5. **Test Suite Results (`pytest`):**
+     - **61 passed, 0 skipped, 0 failed** across all test suites in 30.03 s.

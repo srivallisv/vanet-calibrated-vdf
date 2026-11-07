@@ -59,6 +59,8 @@ protected:
     std::map<std::string, NeighbourRecord> neighbourTable;
     std::set<int> solvedPuzzles;
     std::map<int, int> activeRsuPuzzles;
+    bool isCalibrating;
+    bool isCalibrated;
 
     static std::map<std::string, VehicleAttackConfig> attackerConfigs;
     static bool attackerConfigsLoaded;
@@ -81,6 +83,7 @@ protected:
     void sendBeacon();
     void transmitBeacon(const std::string& identityId, double x, double y, double speed, double heading, double posTime);
     void solveVdfPuzzle(VdfPuzzleMessage* pmsg);
+    void solveVdfCalibPuzzle(VdfPuzzleMessage* pmsg);
     void transmitVdfAnswer(VdfAnswerMessage* ans);
 
 public:

@@ -13,11 +13,16 @@ FogNode::FogNode()
     , difficultyScale(10)
     , timeoutDuration(5.0)
     , dMin(1.0)
+    , tRef(7.2635e-06)
+    , recalibrationPeriod(300.0)
+    , gammaP(0.3)
+    , driftLimit(0.5)
     , nextPuzzleId(0)
     , rosterLoaded(false)
 {
     for (int r = 0; r < 3; ++r) {
         rsuPuzzleTimers[r] = nullptr;
+        lastRsuPuzzleSendTime[r] = 0.0;
     }
 }
 
@@ -31,9 +36,20 @@ FogNode::~FogNode()
     }
     timeoutTimers.clear();
 
+    for (auto& pair : recalibTimers) {
+        if (pair.second) {
+            std::string* p = static_cast<std::string*>(pair.second->getContextPointer());
+            if (p) delete p;
+            cancelAndDelete(pair.second);
+        }
+    }
+    recalibTimers.clear();
+
     if (beaconLog.is_open()) beaconLog.close();
     if (lqLog.is_open()) lqLog.close();
     if (vdfLog.is_open()) vdfLog.close();
+    if (profilesLog.is_open()) profilesLog.close();
+    if (calibDetailsLog.is_open()) calibDetailsLog.close();
 }
 
 void FogNode::initialize()
@@ -42,6 +58,10 @@ void FogNode::initialize()
     difficultyScale = par("difficultyScale").intValue();
     timeoutDuration = par("timeout").doubleValue();
     dMin = par("dMin").doubleValue();
+    tRef = par("tRef").doubleValue();
+    recalibrationPeriod = par("recalibrationPeriod").doubleValue();
+    gammaP = par("gammaP").doubleValue();
+    driftLimit = par("driftLimit").doubleValue();
 
     // Extract runId from logDir (e.g., "logs/s01_n150_r20_m1_aMIX_pMIX" -> "s01_n150_r20_m1_aMIX_pMIX")
     runId = logDir;
@@ -100,6 +120,28 @@ void FogNode::initLoggers()
     vdfLog.open(vPath, std::ios::out | std::ios::app);
     if (needVHeader && vdfLog.is_open()) {
         vdfLog << "run_id,puzzle_id,rsu_id,identity_id,phys_id,t_send,t_recv,T,Ta,C,R,valid,no_response,in_range,k_conc,kappa,device_class,true_speed_factor,load_factor_u,dist_to_rsu,rssi_dbm,Dn,Sn,Ln\n";
+    }
+
+    // 4. profiles.csv (Specification: Guide Step 5, Decision D4)
+    std::string pPath = logDir + "/profiles.csv";
+    std::ifstream checkP(pPath);
+    bool needPHeader = (!checkP.good() || checkP.peek() == std::ifstream::traits_type::eof());
+    checkP.close();
+
+    profilesLog.open(pPath, std::ios::out | std::ios::app);
+    if (needPHeader && profilesLog.is_open()) {
+        profilesLog << "phys_id,t_calibrated,a_v,r_v,sigma_v,s_hat,profile_ok,profile_drift,err_v,device_class,true_speed_factor,attempt\n";
+    }
+
+    // 5. calibration_details.csv (Empirical calibration audit log)
+    std::string cdPath = logDir + "/calibration_details.csv";
+    std::ifstream checkCD(cdPath);
+    bool needCDHeader = (!checkCD.good() || checkCD.peek() == std::ifstream::traits_type::eof());
+    checkCD.close();
+
+    calibDetailsLog.open(cdPath, std::ios::out | std::ios::app);
+    if (needCDHeader && calibDetailsLog.is_open()) {
+        calibDetailsLog << "phys_id,attempt,is_recalib,t_start,t_end,duration_s,n_msgs,n_bytes,profile_ok\n";
     }
 
     logInitialized = true;
@@ -161,23 +203,101 @@ void FogNode::handleMessage(cMessage* msg)
 {
     for (int r = 0; r < 3; ++r) {
         if (msg == rsuPuzzleTimers[r]) {
+            lastRsuPuzzleSendTime[r] = simTime();
             issuePuzzleForRsu(r);
             scheduleAt(simTime() + 10.0, rsuPuzzleTimers[r]);
             return;
         }
     }
 
-    if (msg->isSelfMessage() && std::string(msg->getName()) == "PUZZLE_TIMEOUT") {
-        int pid = msg->getKind();
-        handlePuzzleTimeout(pid);
-        timeoutTimers.erase(pid);
-        delete msg;
-        return;
+    if (msg->isSelfMessage()) {
+        std::string mName = msg->getName();
+        if (mName == "PUZZLE_TIMEOUT") {
+            int pid = msg->getKind();
+            handlePuzzleTimeout(pid);
+            timeoutTimers.erase(pid);
+            delete msg;
+            return;
+        }
+        if (mName == "CALIB_PUZZLE_TIMEOUT") {
+            int pid = msg->getKind();
+            auto pit = calibPuzzleToVeh.find(pid);
+            if (pit != calibPuzzleToVeh.end()) {
+                std::string phys = pit->second;
+                calibPuzzleToVeh.erase(pit);
+                auto sit = activeSessions.find(phys);
+                if (sit != activeSessions.end()) {
+                    sit->second.timeoutTimer = nullptr;
+                    finishCalibrationSession(phys, false);
+                }
+            }
+            timeoutTimers.erase(pid);
+            delete msg;
+            return;
+        }
+        if (mName == "DELAYED_RECALIB") {
+            std::string* pPhys = static_cast<std::string*>(msg->getContextPointer());
+            if (pPhys) {
+                std::string phys = *pPhys;
+                delete pPhys;
+                startCalibrationSession(phys, 1, true);
+            }
+            delete msg;
+            return;
+        }
+        if (mName.rfind("RECALIB_", 0) == 0) {
+            std::string* pPhys = static_cast<std::string*>(msg->getContextPointer());
+            if (pPhys) {
+                std::string phys = *pPhys;
+                delete pPhys;
+                recalibTimers.erase(phys);
+                if (contacts.count(phys) > 0 && (simTime() - contacts[phys].lastSeen <= 5.0)) {
+                    startCalibrationSession(phys, 1, true);
+                }
+            }
+            delete msg;
+            return;
+        }
     }
 
     // 1. Handle incoming VDF Answer Event from RSU
     VdfAnswerEventMessage* ans = dynamic_cast<VdfAnswerEventMessage*>(msg);
     if (ans != nullptr) {
+        if (ans->isCalibration()) {
+            int pid = ans->getPuzzleId();
+            std::string phys = ans->getPhysId();
+            auto sit = activeSessions.find(phys);
+            if (sit != activeSessions.end() && sit->second.currentPuzzleId == pid) {
+                auto& sess = sit->second;
+                if (sess.timeoutTimer) {
+                    timeoutTimers.erase(pid);
+                    calibPuzzleToVeh.erase(pid);
+                    cancelAndDelete(sess.timeoutTimer);
+                    sess.timeoutTimer = nullptr;
+                }
+
+                double t_rx = simTime().dbl();
+                double t_tx = ans->getSendTime().dbl();
+                double Ta = t_rx - t_tx;
+                int T = ans->getDifficultyT();
+
+                sess.T_received.push_back(T);
+                sess.Ta_received.push_back(Ta);
+                sess.msgCount++; // vehicle -> RSU
+                sess.byteCount += 96;
+
+                sess.currentPuzzleIndex++;
+                if (sess.currentPuzzleIndex < static_cast<int>(sess.T_cal_values.size())) {
+                    sendNextCalibrationPuzzle(phys);
+                } else {
+                    finishCalibrationSession(phys, true);
+                }
+            }
+            delete msg;
+            return;
+        }
+
+        // Regular broadcast puzzle answer
         double t_rx = simTime().dbl();
         int pid = ans->getPuzzleId();
         double t_send = ans->getSendTime().dbl();
@@ -244,6 +364,23 @@ void FogNode::handleMessage(cMessage* msg)
         double heading = evt->getClaimedHeading();
         double dist = evt->getDistToRsu();
         double rssi = evt->getRssiDbm();
+        long senderMac = evt->getSenderMacAddress();
+
+        // Track vehicle contact & trigger calibration under long-term certificate (Decision D4)
+        auto& ci = contacts[phys];
+        if (ci.firstSeenTime == 0.0) {
+            ci.firstSeenTime = simTime();
+        }
+        ci.macAddress = senderMac;
+        ci.lastRsu = rsu;
+        ci.lastSeen = simTime();
+
+        if (!ci.hasEverCalibrated && !ci.isCalibrating) {
+            startCalibrationSession(phys, 1, false);
+        } else if (ci.needsRetry && !ci.isCalibrating) {
+            ci.needsRetry = false;
+            startCalibrationSession(phys, 2, false);
+        }
 
         purgeOldRecords(t);
 
@@ -323,7 +460,7 @@ void FogNode::handleMessage(cMessage* msg)
         // Empirical link quality [0, 1] from RSSI: -98 dBm (noise floor) to -65 dBm (strong)
         double lq = std::min(1.0, std::max(0.0, (rssi - (-98.0)) / ((-65.0) - (-98.0))));
 
-        // Write to beacons.csv with high precision to eliminate rounding noise in spatial scoring
+        // Write to beacons.csv with high precision
         if (beaconLog.is_open()) {
             beaconLog << std::fixed << std::setprecision(6)
                       << t << ","
@@ -362,6 +499,298 @@ void FogNode::handleMessage(cMessage* msg)
     }
 
     delete msg;
+}
+
+void FogNode::startCalibrationSession(const std::string& physId, int attempt, bool isRecalib)
+{
+    auto cit = contacts.find(physId);
+    if (cit == contacts.end()) return;
+    auto& ci = cit->second;
+    if (ci.isCalibrating) return; // already in a session
+
+    // Ensure vehicle is idle if recalibration:
+    // Check if serving RSU sent a regular puzzle within the last 1.0s
+    if (isRecalib) {
+        simtime_t lastRegPuzzle = lastRsuPuzzleSendTime[ci.lastRsu];
+        if (simTime() - lastRegPuzzle < 1.0) {
+            // Delay recalibration by 1.0s to let regular puzzle finish
+            cMessage* delayTimer = new cMessage("DELAYED_RECALIB");
+            delayTimer->setContextPointer(new std::string(physId));
+            scheduleAt(simTime() + 1.0, delayTimer);
+            return;
+        }
+    }
+
+    ci.isCalibrating = true;
+
+    CalibSession sess;
+    sess.physId = physId;
+    sess.attempt = attempt;
+    sess.isRecalibration = isRecalib;
+    sess.currentPuzzleIndex = 0;
+    sess.T_cal_values = {1000, 1000, 2000, 2000, 4000, 4000};
+    sess.timeoutTimer = nullptr;
+    sess.servingRsu = ci.lastRsu;
+    sess.vehicleMacAddress = ci.macAddress;
+    sess.sessionStartTime = simTime();
+    sess.msgCount = 0;
+    sess.byteCount = 0;
+
+    auto rit = roster.find(physId);
+    if (rit != roster.end()) {
+        sess.deviceClass = rit->second.deviceClass;
+        sess.trueSpeedFactor = rit->second.trueSpeedFactor;
+    } else {
+        sess.deviceClass = "H";
+        sess.trueSpeedFactor = 1.0;
+    }
+
+    activeSessions[physId] = sess;
+    sendNextCalibrationPuzzle(physId);
+}
+
+void FogNode::sendNextCalibrationPuzzle(const std::string& physId)
+{
+    auto sit = activeSessions.find(physId);
+    if (sit == activeSessions.end()) return;
+    auto& sess = sit->second;
+
+    if (sess.currentPuzzleIndex >= static_cast<int>(sess.T_cal_values.size())) {
+        finishCalibrationSession(physId, true);
+        return;
+    }
+
+    int pIdx = sess.currentPuzzleIndex;
+    int T = sess.T_cal_values[pIdx];
+    int pid = ++nextPuzzleId;
+    sess.currentPuzzleId = pid;
+    sess.currentPuzzleSendTime = simTime();
+    calibPuzzleToVeh[pid] = physId;
+
+    // Schedule timeout timer
+    cMessage* tout = new cMessage("CALIB_PUZZLE_TIMEOUT");
+    tout->setKind(pid);
+    sess.timeoutTimer = tout;
+    timeoutTimers[pid] = tout;
+    scheduleAt(simTime() + timeoutDuration, tout);
+
+    // Send VdfPuzzleMessage configured for calibration to serving RSU
+    VdfPuzzleMessage* pmsg = new VdfPuzzleMessage("VDF_CALIB_PUZZLE");
+    pmsg->setPuzzleId(pid);
+    pmsg->setRsuId(sess.servingRsu);
+    pmsg->setSendTime(simTime());
+    pmsg->setDifficultyT(T);
+    pmsg->setIsCalibration(true);
+    pmsg->setCalibSeq(pIdx);
+    pmsg->setVehicleMacAddress(sess.vehicleMacAddress);
+    pmsg->setTargetPhysId(physId.c_str());
+
+    sess.msgCount++; // RSU -> vehicle
+    sess.byteCount += 80;
+
+    send(pmsg, "toRsu$o", sess.servingRsu);
+}
+
+void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswersReceived)
+{
+    auto sit = activeSessions.find(physId);
+    if (sit == activeSessions.end()) return;
+    CalibSession sess = sit->second; // copy
+    if (sess.timeoutTimer) {
+        timeoutTimers.erase(sess.currentPuzzleId);
+        calibPuzzleToVeh.erase(sess.currentPuzzleId);
+        cancelAndDelete(sess.timeoutTimer);
+        sess.timeoutTimer = nullptr;
+    }
+    activeSessions.erase(physId);
+
+    auto& ci = contacts[physId];
+    ci.isCalibrating = false;
+
+    bool validFit = false;
+    double a_v = 0.0;
+    double r_v = 0.0;
+    double sigma_v = 0.0;
+    double s_hat = 0.0;
+    double err_v = 0.0;
+    int profile_drift = 0;
+
+    if (allAnswersReceived && sess.Ta_received.size() == 6) {
+        // Equation E8:
+        double sumT = 0.0, sumTa = 0.0;
+        for (size_t i = 0; i < 6; ++i) {
+            sumT += sess.T_received[i];
+            sumTa += sess.Ta_received[i];
+        }
+        double meanT = sumT / 6.0;
+        double meanTa = sumTa / 6.0;
+
+        double num = 0.0, den = 0.0;
+        for (size_t i = 0; i < 6; ++i) {
+            double dt = sess.T_received[i] - meanT;
+            double dta = sess.Ta_received[i] - meanTa;
+            num += dt * dta;
+            den += dt * dt;
+        }
+
+        if (den > 0.0) {
+            a_v = num / den;
+            r_v = meanTa - a_v * meanT;
+            double ssResid = 0.0;
+            for (size_t i = 0; i < 6; ++i) {
+                double pred = a_v * sess.T_received[i] + r_v;
+                double e = sess.Ta_received[i] - pred;
+                ssResid += e * e;
+            }
+            sigma_v = std::sqrt(ssResid / 4.0); // m_cal - 2 = 6 - 2 = 4
+
+            // Safety rules: clip r_v to [0.0, 0.5 s]
+            r_v = std::max(0.0, std::min(0.5, r_v));
+
+            // Valid only if a_v > 0 and sigma_v < 0.5 * mean(Ta)
+            if (a_v > 0.0 && sigma_v < 0.5 * meanTa) {
+                validFit = true;
+            }
+        }
+    }
+
+    if (validFit) {
+        ci.hasEverCalibrated = true;
+        if (ci.firstProfileTime == 0.0) {
+            ci.firstProfileTime = simTime();
+        }
+
+        if (sess.isRecalibration && profiles.count(physId) > 0 && profiles[physId].profile_ok == 1) {
+            auto& oldProf = profiles[physId];
+            double drift = std::abs(a_v - oldProf.a_v) / oldProf.a_v;
+            if (drift > driftLimit) {
+                profile_drift = 1;
+                // Keep old profile until confirmed by second recalibration
+                a_v = oldProf.a_v;
+                r_v = oldProf.r_v;
+                sigma_v = oldProf.sigma_v;
+            } else {
+                profile_drift = 0;
+                // Equation E11: a_v <- (1 - gamma_p)*a_v + gamma_p*a_new
+                a_v = (1.0 - gammaP) * oldProf.a_v + gammaP * a_v;
+                r_v = (1.0 - gammaP) * oldProf.r_v + gammaP * r_v;
+                sigma_v = (1.0 - gammaP) * oldProf.sigma_v + gammaP * sigma_v;
+            }
+        }
+
+        // Equation E9 & E10
+        s_hat = tRef / a_v;
+        err_v = (s_hat - sess.trueSpeedFactor) / sess.trueSpeedFactor;
+
+        VehicleProfile prof;
+        prof.physId = physId;
+        prof.tCalibrated = simTime().dbl();
+        prof.a_v = a_v;
+        prof.r_v = r_v;
+        prof.sigma_v = sigma_v;
+        prof.s_hat = s_hat;
+        prof.profile_ok = 1;
+        prof.profile_drift = profile_drift;
+        prof.err_v = err_v;
+        prof.deviceClass = sess.deviceClass;
+        prof.trueSpeedFactor = sess.trueSpeedFactor;
+        prof.attempt = sess.attempt;
+        prof.hasProfile = true;
+        profiles[physId] = prof;
+
+        logProfileRow(prof);
+        logCalibDetails(physId, sess.attempt, sess.isRecalibration, sess.sessionStartTime, simTime(), sess.msgCount, sess.byteCount, true);
+
+        // Schedule next recalibration at simTime() + recalibrationPeriod (300.0s)
+        std::string timerName = "RECALIB_" + physId;
+        cMessage* recalTimer = new cMessage(timerName.c_str());
+        recalTimer->setContextPointer(new std::string(physId));
+        recalibTimers[physId] = recalTimer;
+        scheduleAt(simTime() + recalibrationPeriod, recalTimer);
+        return;
+    }
+
+    // Attempt failed
+    if (sess.attempt == 1) {
+        VehicleProfile failedProf;
+        failedProf.physId = physId;
+        failedProf.tCalibrated = simTime().dbl();
+        failedProf.a_v = a_v;
+        failedProf.r_v = r_v;
+        failedProf.sigma_v = sigma_v;
+        failedProf.s_hat = 0.0;
+        failedProf.profile_ok = 0;
+        failedProf.profile_drift = 0;
+        failedProf.err_v = 0.0;
+        failedProf.deviceClass = sess.deviceClass;
+        failedProf.trueSpeedFactor = sess.trueSpeedFactor;
+        failedProf.attempt = 1;
+        failedProf.hasProfile = false;
+        logProfileRow(failedProf);
+        logCalibDetails(physId, 1, sess.isRecalibration, sess.sessionStartTime, simTime(), sess.msgCount, sess.byteCount, false);
+
+        // Retry once (Guide Step 5.3)
+        ci.needsRetry = true;
+        if (simTime() - ci.lastSeen <= 2.0) {
+            ci.needsRetry = false;
+            startCalibrationSession(physId, /*attempt=*/2, sess.isRecalibration);
+        }
+    } else {
+        // Attempt 2 failed: finalize profile_ok = 0
+        ci.hasEverCalibrated = true;
+        VehicleProfile failedProf;
+        failedProf.physId = physId;
+        failedProf.tCalibrated = simTime().dbl();
+        failedProf.a_v = a_v;
+        failedProf.r_v = r_v;
+        failedProf.sigma_v = sigma_v;
+        failedProf.s_hat = 0.0;
+        failedProf.profile_ok = 0;
+        failedProf.profile_drift = 0;
+        failedProf.err_v = 0.0;
+        failedProf.deviceClass = sess.deviceClass;
+        failedProf.trueSpeedFactor = sess.trueSpeedFactor;
+        failedProf.attempt = 2;
+        failedProf.hasProfile = false;
+        profiles[physId] = failedProf;
+        permanentlyFailedProfiles.insert(physId);
+
+        logProfileRow(failedProf);
+        logCalibDetails(physId, 2, sess.isRecalibration, sess.sessionStartTime, simTime(), sess.msgCount, sess.byteCount, false);
+    }
+}
+
+void FogNode::logProfileRow(const VehicleProfile& p)
+{
+    if (!profilesLog.is_open()) return;
+    profilesLog << p.physId << ","
+                << std::fixed << std::setprecision(4) << p.tCalibrated << ","
+                << std::scientific << std::setprecision(8) << p.a_v << ","
+                << std::fixed << std::setprecision(6) << p.r_v << ","
+                << std::fixed << std::setprecision(6) << p.sigma_v << ","
+                << std::fixed << std::setprecision(6) << p.s_hat << ","
+                << p.profile_ok << ","
+                << p.profile_drift << ","
+                << std::fixed << std::setprecision(6) << p.err_v << ","
+                << p.deviceClass << ","
+                << std::fixed << std::setprecision(6) << p.trueSpeedFactor << ","
+                << p.attempt << "\n";
+    profilesLog.flush();
+}
+
+void FogNode::logCalibDetails(const std::string& physId, int attempt, bool isRecalib, simtime_t tStart, simtime_t tEnd, int nMsgs, long nBytes, bool ok)
+{
+    if (!calibDetailsLog.is_open()) return;
+    calibDetailsLog << physId << ","
+                    << attempt << ","
+                    << (isRecalib ? 1 : 0) << ","
+                    << std::fixed << std::setprecision(4) << tStart.dbl() << ","
+                    << std::fixed << std::setprecision(4) << tEnd.dbl() << ","
+                    << std::fixed << std::setprecision(4) << (tEnd.dbl() - tStart.dbl()) << ","
+                    << nMsgs << ","
+                    << nBytes << ","
+                    << (ok ? 1 : 0) << "\n";
+    calibDetailsLog.flush();
 }
 
 void FogNode::issuePuzzleForRsu(int rsu)
@@ -430,7 +859,7 @@ void FogNode::issuePuzzleForRsu(int rsu)
     ap.Ln = Ln;
     activePuzzles[pid] = ap;
 
-    // Schedule timeout at sendTime + timeoutDuration (e.g. 5.0s)
+    // Schedule timeout at sendTime + timeoutDuration (5.0s)
     cMessage* tout = new cMessage("PUZZLE_TIMEOUT");
     tout->setKind(pid);
     timeoutTimers[pid] = tout;
@@ -445,139 +874,81 @@ void FogNode::issuePuzzleForRsu(int rsu)
     pmsg->setRsuDensity(Dn);
     pmsg->setMeanSpeed(Sn);
     pmsg->setThreatLevel(Ln);
+    pmsg->setIsCalibration(false);
 
     send(pmsg, "toRsu$o", rsu);
 }
 
-void FogNode::handlePuzzleTimeout(int pid)
+void FogNode::handlePuzzleTimeout(int puzzleId)
 {
-    auto pit = activePuzzles.find(pid);
+    auto pit = activePuzzles.find(puzzleId);
     if (pit == activePuzzles.end()) return;
+    const ActivePuzzle& ap = pit->second;
 
-    ActivePuzzle ap = pit->second;
     int rsu = ap.rsuId;
     double t_send = ap.sendTime.dbl();
-    double t_timeout = t_send + timeoutDuration;
+    double t_min = t_send - 1.0;
+    double t_max = t_send + 1.0;
 
-    // Collect all identities that sent a beacon received by this RSU within [t_send - 1.0, t_send + 1.0]
-    double winStart = t_send - 1.0;
-    double winEnd = t_send + 1.0;
-    std::map<std::string, const RsuBeaconEntry*> inRangeCandidates;
-
+    std::map<std::string, const RsuBeaconEntry*> candidates;
+    std::map<std::string, int> beaconCounts;
     for (const auto& rec : rsuBeacons[rsu]) {
-        if (rec.t >= winStart && rec.t <= winEnd) {
-            // Identity must have been active in the network at or before puzzle send time
-            auto sit = idStates.find(rec.identityId);
-            if (sit != idStates.end() && sit->second.firstBeaconTime > t_send + 0.005) {
-                continue; // Spawned after puzzle was broadcast
-            }
-            auto candIt = inRangeCandidates.find(rec.identityId);
-            if (candIt == inRangeCandidates.end() || std::abs(rec.t - t_send) < std::abs(candIt->second->t - t_send)) {
-                inRangeCandidates[rec.identityId] = &rec;
+        if (rec.t >= t_min && rec.t <= t_max) {
+            if (ap.answeredIdentities.count(rec.identityId) == 0) {
+                candidates[rec.identityId] = &rec;
+                beaconCounts[rec.identityId]++;
             }
         }
     }
 
-    // 1. In-range identities that did NOT respond within 2.0s: no_response = 1, in_range = 1
-    for (const auto& pair : inRangeCandidates) {
+    for (const auto& pair : candidates) {
         const std::string& id = pair.first;
-        if (ap.answeredIdentities.count(id) == 0) {
-            const RsuBeaconEntry* nearest = pair.second;
-            std::string phys = nearest->physId;
-            std::string devClass = "H";
-            double trueSpeed = 1.0;
-            int k = 1;
+        const RsuBeaconEntry* bEntry = pair.second;
+        int beaconCount = beaconCounts[id];
 
-            auto rit = roster.find(id);
-            if (rit != roster.end()) {
-                phys = rit->second.physId;
-                devClass = rit->second.deviceClass;
-                trueSpeed = rit->second.trueSpeedFactor;
-                k = rit->second.k;
-            }
+        // Decision D4.1: in_range = 1 if RSU heard at least one beacon within [t_send - 1.0, t_send + 1.0]
+        bool inRange = (beaconCount >= 1);
 
-            int cores = (devClass == "H") ? 4 : ((devClass == "M") ? 2 : 1);
-            double kappa = std::max(1.0, static_cast<double>(k) / static_cast<double>(cores));
-
-            if (vdfLog.is_open()) {
-                vdfLog << runId << ","
-                       << pid << ","
-                       << rsu << ","
-                       << id << ","
-                       << phys << ","
-                       << std::fixed << std::setprecision(4) << t_send << ","
-                       << std::fixed << std::setprecision(4) << t_timeout << ","
-                       << ap.difficultyT << ","
-                       << std::fixed << std::setprecision(6) << timeoutDuration << "," // Ta = timeout on timeout
-                       << std::fixed << std::setprecision(6) << 0.0 << "," // C unobserved
-                       << std::fixed << std::setprecision(6) << 0.0 << "," // R unobserved
-                       << 0 << "," // valid = 0
-                       << 1 << "," // no_response = 1
-                       << 1 << "," // in_range = 1
-                       << k << ","
-                       << std::fixed << std::setprecision(4) << kappa << ","
-                       << devClass << ","
-                       << std::fixed << std::setprecision(6) << trueSpeed << ","
-                       << std::fixed << std::setprecision(6) << 1.0 << ","
-                       << std::fixed << std::setprecision(2) << nearest->distToRsu << ","
-                       << std::fixed << std::setprecision(2) << -100.0 << ","
-                       << std::fixed << std::setprecision(4) << ap.Dn << ","
-                       << std::fixed << std::setprecision(4) << ap.Sn << ","
-                       << std::fixed << std::setprecision(4) << ap.Ln << "\n";
-            }
+        std::string devClass = "H";
+        double speedFactor = 1.0;
+        int k = 1;
+        auto rit = roster.find(id);
+        if (rit != roster.end()) {
+            devClass = rit->second.deviceClass;
+            speedFactor = rit->second.trueSpeedFactor;
+            k = rit->second.k;
         }
-    }
 
-    // 2. Active identities in the network outside RSU range in +/- 1s: log with in_range = 0
-    double activeCutoff = t_send - 10.0;
-    for (const auto& idPair : idStates) {
-        const std::string& id = idPair.first;
-        if (idPair.second.lastBeaconTime >= activeCutoff) {
-            // If neither answered nor in-range of this RSU:
-            if (ap.answeredIdentities.count(id) == 0 && inRangeCandidates.count(id) == 0) {
-                std::string phys = id;
-                std::string devClass = "H";
-                double trueSpeed = 1.0;
-                int k = 1;
+        int c_v = 4;
+        if (devClass == "M") c_v = 2;
+        else if (devClass == "L") c_v = 1;
+        double kappa = std::max(1.0, static_cast<double>(k) / static_cast<double>(c_v));
 
-                auto rit = roster.find(id);
-                if (rit != roster.end()) {
-                    phys = rit->second.physId;
-                    devClass = rit->second.deviceClass;
-                    trueSpeed = rit->second.trueSpeedFactor;
-                    k = rit->second.k;
-                }
-
-                int cores = (devClass == "H") ? 4 : ((devClass == "M") ? 2 : 1);
-                double kappa = std::max(1.0, static_cast<double>(k) / static_cast<double>(cores));
-
-                if (vdfLog.is_open()) {
-                    vdfLog << runId << ","
-                           << pid << ","
-                           << rsu << ","
-                           << id << ","
-                           << phys << ","
-                           << std::fixed << std::setprecision(4) << t_send << ","
-                           << std::fixed << std::setprecision(4) << t_timeout << ","
-                           << ap.difficultyT << ","
-                           << std::fixed << std::setprecision(6) << timeoutDuration << ","
-                           << std::fixed << std::setprecision(6) << 0.0 << ","
-                           << std::fixed << std::setprecision(6) << 0.0 << ","
-                           << 0 << "," // valid = 0
-                           << 1 << "," // no_response = 1
-                           << 0 << "," // in_range = 0 (excluded from scoring per Guide Step 4.6 & Decision D4.2)
-                           << k << ","
-                           << std::fixed << std::setprecision(4) << kappa << ","
-                           << devClass << ","
-                           << std::fixed << std::setprecision(6) << trueSpeed << ","
-                           << std::fixed << std::setprecision(6) << 1.0 << ","
-                           << "," // dist_to_rsu empty when unknown (NaN in pandas)
-                           << std::fixed << std::setprecision(2) << -100.0 << ","
-                           << std::fixed << std::setprecision(4) << ap.Dn << ","
-                           << std::fixed << std::setprecision(4) << ap.Sn << ","
-                           << std::fixed << std::setprecision(4) << ap.Ln << "\n";
-                }
-            }
+        if (vdfLog.is_open()) {
+            vdfLog << runId << ","
+                   << ap.puzzleId << ","
+                   << rsu << ","
+                   << id << ","
+                   << bEntry->physId << ","
+                   << std::fixed << std::setprecision(4) << t_send << ","
+                   << std::fixed << std::setprecision(4) << (t_send + timeoutDuration) << ","
+                   << ap.difficultyT << ","
+                   << "NaN" << "," // Ta
+                   << "NaN" << "," // C
+                   << "NaN" << "," // R
+                   << 0 << "," // valid
+                   << 1 << "," // no_response
+                   << (inRange ? 1 : 0) << ","
+                   << k << ","
+                   << std::fixed << std::setprecision(4) << kappa << ","
+                   << devClass << ","
+                   << std::fixed << std::setprecision(6) << speedFactor << ","
+                   << "NaN" << "," // u
+                   << std::fixed << std::setprecision(2) << bEntry->distToRsu << ","
+                   << "NaN" << "," // rssi
+                   << std::fixed << std::setprecision(4) << ap.Dn << ","
+                   << std::fixed << std::setprecision(4) << ap.Sn << ","
+                   << std::fixed << std::setprecision(4) << ap.Ln << "\n";
         }
     }
 
@@ -586,18 +957,11 @@ void FogNode::handlePuzzleTimeout(int pid)
 
 void FogNode::finish()
 {
-    if (beaconLog.is_open()) {
-        beaconLog.flush();
-        beaconLog.close();
-    }
-    if (lqLog.is_open()) {
-        lqLog.flush();
-        lqLog.close();
-    }
-    if (vdfLog.is_open()) {
-        vdfLog.flush();
-        vdfLog.close();
-    }
+    if (beaconLog.is_open()) beaconLog.close();
+    if (lqLog.is_open()) lqLog.close();
+    if (vdfLog.is_open()) vdfLog.close();
+    if (profilesLog.is_open()) profilesLog.close();
+    if (calibDetailsLog.is_open()) calibDetailsLog.close();
 }
 
 } // namespace vanet_c1c2

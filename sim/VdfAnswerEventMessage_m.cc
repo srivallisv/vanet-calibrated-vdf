@@ -196,6 +196,8 @@ void VdfAnswerEventMessage::copy(const VdfAnswerEventMessage& other)
     this->distToRsu = other.distToRsu;
     this->rssiDbm = other.rssiDbm;
     this->rsuReceptionTime = other.rsuReceptionTime;
+    this->isCalibration_ = other.isCalibration_;
+    this->calibSeq = other.calibSeq;
 }
 
 void VdfAnswerEventMessage::parsimPack(omnetpp::cCommBuffer *b) const
@@ -220,6 +222,8 @@ void VdfAnswerEventMessage::parsimPack(omnetpp::cCommBuffer *b) const
     doParsimPacking(b,this->distToRsu);
     doParsimPacking(b,this->rssiDbm);
     doParsimPacking(b,this->rsuReceptionTime);
+    doParsimPacking(b,this->isCalibration_);
+    doParsimPacking(b,this->calibSeq);
 }
 
 void VdfAnswerEventMessage::parsimUnpack(omnetpp::cCommBuffer *b)
@@ -244,6 +248,8 @@ void VdfAnswerEventMessage::parsimUnpack(omnetpp::cCommBuffer *b)
     doParsimUnpacking(b,this->distToRsu);
     doParsimUnpacking(b,this->rssiDbm);
     doParsimUnpacking(b,this->rsuReceptionTime);
+    doParsimUnpacking(b,this->isCalibration_);
+    doParsimUnpacking(b,this->calibSeq);
 }
 
 int VdfAnswerEventMessage::getPuzzleId() const
@@ -266,12 +272,12 @@ void VdfAnswerEventMessage::setRsuId(int rsuId)
     this->rsuId = rsuId;
 }
 
-int VdfAnswerEventMessage::getRsuMacAddress() const
+long VdfAnswerEventMessage::getRsuMacAddress() const
 {
     return this->rsuMacAddress;
 }
 
-void VdfAnswerEventMessage::setRsuMacAddress(int rsuMacAddress)
+void VdfAnswerEventMessage::setRsuMacAddress(long rsuMacAddress)
 {
     this->rsuMacAddress = rsuMacAddress;
 }
@@ -436,6 +442,26 @@ void VdfAnswerEventMessage::setRsuReceptionTime(::omnetpp::simtime_t rsuReceptio
     this->rsuReceptionTime = rsuReceptionTime;
 }
 
+bool VdfAnswerEventMessage::isCalibration() const
+{
+    return this->isCalibration_;
+}
+
+void VdfAnswerEventMessage::setIsCalibration(bool isCalibration)
+{
+    this->isCalibration_ = isCalibration;
+}
+
+int VdfAnswerEventMessage::getCalibSeq() const
+{
+    return this->calibSeq;
+}
+
+void VdfAnswerEventMessage::setCalibSeq(int calibSeq)
+{
+    this->calibSeq = calibSeq;
+}
+
 class VdfAnswerEventMessageDescriptor : public omnetpp::cClassDescriptor
 {
   private:
@@ -460,6 +486,8 @@ class VdfAnswerEventMessageDescriptor : public omnetpp::cClassDescriptor
         FIELD_distToRsu,
         FIELD_rssiDbm,
         FIELD_rsuReceptionTime,
+        FIELD_isCalibration,
+        FIELD_calibSeq,
     };
   public:
     VdfAnswerEventMessageDescriptor();
@@ -526,7 +554,7 @@ const char *VdfAnswerEventMessageDescriptor::getProperty(const char *propertyNam
 int VdfAnswerEventMessageDescriptor::getFieldCount() const
 {
     omnetpp::cClassDescriptor *base = getBaseClassDescriptor();
-    return base ? 19+base->getFieldCount() : 19;
+    return base ? 21+base->getFieldCount() : 21;
 }
 
 unsigned int VdfAnswerEventMessageDescriptor::getFieldTypeFlags(int field) const
@@ -557,8 +585,10 @@ unsigned int VdfAnswerEventMessageDescriptor::getFieldTypeFlags(int field) const
         FD_ISEDITABLE,    // FIELD_distToRsu
         FD_ISEDITABLE,    // FIELD_rssiDbm
         FD_ISEDITABLE,    // FIELD_rsuReceptionTime
+        FD_ISEDITABLE,    // FIELD_isCalibration
+        FD_ISEDITABLE,    // FIELD_calibSeq
     };
-    return (field >= 0 && field < 19) ? fieldTypeFlags[field] : 0;
+    return (field >= 0 && field < 21) ? fieldTypeFlags[field] : 0;
 }
 
 const char *VdfAnswerEventMessageDescriptor::getFieldName(int field) const
@@ -589,8 +619,10 @@ const char *VdfAnswerEventMessageDescriptor::getFieldName(int field) const
         "distToRsu",
         "rssiDbm",
         "rsuReceptionTime",
+        "isCalibration",
+        "calibSeq",
     };
-    return (field >= 0 && field < 19) ? fieldNames[field] : nullptr;
+    return (field >= 0 && field < 21) ? fieldNames[field] : nullptr;
 }
 
 int VdfAnswerEventMessageDescriptor::findField(const char *fieldName) const
@@ -616,6 +648,8 @@ int VdfAnswerEventMessageDescriptor::findField(const char *fieldName) const
     if (strcmp(fieldName, "distToRsu") == 0) return baseIndex + 16;
     if (strcmp(fieldName, "rssiDbm") == 0) return baseIndex + 17;
     if (strcmp(fieldName, "rsuReceptionTime") == 0) return baseIndex + 18;
+    if (strcmp(fieldName, "isCalibration") == 0) return baseIndex + 19;
+    if (strcmp(fieldName, "calibSeq") == 0) return baseIndex + 20;
     return base ? base->findField(fieldName) : -1;
 }
 
@@ -630,7 +664,7 @@ const char *VdfAnswerEventMessageDescriptor::getFieldTypeString(int field) const
     static const char *fieldTypeStrings[] = {
         "int",    // FIELD_puzzleId
         "int",    // FIELD_rsuId
-        "int",    // FIELD_rsuMacAddress
+        "long",    // FIELD_rsuMacAddress
         "string",    // FIELD_identityId
         "string",    // FIELD_physId
         "omnetpp::simtime_t",    // FIELD_sendTime
@@ -647,8 +681,10 @@ const char *VdfAnswerEventMessageDescriptor::getFieldTypeString(int field) const
         "double",    // FIELD_distToRsu
         "double",    // FIELD_rssiDbm
         "omnetpp::simtime_t",    // FIELD_rsuReceptionTime
+        "bool",    // FIELD_isCalibration
+        "int",    // FIELD_calibSeq
     };
-    return (field >= 0 && field < 19) ? fieldTypeStrings[field] : nullptr;
+    return (field >= 0 && field < 21) ? fieldTypeStrings[field] : nullptr;
 }
 
 const char **VdfAnswerEventMessageDescriptor::getFieldPropertyNames(int field) const
@@ -750,6 +786,8 @@ std::string VdfAnswerEventMessageDescriptor::getFieldValueAsString(omnetpp::any_
         case FIELD_distToRsu: return double2string(pp->getDistToRsu());
         case FIELD_rssiDbm: return double2string(pp->getRssiDbm());
         case FIELD_rsuReceptionTime: return simtime2string(pp->getRsuReceptionTime());
+        case FIELD_isCalibration: return bool2string(pp->isCalibration());
+        case FIELD_calibSeq: return long2string(pp->getCalibSeq());
         default: return "";
     }
 }
@@ -785,6 +823,8 @@ void VdfAnswerEventMessageDescriptor::setFieldValueAsString(omnetpp::any_ptr obj
         case FIELD_distToRsu: pp->setDistToRsu(string2double(value)); break;
         case FIELD_rssiDbm: pp->setRssiDbm(string2double(value)); break;
         case FIELD_rsuReceptionTime: pp->setRsuReceptionTime(string2simtime(value)); break;
+        case FIELD_isCalibration: pp->setIsCalibration(string2bool(value)); break;
+        case FIELD_calibSeq: pp->setCalibSeq(string2long(value)); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfAnswerEventMessage'", field);
     }
 }
@@ -801,7 +841,7 @@ omnetpp::cValue VdfAnswerEventMessageDescriptor::getFieldValue(omnetpp::any_ptr 
     switch (field) {
         case FIELD_puzzleId: return pp->getPuzzleId();
         case FIELD_rsuId: return pp->getRsuId();
-        case FIELD_rsuMacAddress: return pp->getRsuMacAddress();
+        case FIELD_rsuMacAddress: return (omnetpp::intval_t)(pp->getRsuMacAddress());
         case FIELD_identityId: return pp->getIdentityId();
         case FIELD_physId: return pp->getPhysId();
         case FIELD_sendTime: return pp->getSendTime().dbl();
@@ -818,6 +858,8 @@ omnetpp::cValue VdfAnswerEventMessageDescriptor::getFieldValue(omnetpp::any_ptr 
         case FIELD_distToRsu: return pp->getDistToRsu();
         case FIELD_rssiDbm: return pp->getRssiDbm();
         case FIELD_rsuReceptionTime: return pp->getRsuReceptionTime().dbl();
+        case FIELD_isCalibration: return pp->isCalibration();
+        case FIELD_calibSeq: return pp->getCalibSeq();
         default: throw omnetpp::cRuntimeError("Cannot return field %d of class 'VdfAnswerEventMessage' as cValue -- field index out of range?", field);
     }
 }
@@ -836,7 +878,7 @@ void VdfAnswerEventMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int
     switch (field) {
         case FIELD_puzzleId: pp->setPuzzleId(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_rsuId: pp->setRsuId(omnetpp::checked_int_cast<int>(value.intValue())); break;
-        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<int>(value.intValue())); break;
+        case FIELD_rsuMacAddress: pp->setRsuMacAddress(omnetpp::checked_int_cast<long>(value.intValue())); break;
         case FIELD_identityId: pp->setIdentityId(value.stringValue()); break;
         case FIELD_physId: pp->setPhysId(value.stringValue()); break;
         case FIELD_sendTime: pp->setSendTime(value.doubleValue()); break;
@@ -853,6 +895,8 @@ void VdfAnswerEventMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int
         case FIELD_distToRsu: pp->setDistToRsu(value.doubleValue()); break;
         case FIELD_rssiDbm: pp->setRssiDbm(value.doubleValue()); break;
         case FIELD_rsuReceptionTime: pp->setRsuReceptionTime(value.doubleValue()); break;
+        case FIELD_isCalibration: pp->setIsCalibration(value.boolValue()); break;
+        case FIELD_calibSeq: pp->setCalibSeq(omnetpp::checked_int_cast<int>(value.intValue())); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'VdfAnswerEventMessage'", field);
     }
 }

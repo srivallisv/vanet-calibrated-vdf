@@ -33,7 +33,7 @@ namespace vanet_c1c2 {
  * {
  *     int puzzleId;
  *     int rsuId;
- *     int rsuMacAddress;
+ *     long rsuMacAddress = -1;
  *     string identityId;
  *     string physId;
  *     simtime_t sendTime;
@@ -47,6 +47,8 @@ namespace vanet_c1c2 {
  *     double claimedX;
  *     double claimedY;
  *     double posTime;
+ *     bool isCalibration = false;
+ *     int calibSeq = 0;
  * }
  * </pre>
  */
@@ -55,7 +57,7 @@ class VdfAnswerMessage : public ::omnetpp::cPacket
   protected:
     int puzzleId = 0;
     int rsuId = 0;
-    int rsuMacAddress = 0;
+    long rsuMacAddress = -1;
     ::omnetpp::opp_string identityId;
     ::omnetpp::opp_string physId;
     ::omnetpp::simtime_t sendTime = SIMTIME_ZERO;
@@ -69,6 +71,8 @@ class VdfAnswerMessage : public ::omnetpp::cPacket
     double claimedX = 0;
     double claimedY = 0;
     double posTime = 0;
+    bool isCalibration_ = false;
+    int calibSeq = 0;
 
   private:
     void copy(const VdfAnswerMessage& other);
@@ -91,8 +95,8 @@ class VdfAnswerMessage : public ::omnetpp::cPacket
     virtual int getRsuId() const;
     virtual void setRsuId(int rsuId);
 
-    virtual int getRsuMacAddress() const;
-    virtual void setRsuMacAddress(int rsuMacAddress);
+    virtual long getRsuMacAddress() const;
+    virtual void setRsuMacAddress(long rsuMacAddress);
 
     virtual const char * getIdentityId() const;
     virtual void setIdentityId(const char * identityId);
@@ -132,6 +136,12 @@ class VdfAnswerMessage : public ::omnetpp::cPacket
 
     virtual double getPosTime() const;
     virtual void setPosTime(double posTime);
+
+    virtual bool isCalibration() const;
+    virtual void setIsCalibration(bool isCalibration);
+
+    virtual int getCalibSeq() const;
+    virtual void setCalibSeq(int calibSeq);
 };
 
 inline void doParsimPacking(omnetpp::cCommBuffer *b, const VdfAnswerMessage& obj) {obj.parsimPack(b);}

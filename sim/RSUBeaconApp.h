@@ -26,6 +26,7 @@ public:
 protected:
     virtual void onWSM(veins::BaseFrame1609_4* frame) override;
     virtual void handleFogPuzzle(VdfPuzzleMessage* pmsg);
+    virtual void handleFogCalibPuzzle(VdfPuzzleMessage* pmsg);
     virtual void handleSelfMsg(cMessage* msg) override;
 };
 

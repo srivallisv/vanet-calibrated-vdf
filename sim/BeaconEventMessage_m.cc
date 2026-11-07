@@ -189,6 +189,7 @@ void BeaconEventMessage::copy(const BeaconEventMessage& other)
     this->posTime = other.posTime;
     this->sequenceNumber = other.sequenceNumber;
     this->receptionTime = other.receptionTime;
+    this->senderMacAddress = other.senderMacAddress;
 }
 
 void BeaconEventMessage::parsimPack(omnetpp::cCommBuffer *b) const
@@ -206,6 +207,7 @@ void BeaconEventMessage::parsimPack(omnetpp::cCommBuffer *b) const
     doParsimPacking(b,this->posTime);
     doParsimPacking(b,this->sequenceNumber);
     doParsimPacking(b,this->receptionTime);
+    doParsimPacking(b,this->senderMacAddress);
 }
 
 void BeaconEventMessage::parsimUnpack(omnetpp::cCommBuffer *b)
@@ -223,6 +225,7 @@ void BeaconEventMessage::parsimUnpack(omnetpp::cCommBuffer *b)
     doParsimUnpacking(b,this->posTime);
     doParsimUnpacking(b,this->sequenceNumber);
     doParsimUnpacking(b,this->receptionTime);
+    doParsimUnpacking(b,this->senderMacAddress);
 }
 
 const char * BeaconEventMessage::getIdentityId() const
@@ -345,6 +348,16 @@ void BeaconEventMessage::setReceptionTime(::omnetpp::simtime_t receptionTime)
     this->receptionTime = receptionTime;
 }
 
+long BeaconEventMessage::getSenderMacAddress() const
+{
+    return this->senderMacAddress;
+}
+
+void BeaconEventMessage::setSenderMacAddress(long senderMacAddress)
+{
+    this->senderMacAddress = senderMacAddress;
+}
+
 class BeaconEventMessageDescriptor : public omnetpp::cClassDescriptor
 {
   private:
@@ -362,6 +375,7 @@ class BeaconEventMessageDescriptor : public omnetpp::cClassDescriptor
         FIELD_posTime,
         FIELD_sequenceNumber,
         FIELD_receptionTime,
+        FIELD_senderMacAddress,
     };
   public:
     BeaconEventMessageDescriptor();
@@ -428,7 +442,7 @@ const char *BeaconEventMessageDescriptor::getProperty(const char *propertyName) 
 int BeaconEventMessageDescriptor::getFieldCount() const
 {
     omnetpp::cClassDescriptor *base = getBaseClassDescriptor();
-    return base ? 12+base->getFieldCount() : 12;
+    return base ? 13+base->getFieldCount() : 13;
 }
 
 unsigned int BeaconEventMessageDescriptor::getFieldTypeFlags(int field) const
@@ -452,8 +466,9 @@ unsigned int BeaconEventMessageDescriptor::getFieldTypeFlags(int field) const
         FD_ISEDITABLE,    // FIELD_posTime
         FD_ISEDITABLE,    // FIELD_sequenceNumber
         FD_ISEDITABLE,    // FIELD_receptionTime
+        FD_ISEDITABLE,    // FIELD_senderMacAddress
     };
-    return (field >= 0 && field < 12) ? fieldTypeFlags[field] : 0;
+    return (field >= 0 && field < 13) ? fieldTypeFlags[field] : 0;
 }
 
 const char *BeaconEventMessageDescriptor::getFieldName(int field) const
@@ -477,8 +492,9 @@ const char *BeaconEventMessageDescriptor::getFieldName(int field) const
         "posTime",
         "sequenceNumber",
         "receptionTime",
+        "senderMacAddress",
     };
-    return (field >= 0 && field < 12) ? fieldNames[field] : nullptr;
+    return (field >= 0 && field < 13) ? fieldNames[field] : nullptr;
 }
 
 int BeaconEventMessageDescriptor::findField(const char *fieldName) const
@@ -497,6 +513,7 @@ int BeaconEventMessageDescriptor::findField(const char *fieldName) const
     if (strcmp(fieldName, "posTime") == 0) return baseIndex + 9;
     if (strcmp(fieldName, "sequenceNumber") == 0) return baseIndex + 10;
     if (strcmp(fieldName, "receptionTime") == 0) return baseIndex + 11;
+    if (strcmp(fieldName, "senderMacAddress") == 0) return baseIndex + 12;
     return base ? base->findField(fieldName) : -1;
 }
 
@@ -521,8 +538,9 @@ const char *BeaconEventMessageDescriptor::getFieldTypeString(int field) const
         "double",    // FIELD_posTime
         "int",    // FIELD_sequenceNumber
         "omnetpp::simtime_t",    // FIELD_receptionTime
+        "long",    // FIELD_senderMacAddress
     };
-    return (field >= 0 && field < 12) ? fieldTypeStrings[field] : nullptr;
+    return (field >= 0 && field < 13) ? fieldTypeStrings[field] : nullptr;
 }
 
 const char **BeaconEventMessageDescriptor::getFieldPropertyNames(int field) const
@@ -617,6 +635,7 @@ std::string BeaconEventMessageDescriptor::getFieldValueAsString(omnetpp::any_ptr
         case FIELD_posTime: return double2string(pp->getPosTime());
         case FIELD_sequenceNumber: return long2string(pp->getSequenceNumber());
         case FIELD_receptionTime: return simtime2string(pp->getReceptionTime());
+        case FIELD_senderMacAddress: return long2string(pp->getSenderMacAddress());
         default: return "";
     }
 }
@@ -645,6 +664,7 @@ void BeaconEventMessageDescriptor::setFieldValueAsString(omnetpp::any_ptr object
         case FIELD_posTime: pp->setPosTime(string2double(value)); break;
         case FIELD_sequenceNumber: pp->setSequenceNumber(string2long(value)); break;
         case FIELD_receptionTime: pp->setReceptionTime(string2simtime(value)); break;
+        case FIELD_senderMacAddress: pp->setSenderMacAddress(string2long(value)); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'BeaconEventMessage'", field);
     }
 }
@@ -671,6 +691,7 @@ omnetpp::cValue BeaconEventMessageDescriptor::getFieldValue(omnetpp::any_ptr obj
         case FIELD_posTime: return pp->getPosTime();
         case FIELD_sequenceNumber: return pp->getSequenceNumber();
         case FIELD_receptionTime: return pp->getReceptionTime().dbl();
+        case FIELD_senderMacAddress: return (omnetpp::intval_t)(pp->getSenderMacAddress());
         default: throw omnetpp::cRuntimeError("Cannot return field %d of class 'BeaconEventMessage' as cValue -- field index out of range?", field);
     }
 }
@@ -699,6 +720,7 @@ void BeaconEventMessageDescriptor::setFieldValue(omnetpp::any_ptr object, int fi
         case FIELD_posTime: pp->setPosTime(value.doubleValue()); break;
         case FIELD_sequenceNumber: pp->setSequenceNumber(omnetpp::checked_int_cast<int>(value.intValue())); break;
         case FIELD_receptionTime: pp->setReceptionTime(value.doubleValue()); break;
+        case FIELD_senderMacAddress: pp->setSenderMacAddress(omnetpp::checked_int_cast<long>(value.intValue())); break;
         default: throw omnetpp::cRuntimeError("Cannot set field %d of class 'BeaconEventMessage'", field);
     }
 }

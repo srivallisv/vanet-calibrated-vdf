@@ -43,6 +43,7 @@ namespace vanet_c1c2 {
  *     double posTime;
  *     int sequenceNumber;
  *     simtime_t receptionTime;
+ *     long senderMacAddress = -1;
  * }
  * </pre>
  */
@@ -61,6 +62,7 @@ class BeaconEventMessage : public ::omnetpp::cPacket
     double posTime = 0;
     int sequenceNumber = 0;
     ::omnetpp::simtime_t receptionTime = SIMTIME_ZERO;
+    long senderMacAddress = -1;
 
   private:
     void copy(const BeaconEventMessage& other);
@@ -112,6 +114,9 @@ class BeaconEventMessage : public ::omnetpp::cPacket
 
     virtual ::omnetpp::simtime_t getReceptionTime() const;
     virtual void setReceptionTime(::omnetpp::simtime_t receptionTime);
+
+    virtual long getSenderMacAddress() const;
+    virtual void setSenderMacAddress(long senderMacAddress);
 };
 
 inline void doParsimPacking(omnetpp::cCommBuffer *b, const BeaconEventMessage& obj) {obj.parsimPack(b);}
