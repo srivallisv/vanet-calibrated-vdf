@@ -153,6 +153,21 @@ def run_sim(
         time.sleep(2.0)
 
         # 6. Run opp_run headless
+        from src.config_loader import load_config
+        cfg = load_config()
+        vdf_cfg = cfg.get("vdf", {})
+        dither_enabled = vdf_cfg.get("dither_enabled", True)
+        dither_range = float(vdf_cfg.get("dither_range", 0.20))
+        # Optional override for sensitivity runs (F7.4c dither sweep); recorded in run_settings.json
+        if os.environ.get("VANET_DITHER_RANGE"):
+            dither_range = float(os.environ["VANET_DITHER_RANGE"])
+        dither_str = "true" if dither_enabled else "false"
+        import json as _json
+        with open(log_dir / "run_settings.json", "w", encoding="utf-8") as _f:
+            _json.dump({"run_id": run_id, "seed": seed, "N": n, "rho": rho, "mix": mix, "scenario": scenario,
+                        "dither_enabled": bool(dither_enabled), "dither_range": dither_range,
+                        "started_unix": time.time()}, _f, indent=2)
+
         log_dir_posix = str(log_dir).replace("\\", "/")
         opp_cmd = (
             f"cd /d/VANET_Journal/sim && "
@@ -163,7 +178,11 @@ def run_sim(
             f"--result-dir={log_dir_posix} "
             f"--output-scalar-file=stats.sca "
             f"--*.fog.logDir='\"{log_dir_posix}\"' "
+            f"--*.fog.ditherEnabled={dither_str} "
+            f"--*.fog.ditherRange={dither_range} "
             f"--*.node[*].appl.logDir='\"{log_dir_posix}\"' "
+            f"--*.node[*].appl.ditherEnabled={dither_str} "
+            f"--*.node[*].appl.ditherRange={dither_range} "
             f"--*.manager.port={port}"
         )
 
@@ -251,3 +270,4 @@ if __name__ == "__main__":
     )
     print(f"Run {res['run_id']} finished in {res['elapsed_seconds']:.2f} s with code {res['returncode']}")
     print(f"Outputs: beacons={res['beacons_exist']}, true_pos={res['true_pos_exist']}, lq={res['lq_exist']}")
+    sys.exit(0 if res.get("returncode") == 0 else 1)

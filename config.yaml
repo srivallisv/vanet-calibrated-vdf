@@ -118,6 +118,9 @@ vdf:
   active_method: CAL
   no_response_rule: R2
   round_correction: false
+  dither_enabled: true
+  dither_range: 0.20
+  cal_net_noise: false
   weight_density: 0.45
   weight_threat: 0.35
   weight_speed: 0.2

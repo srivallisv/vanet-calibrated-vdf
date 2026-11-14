@@ -1,6 +1,6 @@
 # Phase 1C Environment Check and Integration Report
 
-- **Execution Timestamp:** 2026-11-06 18.53.52 +05:30
+- **Execution Timestamp:** 2026-11-13 19.59.00 +05:30
 - **Host OS:** Windows 11 Home (64-bit)
 - **Workspace:** D:\VANET_Journal
 - **SUMO_HOME:** D:\VANET_Journal\tools\sumo-1.20.0
@@ -51,7 +51,7 @@ Starting `veins_launchd` on port 9999 and executing `tools\veins-5.3.1\examples\
 ```
 [Phase 1C Tests 4 & 5] Starting veins_launchd...
 [Test 4] Running Veins example (Run 1)...
-Run 1 completed in 12.82 s with return code 0
+Run 1 completed in 9.92 s with return code 0
 
 --- TEST 4 VERIFICATION ---
   TraCI connection opened: True
@@ -59,11 +59,11 @@ Run 1 completed in 12.82 s with return code 0
   TraCI API Version: 21
   No TraCI version error: True
   Vehicles inserted & simulated: True
-  Results generated (.sca: 588519 bytes, .vec: 983001 bytes): True
+  Results generated (.sca: 588517 bytes, .vec: 982999 bytes): True
 Test 4 Result: PASS
 
 [Test 5] Running Veins example (Run 2) for repeatability check...
-Run 2 completed in 12.11 s with return code 0
+Run 2 completed in 7.01 s with return code 0
 
 --- TEST 5 VERIFICATION ---
   Total scalar entries: 2238
@@ -78,7 +78,7 @@ Stopping veins_launchd...
 ## Test 5: Deterministic Repeatability Check
 
 Comparison between Run 1 (.sca) and Run 2 (.sca) produced by identical default seed.
-- Run 1 .sca size: 588519 bytes
+- Run 1 .sca size: 588517 bytes
 - Run 2 .sca size: 588519 bytes
 - Exact scalar value match: 2238 / 2238 (100% identical)
 **Result:** PASS - Complete deterministic scalar reproducibility verified.
@@ -120,11 +120,11 @@ At D:\VANET_Journal\scripts\check_env.ps1:189 char:13
     + CategoryInfo          : NotSpecified: (WARNING: All lo...itten to STDERR:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-I0000 00:00:1793971468.730362    5480 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+I0000 00:00:1794580171.867676   20232 port.cc:153] oneDNN custom operations are on. You may see slightly different 
 numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
 environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1793971471.927671    5480 port.cc:153] oneDNN custom operations are on. You may see slightly different 
+I0000 00:00:1794580173.982628   20232 port.cc:153] oneDNN custom operations are on. You may see slightly different 
 numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the 
 environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 Imports successful:
@@ -204,15 +204,15 @@ All parameter count checks PASSED!
 
 Benchmarking one 2048-bit VDF squaring time and measuring repeat spread across iterations.
 ```
-t_dev (microseconds per squaring): 8.39
-repeat spread (max-min)/median: 0.08
+t_dev (microseconds per squaring): 7.76
+repeat spread (max-min)/median: 0.073
 Benchmark saved to docs\benchmark_my-laptop.txt
 PASS: Repeat spread < 10%
 ```
 - Saved benchmark to docs/benchmark_my-laptop.txt:
 ```
-t_dev (microseconds per squaring): 8.39
-repeat spread (max-min)/median: 0.08
+t_dev (microseconds per squaring): 7.76
+repeat spread (max-min)/median: 0.073
 ```
 **Result:** PASS - Repeat spread is below 10 percent.
 

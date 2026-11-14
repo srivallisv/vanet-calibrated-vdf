@@ -1,0 +1,25 @@
+{
+  "run_id": "s01_n150_r20_m0_aMIX_pMIX",
+  "state": "before_dithering",
+  "n_rounds": 177,
+  "total_valid_answers": 7688,
+  "spread_finish_times": {
+    "p50_s": 0.10460000000000491,
+    "mean_s": 0.10905367231638335,
+    "min_s": 0.0,
+    "max_s": 0.2826000000000022
+  },
+  "round_median_R": {
+    "p50_ms": 10.144,
+    "mean_ms": 14.99930790960452,
+    "max_ms": 64.375
+  },
+  "overall_R": {
+    "p50_ms": 11.8975,
+    "p90_ms": 75.9766,
+    "p99_ms": 137.57020000000003,
+    "max_ms": 248.363
+  },
+  "corr_count_D_FIX": 0.2198584338506529,
+  "corr_count_D_CAL": 0.1873989587534454
+}

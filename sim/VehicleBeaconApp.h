@@ -5,6 +5,7 @@
 #include "BeaconMessage_m.h"
 #include "VdfPuzzleMessage_m.h"
 #include "VdfAnswerMessage_m.h"
+#include "VdfDither.h"
 #include <deque>
 #include <map>
 #include <set>
@@ -49,6 +50,8 @@ protected:
     std::string logDir;
     double tRef;
     double sigmaL;
+    bool ditherEnabled;
+    double ditherRange;
 
     bool hasPosition;
     simtime_t lastPosTime;

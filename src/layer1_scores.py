@@ -213,6 +213,8 @@ def run_layer1_pipeline(
 
     vdf_cfg = cfg.get("vdf", {}) if cfg else {}
     round_corr = bool(vdf_cfg.get("round_correction", False))
+    cal_net_noise = bool(vdf_cfg.get("cal_net_noise", False))
+    sigma_net_rel = float(calibration_constants.get("sigma_net_rel", 0.0))
 
     df_scored_vdf = score_vdf_dataset(
         df_vdf,
@@ -222,6 +224,8 @@ def run_layer1_pipeline(
         sigma_fleet=sigma_fleet,
         rule=vdf_rule,
         round_correction=round_corr,
+        cal_net_noise=cal_net_noise,
+        sigma_net_rel=sigma_net_rel,
     )
 
     if vdf_persistence_n > 1:

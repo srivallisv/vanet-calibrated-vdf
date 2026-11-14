@@ -56,6 +56,27 @@ def save_calibration_constants(constants: Dict[str, float], path: Optional[Path]
         json.dump(constants, f, indent=2)
 
 
+def compute_dither_offset(puzzle_id: int, rsu_id: int, identity_id: str, dither_range: float = 0.20) -> float:
+    """Deterministically compute dither offset d_i in [-dither_range, +dither_range].
+    Uses 64-bit FNV-1a hash matching sim/VdfDither.h exactly.
+    """
+    key = f"{puzzle_id}:{rsu_id}:{identity_id}".encode("utf-8")
+    h = 14695981039346656037
+    fnv_prime = 1099511628211
+    mask64 = 0xFFFFFFFFFFFFFFFF
+    for b in key:
+        h = ((h ^ b) * fnv_prime) & mask64
+    rem = h % 1000000
+    u = rem / 1000000.0
+    return -dither_range + (2.0 * dither_range * u)
+
+
+def compute_dithered_difficulty(base_t: int, puzzle_id: int, rsu_id: int, identity_id: str, dither_range: float = 0.20) -> int:
+    """Compute integer dithered difficulty T_i = round(base_t * (1 + d_i))."""
+    d_i = compute_dither_offset(puzzle_id, rsu_id, identity_id, dither_range)
+    return int(round(base_t * (1.0 + d_i)))
+
+
 def compute_expected_time(
     method: str,
     T: float,
@@ -93,10 +114,15 @@ def compute_tolerance(
     sigma_fleet: float,
     prof_sigma_rel: Optional[float] = None,
     profile_ok: int = 1,
+    cal_net_noise: bool = False,
+    sigma_net_rel: float = 0.0,
 ) -> float:
-    """Compute tolerance delta under the specified method (E14 & Note 2)."""
+    """Compute tolerance delta under the specified method (E14, Note 2 & Decision D7.8)."""
     if method == "CAL" and profile_ok == 1 and prof_sigma_rel is not None and prof_sigma_rel > 0.0:
-        sigma_rel = prof_sigma_rel
+        if cal_net_noise and sigma_net_rel > 0.0:
+            sigma_rel = float(np.sqrt(prof_sigma_rel**2 + sigma_net_rel**2))
+        else:
+            sigma_rel = prof_sigma_rel
     else:
         sigma_rel = sigma_fleet
     return max(delta_0, z_tol * sigma_rel)
@@ -113,6 +139,8 @@ def score_vdf_dataset(
     epsilon: float = 1.0e-06,
     rule: str = "Rule_R2",
     round_correction: bool = False,
+    cal_net_noise: bool = False,
+    sigma_net_rel: float = 0.0,
 ) -> pd.DataFrame:
     """Score all puzzle events in df_vdf under the 4 methods and specified no_response rule.
 
@@ -201,6 +229,8 @@ def score_vdf_dataset(
                 m, delta_0, z_tol, sigma_fleet,
                 prof_sigma_rel=psig,
                 profile_ok=pok,
+                cal_net_noise=cal_net_noise,
+                sigma_net_rel=sigma_net_rel,
             )
             raw_tes.append(te)
             deltas.append(delta)

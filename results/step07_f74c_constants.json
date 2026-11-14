@@ -1,0 +1,15 @@
+{
+  "clean_run_id": "s01_n150_r00_m0_aS0_p000",
+  "sigma_fleet_clipped": false,
+  "sigma_fleet_in_expected_range": true,
+  "t_ref": 7.2635e-06,
+  "r_ref": 0.006511,
+  "sigma_fleet": 0.12448445737223594,
+  "delta_fleet": 0.2489689147444719,
+  "sigma_net_rel": 0.05005668854518376,
+  "raw_std_D": 0.2613127505250769,
+  "p50_D": 0.13036854227934305,
+  "p90_D": 0.5794781470696393,
+  "p99_D": 1.2089866848789348,
+  "max_D": 2.035434327442911
+}

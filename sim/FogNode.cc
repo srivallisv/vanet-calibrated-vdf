@@ -62,6 +62,8 @@ void FogNode::initialize()
     recalibrationPeriod = par("recalibrationPeriod").doubleValue();
     gammaP = par("gammaP").doubleValue();
     driftLimit = par("driftLimit").doubleValue();
+    ditherEnabled = hasPar("ditherEnabled") ? par("ditherEnabled").boolValue() : true;
+    ditherRange = hasPar("ditherRange") ? par("ditherRange").doubleValue() : 0.20;
 
     // Extract runId from logDir (e.g., "logs/s01_n150_r20_m1_aMIX_pMIX" -> "s01_n150_r20_m1_aMIX_pMIX")
     runId = logDir;
@@ -1050,6 +1052,11 @@ void FogNode::handlePuzzleTimeout(int puzzleId)
         else if (devClass == "L") c_v = 1;
         double kappa = std::max(1.0, static_cast<double>(k) / static_cast<double>(c_v));
 
+        int Ti = ap.difficultyT;
+        if (ditherEnabled) {
+            Ti = computeDitheredDifficulty(ap.difficultyT, ap.puzzleId, rsu, id, ditherRange);
+        }
+
         if (vdfLog.is_open()) {
             vdfLog << runId << ","
                    << ap.puzzleId << ","
@@ -1058,7 +1065,7 @@ void FogNode::handlePuzzleTimeout(int puzzleId)
                    << bEntry->physId << ","
                    << std::fixed << std::setprecision(4) << t_send << ","
                    << std::fixed << std::setprecision(4) << (t_send + timeoutDuration) << ","
-                   << ap.difficultyT << ","
+                   << Ti << ","
                    << "NaN" << "," // Ta
                    << "NaN" << "," // C
                    << "NaN" << "," // R

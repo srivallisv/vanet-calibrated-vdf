@@ -4,6 +4,7 @@
 #include "BeaconEventMessage_m.h"
 #include "VdfPuzzleMessage_m.h"
 #include "VdfAnswerEventMessage_m.h"
+#include "VdfDither.h"
 #include <fstream>
 #include <string>
 #include <map>
@@ -129,6 +130,8 @@ protected:
     double recalibrationPeriod;
     double gammaP;
     double driftLimit;
+    bool ditherEnabled;
+    double ditherRange;
 
     int nextPuzzleId;
     cMessage* rsuPuzzleTimers[3];

@@ -69,6 +69,8 @@ void VehicleBeaconApp::initialize(int stage)
         tRef = par("tRef").doubleValue();
         sigmaL = par("sigmaL").doubleValue();
         sigmaStep = hasPar("sybilStepSigma") ? par("sybilStepSigma").doubleValue() : 1.0;
+        ditherEnabled = hasPar("ditherEnabled") ? par("ditherEnabled").boolValue() : true;
+        ditherRange = hasPar("ditherRange") ? par("ditherRange").doubleValue() : 0.20;
         hasPosition = false;
         lastPosTime = 0.0;
         isCalibrating = false;
@@ -493,28 +495,35 @@ void VehicleBeaconApp::solveVdfPuzzle(VdfPuzzleMessage* pmsg)
     double kappa = std::max(1.0, static_cast<double>(k_conc) / static_cast<double>(c_v));
     double s_v = attackConfig.trueSpeedFactor;
     if (s_v <= 0.0) s_v = 1.0;
-    int T = pmsg->getDifficultyT();
+    int baseT = pmsg->getDifficultyT();
+    int puzzleId = pmsg->getPuzzleId();
+    int rsuId = pmsg->getRsuId();
 
     for (int j = 0; j < k; ++j) {
         std::string identityId = (j < static_cast<int>(attackConfig.identities.size()))
                                  ? attackConfig.identities[j]
                                  : (physId + "_" + std::to_string(j));
 
+        int Ti = baseT;
+        if (ditherEnabled) {
+            Ti = computeDitheredDifficulty(baseT, puzzleId, rsuId, identityId, ditherRange);
+        }
+
         // Equation E4: u_i = exp(Z_i), Z_i ~ Normal(0, sigmaL^2)
         double Z = normal(0.0, sigmaL);
         double u = std::exp(Z);
 
-        // Equation E6: C_i = kappa * u * (t_ref / s_v) * T
-        double C = kappa * u * (tRef / s_v) * static_cast<double>(T);
+        // Equation E6: C_i = kappa * u * (t_ref / s_v) * Ti
+        double C = kappa * u * (tRef / s_v) * static_cast<double>(Ti);
 
         VdfAnswerMessage* ans = new VdfAnswerMessage("VDF_ANSWER");
-        ans->setPuzzleId(pmsg->getPuzzleId());
-        ans->setRsuId(pmsg->getRsuId());
+        ans->setPuzzleId(puzzleId);
+        ans->setRsuId(rsuId);
         ans->setRsuMacAddress(pmsg->getRsuMacAddress());
         ans->setIdentityId(identityId.c_str());
         ans->setPhysId(physId.c_str());
         ans->setSendTime(pmsg->getSendTime());
-        ans->setDifficultyT(T);
+        ans->setDifficultyT(Ti);
         ans->setComputeTimeC(C);
         ans->setKConc(k_conc);
         ans->setKappa(kappa);

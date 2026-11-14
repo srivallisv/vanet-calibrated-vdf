@@ -11,6 +11,8 @@ simple FogNode
         double recalibrationPeriod @unit(s) = default(300.0s);
         double gammaP = default(0.3);
         double driftLimit = default(0.5);
+        bool ditherEnabled = default(true);
+        double ditherRange = default(0.20);
         @class(FogNode);
         @display("i=device/server");
     gates:
