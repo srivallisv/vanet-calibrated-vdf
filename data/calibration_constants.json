@@ -1,12 +1,17 @@
 {
   "clean_run_id": "s01_n150_r00_m0_aS0_p000",
+  "sigma_fleet_clipped": false,
+  "sigma_fleet_in_expected_range": true,
   "t_ref": 7.2635e-06,
-  "r_ref": 0.009105,
-  "sigma_fleet": 0.13,
-  "delta_fleet": 0.26,
-  "raw_std_D": 0.25881970033792706,
-  "p50_D": 0.18525363440796808,
-  "p90_D": 0.6276177663389164,
-  "p99_D": 1.1908314625671395,
-  "max_D": 1.996211361682358
+  "r_ref": 0.005183,
+  "sigma_fleet": 0.08750848346441331,
+  "delta_fleet": 0.17501696692882662,
+  "sigma_net_rel": 0.04361668236085296,
+  "raw_std_D": 0.1928802262166306,
+  "p50_D": 0.09479767873061246,
+  "p90_D": 0.2805102268181229,
+  "p99_D": 1.0615942863014152,
+  "max_D": 2.108784147983787,
+  "dither_range": 0.5,
+  "source": "results/step07_f74c_constants_d50.json (clean run renamed from s01_n150_r00_m0_aS0_p000_d50)"
 }

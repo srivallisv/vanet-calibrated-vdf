@@ -1,5 +1,15 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
+> **Update 2026-11-14 (resumed, work now done directly by Claude via job files):**
+> - Open issue **F7.4 is RESOLVED** by difficulty dithering, `vdf.dither_range: 0.50` (decision **D7.7**). Mix-0 genuine flag rate FIX 2.43% / CAL 2.31% (was 12.34% / 22.19%). Network-noise term D7.8 tested, not adopted. See `results/step07_f74c_recheck_d50.json`.
+> - The official seed-1 runs (standard run ids) are now the dither-0.50 runs; the 0.20 and 0.35 runs keep suffixes `_d20` / `_d35`. `data/calibration_constants.json` is recomputed from the dither-0.50 clean run (σ_fleet 0.0875, unclipped; see F7.7 for the earlier clipping).
+> - New way of working: Claude writes `jobs\NN_*.cmd`; the user double-clicks it; Claude reads logs/results directly. Status files: `jobs\NN_*.status`.
+> - **Next step: Step 8** (data packets, greedy forwarding, black-hole dropping, overhearing).
+> - Correct run command (the old commands in section 4 used non-existent flags):
+>   `.venv\Scripts\python.exe scripts\run_simulation.py --seed 1 --N 150 --rho 0.20 --scenario mixed --mix Mix-1 --run-id s01_n150_r20_m1_aMIX_pMIX`
+>   (clean run: `--rho 0 --scenario S0 --mix Mix-0 --p 0 --run-id s01_n150_r00_m0_aS0_p000`).
+
+
 **Status:** Project paused after **Step 7 Follow-Up (Open Issue F7.4 Investigation & Reconciliation)**.
 **Date of Pause:** 2026-11-07
 **Resume Target:** After 16 November 2026.

@@ -69,8 +69,8 @@ def step5_calibration(data):
         out[c] = {"n": int(len(e)),
                   "median_abs_err_pct": float(e.abs().median() * 100.0) if len(e) else None,
                   "mean_err_pct": float(e.mean() * 100.0) if len(e) else None}
-    out["pass"] = all(out[c]["median_abs_err_pct"] is not None and out[c]["median_abs_err_pct"] <= 20.0
-                      and abs(out[c]["mean_err_pct"]) <= 5.0 for c in ["H", "M", "L"])
+    present = [c for c in ["H", "M", "L"] if out[c]["n"] > 0]  # Mix-0 has class H only
+    out["pass"] = all(out[c]["median_abs_err_pct"] <= 20.0 and abs(out[c]["mean_err_pct"]) <= 5.0 for c in present)
     return out
 
 
