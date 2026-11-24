@@ -15,6 +15,17 @@ simple VehicleBeaconApp extends DemoBaseApplLayer
         double sybilStepSigma = default(1.0);
         bool ditherEnabled = default(true);
         double ditherRange = default(0.20);
+        // Step 8: data traffic and forwarding (values passed from config.yaml black_hole section)
+        bool dataEnabled = default(true);
+        double dataInterval @unit(s) = default(2s);
+        int dataSizeBytes = default(512);
+        double destChangeInterval @unit(s) = default(30s);
+        double destMinDistance = default(300.0);
+        double tauFw @unit(s) = default(0.3s);
+        int hopCap = default(15);
+        double dataStartDelay @unit(s) = default(10s);
+        double neighbourFreshness @unit(s) = default(3s);
+        dataUserPriority = default(1);
         @class(VehicleBeaconApp);
         @display("i=block/app");
 }

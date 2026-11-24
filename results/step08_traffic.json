@@ -1,0 +1,478 @@
+{
+  "s01_n150_r00_m0_aS0_p000": {
+    "run_id": "s01_n150_r00_m0_aS0_p000",
+    "total_packets": 150,
+    "accounting": {
+      "sum": 150,
+      "match": true,
+      "delivered": 8,
+      "dropped_intentional": 0,
+      "lost_channel": 77,
+      "hop_cap": 0,
+      "no_route": 56,
+      "in_flight": 9
+    },
+    "pdr": 0.05673758865248227,
+    "attacker_p1_drop": {
+      "total_rx": 0,
+      "dropped": 0,
+      "rate": 1.0,
+      "pass": true
+    },
+    "dropper_by_p": {
+      "p_0.0": {
+        "configured_p": 0.0,
+        "total_rx": 16356,
+        "dropped": 0,
+        "observed_drop_rate": 0.0
+      }
+    },
+    "honest_forwarding": {
+      "total_hops": 43641,
+      "overall_rate": 0.1888591003872505,
+      "below_1": true,
+      "lq_monotonic": false,
+      "by_lq_bin": {
+        "0.0-0.2": {
+          "count": 1520,
+          "observed_fw_rate": 0.21447368421052632
+        },
+        "0.2-0.4": {
+          "count": 3456,
+          "observed_fw_rate": 0.1579861111111111
+        },
+        "0.4-0.6": {
+          "count": 8512,
+          "observed_fw_rate": 0.16130169172932332
+        },
+        "0.6-0.8": {
+          "count": 11135,
+          "observed_fw_rate": 0.17557251908396945
+        },
+        "0.8-1.0": {
+          "count": 19018,
+          "observed_fw_rate": 0.21253549269113473
+        }
+      }
+    },
+    "honest_never_drop": {
+      "honest_rx_count": 21574,
+      "honest_drops": 0,
+      "pass": true
+    },
+    "sybil_attraction": {
+      "total_hops": 51300,
+      "total_ids": 794,
+      "s2_id_share": 0.0,
+      "s2_hop_share": 0.0,
+      "s3_id_share": 0.0,
+      "s3_hop_share": 0.0,
+      "s3_attraction_ratio": null
+    },
+    "delivered_hops": {
+      "mean": 3.0,
+      "median": 3.0,
+      "min": 2,
+      "max": 4,
+      "std": 0.7559289460184544
+    },
+    "hop_delay": {
+      "mean_s": 0.0006510555690366416,
+      "median_s": 0.0006,
+      "p90_s": 0.0008,
+      "p95_s": 0.0008
+    },
+    "hops_no_gt": {
+      "columns": [
+        "packet_id",
+        "t_send",
+        "sender_identity",
+        "sender_phys",
+        "next_hop_identity",
+        "lq",
+        "forwarded",
+        "is_dest",
+        "hop_index",
+        "hop_delay_s",
+        "t_observed"
+      ],
+      "forbidden_found": [],
+      "pass": true
+    }
+  },
+  "s01_n150_r20_m0_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m0_aMIX_pMIX",
+    "total_packets": 150,
+    "accounting": {
+      "sum": 150,
+      "match": true,
+      "delivered": 12,
+      "dropped_intentional": 16,
+      "lost_channel": 73,
+      "hop_cap": 0,
+      "no_route": 47,
+      "in_flight": 2
+    },
+    "pdr": 0.08108108108108109,
+    "attacker_p1_drop": {
+      "total_rx": 1034,
+      "dropped": 1034,
+      "rate": 1.0,
+      "pass": true
+    },
+    "dropper_by_p": {
+      "p_0.0": {
+        "configured_p": 0.0,
+        "total_rx": 11961,
+        "dropped": 0,
+        "observed_drop_rate": 0.0
+      },
+      "p_0.3": {
+        "configured_p": 0.3,
+        "total_rx": 850,
+        "dropped": 248,
+        "observed_drop_rate": 0.2917647058823529
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "total_rx": 505,
+        "dropped": 258,
+        "observed_drop_rate": 0.5108910891089109
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "total_rx": 1381,
+        "dropped": 962,
+        "observed_drop_rate": 0.6965966690803765
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "total_rx": 1034,
+        "dropped": 1034,
+        "observed_drop_rate": 1.0
+      }
+    },
+    "honest_forwarding": {
+      "total_hops": 28356,
+      "overall_rate": 0.1875440823811539,
+      "below_1": true,
+      "lq_monotonic": false,
+      "by_lq_bin": {
+        "0.0-0.2": {
+          "count": 930,
+          "observed_fw_rate": 0.16881720430107527
+        },
+        "0.2-0.4": {
+          "count": 2236,
+          "observed_fw_rate": 0.17262969588550983
+        },
+        "0.4-0.6": {
+          "count": 5215,
+          "observed_fw_rate": 0.1511025886864813
+        },
+        "0.6-0.8": {
+          "count": 7186,
+          "observed_fw_rate": 0.16782632897300306
+        },
+        "0.8-1.0": {
+          "count": 12789,
+          "observed_fw_rate": 0.21745249824067558
+        }
+      }
+    },
+    "honest_never_drop": {
+      "honest_rx_count": 13979,
+      "honest_drops": 0,
+      "pass": true
+    },
+    "sybil_attraction": {
+      "total_hops": 48176,
+      "total_ids": 1067,
+      "s2_id_share": 0.03561387066541706,
+      "s2_hop_share": 0.041846562603786115,
+      "s3_id_share": 0.25585754451733833,
+      "s3_hop_share": 0.18465626037861177,
+      "s3_attraction_ratio": 0.7217151275603617
+    },
+    "delivered_hops": {
+      "mean": 2.4166666666666665,
+      "median": 2.0,
+      "min": 2,
+      "max": 3,
+      "std": 0.5149286505444373
+    },
+    "hop_delay": {
+      "mean_s": 0.0006468605518269947,
+      "median_s": 0.0006,
+      "p90_s": 0.0008,
+      "p95_s": 0.0008
+    },
+    "hops_no_gt": {
+      "columns": [
+        "packet_id",
+        "t_send",
+        "sender_identity",
+        "sender_phys",
+        "next_hop_identity",
+        "lq",
+        "forwarded",
+        "is_dest",
+        "hop_index",
+        "hop_delay_s",
+        "t_observed"
+      ],
+      "forbidden_found": [],
+      "pass": true
+    }
+  },
+  "s01_n150_r20_m1_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m1_aMIX_pMIX",
+    "total_packets": 152,
+    "accounting": {
+      "sum": 152,
+      "match": true,
+      "delivered": 6,
+      "dropped_intentional": 15,
+      "lost_channel": 74,
+      "hop_cap": 0,
+      "no_route": 46,
+      "in_flight": 11
+    },
+    "pdr": 0.0425531914893617,
+    "attacker_p1_drop": {
+      "total_rx": 1117,
+      "dropped": 1117,
+      "rate": 1.0,
+      "pass": true
+    },
+    "dropper_by_p": {
+      "p_0.0": {
+        "configured_p": 0.0,
+        "total_rx": 11698,
+        "dropped": 0,
+        "observed_drop_rate": 0.0
+      },
+      "p_0.3": {
+        "configured_p": 0.3,
+        "total_rx": 752,
+        "dropped": 225,
+        "observed_drop_rate": 0.2992021276595745
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "total_rx": 576,
+        "dropped": 298,
+        "observed_drop_rate": 0.5173611111111112
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "total_rx": 1450,
+        "dropped": 1003,
+        "observed_drop_rate": 0.6917241379310345
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "total_rx": 1117,
+        "dropped": 1117,
+        "observed_drop_rate": 1.0
+      }
+    },
+    "honest_forwarding": {
+      "total_hops": 28418,
+      "overall_rate": 0.1857977338306707,
+      "below_1": true,
+      "lq_monotonic": false,
+      "by_lq_bin": {
+        "0.0-0.2": {
+          "count": 939,
+          "observed_fw_rate": 0.1853035143769968
+        },
+        "0.2-0.4": {
+          "count": 2189,
+          "observed_fw_rate": 0.15806304248515304
+        },
+        "0.4-0.6": {
+          "count": 5421,
+          "observed_fw_rate": 0.16528315808891347
+        },
+        "0.6-0.8": {
+          "count": 7130,
+          "observed_fw_rate": 0.17068723702664795
+        },
+        "0.8-1.0": {
+          "count": 12739,
+          "observed_fw_rate": 0.20778711044822984
+        }
+      }
+    },
+    "honest_never_drop": {
+      "honest_rx_count": 13574,
+      "honest_drops": 0,
+      "pass": true
+    },
+    "sybil_attraction": {
+      "total_hops": 47923,
+      "total_ids": 1067,
+      "s2_id_share": 0.03561387066541706,
+      "s2_hop_share": 0.043799428249483546,
+      "s3_id_share": 0.25585754451733833,
+      "s3_hop_share": 0.18790559856436367,
+      "s3_attraction_ratio": 0.7344149218614507
+    },
+    "delivered_hops": {
+      "mean": 2.1666666666666665,
+      "median": 2.0,
+      "min": 2,
+      "max": 3,
+      "std": 0.40824829046386296
+    },
+    "hop_delay": {
+      "mean_s": 0.000648722239123821,
+      "median_s": 0.0006,
+      "p90_s": 0.0008,
+      "p95_s": 0.0008
+    },
+    "hops_no_gt": {
+      "columns": [
+        "packet_id",
+        "t_send",
+        "sender_identity",
+        "sender_phys",
+        "next_hop_identity",
+        "lq",
+        "forwarded",
+        "is_dest",
+        "hop_index",
+        "hop_delay_s",
+        "t_observed"
+      ],
+      "forbidden_found": [],
+      "pass": true
+    }
+  },
+  "s01_n150_r20_m2_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m2_aMIX_pMIX",
+    "total_packets": 155,
+    "accounting": {
+      "sum": 155,
+      "match": true,
+      "delivered": 3,
+      "dropped_intentional": 24,
+      "lost_channel": 70,
+      "hop_cap": 0,
+      "no_route": 45,
+      "in_flight": 13
+    },
+    "pdr": 0.02112676056338028,
+    "attacker_p1_drop": {
+      "total_rx": 1041,
+      "dropped": 1041,
+      "rate": 1.0,
+      "pass": true
+    },
+    "dropper_by_p": {
+      "p_0.0": {
+        "configured_p": 0.0,
+        "total_rx": 12084,
+        "dropped": 0,
+        "observed_drop_rate": 0.0
+      },
+      "p_0.3": {
+        "configured_p": 0.3,
+        "total_rx": 790,
+        "dropped": 242,
+        "observed_drop_rate": 0.30632911392405066
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "total_rx": 581,
+        "dropped": 287,
+        "observed_drop_rate": 0.4939759036144578
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "total_rx": 1319,
+        "dropped": 905,
+        "observed_drop_rate": 0.686125852918878
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "total_rx": 1041,
+        "dropped": 1041,
+        "observed_drop_rate": 1.0
+      }
+    },
+    "honest_forwarding": {
+      "total_hops": 28611,
+      "overall_rate": 0.1897172416203558,
+      "below_1": true,
+      "lq_monotonic": false,
+      "by_lq_bin": {
+        "0.0-0.2": {
+          "count": 1007,
+          "observed_fw_rate": 0.18967229394240318
+        },
+        "0.2-0.4": {
+          "count": 2137,
+          "observed_fw_rate": 0.16565278427702387
+        },
+        "0.4-0.6": {
+          "count": 5154,
+          "observed_fw_rate": 0.1612339930151339
+        },
+        "0.6-0.8": {
+          "count": 7231,
+          "observed_fw_rate": 0.1727285299405338
+        },
+        "0.8-1.0": {
+          "count": 13082,
+          "observed_fw_rate": 0.2142638740253784
+        }
+      }
+    },
+    "honest_never_drop": {
+      "honest_rx_count": 14025,
+      "honest_drops": 0,
+      "pass": true
+    },
+    "sybil_attraction": {
+      "total_hops": 48308,
+      "total_ids": 1067,
+      "s2_id_share": 0.03561387066541706,
+      "s2_hop_share": 0.04349176119897326,
+      "s3_id_share": 0.25585754451733833,
+      "s3_hop_share": 0.18063260743562143,
+      "s3_attraction_ratio": 0.7059889821751211
+    },
+    "delivered_hops": {
+      "mean": 2.0,
+      "median": 2.0,
+      "min": 2,
+      "max": 2,
+      "std": 0.0
+    },
+    "hop_delay": {
+      "mean_s": 0.0006485328638497651,
+      "median_s": 0.0006,
+      "p90_s": 0.0008,
+      "p95_s": 0.0008
+    },
+    "hops_no_gt": {
+      "columns": [
+        "packet_id",
+        "t_send",
+        "sender_identity",
+        "sender_phys",
+        "next_hop_identity",
+        "lq",
+        "forwarded",
+        "is_dest",
+        "hop_index",
+        "hop_delay_s",
+        "t_observed"
+      ],
+      "forbidden_found": [],
+      "pass": true
+    }
+  }
+}

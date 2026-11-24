@@ -132,7 +132,7 @@ def run_sim(
         f.write(launchd_content)
 
     # 4. Clean previous log files in log_dir
-    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "vdf_events.csv", "profiles.csv", "calibration_details.csv", "calibration_answers.csv", "v2v_receptions.csv", "v2v_snapshots.csv", "v2v_summary.txt", "stats.sca"]:
+    for fname in ["beacons.csv", "true_positions.csv", "link_quality.csv", "vdf_events.csv", "profiles.csv", "calibration_details.csv", "calibration_answers.csv", "v2v_receptions.csv", "v2v_snapshots.csv", "v2v_summary.txt", "stats.sca", "hops.csv", "rx_actions.csv", "packets.csv"]:
         fpath = log_dir / fname
         if fpath.exists():
             fpath.unlink()
@@ -156,6 +156,7 @@ def run_sim(
         from src.config_loader import load_config
         cfg = load_config()
         vdf_cfg = cfg.get("vdf", {})
+        bh = cfg.get("black_hole", {})
         dither_enabled = vdf_cfg.get("dither_enabled", True)
         dither_range = float(vdf_cfg.get("dither_range", 0.20))
         # Optional override for sensitivity runs (F7.4c dither sweep); recorded in run_settings.json
@@ -183,6 +184,16 @@ def run_sim(
             f"--*.node[*].appl.logDir='\"{log_dir_posix}\"' "
             f"--*.node[*].appl.ditherEnabled={dither_str} "
             f"--*.node[*].appl.ditherRange={dither_range} "
+            f"--*.node[*].appl.dataEnabled={'true' if bh.get('data_enabled', True) else 'false'} "
+            f"--*.node[*].appl.dataInterval={float(bh.get('packet_interval', 2.0))}s "
+            f"--*.node[*].appl.dataSizeBytes={int(bh.get('packet_size_bytes', 512))} "
+            f"--*.node[*].appl.destChangeInterval={float(bh.get('dest_change_interval', 30.0))}s "
+            f"--*.node[*].appl.destMinDistance={float(bh.get('dest_min_distance', 300.0))} "
+            f"--*.node[*].appl.tauFw={float(bh.get('tau_fw', 0.3))}s "
+            f"--*.node[*].appl.hopCap={int(bh.get('hop_cap', 15))} "
+            f"--*.node[*].appl.dataStartDelay={float(bh.get('data_start_delay', 10.0))}s "
+            f"--*.node[*].appl.neighbourFreshness={float(bh.get('neighbour_freshness', 3.0))}s "
+            f"--*.node[*].appl.dataUserPriority={int(bh.get('data_user_priority', 1))} "
             f"--*.manager.port={port}"
         )
 

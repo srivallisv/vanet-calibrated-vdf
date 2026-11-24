@@ -526,9 +526,51 @@
      - Regenerated `data/baseline_seed01.csv` with default configuration (58,604 rows).
      - **72 / 72 tests passed** in pytest (41.97 s).
 
----
+## Step 8: Add Black-Hole Behaviour and Data Traffic (C2)
+- **Status:** COMPLETED (Step 8 Gate reported)
+- **Date:** 2026-11-24
+- **Work Items Completed:**
+  1. **Data Packet Definition & Build:**
+     - Created `sim/DataPacket.msg` (multi-hop broadcast data frame carrying `packetId`, `srcIdentity`, `dstIdentity`, `dstX`, `dstY`, `createTime`, `hopCount`, `senderIdentity`, `nextHopIdentity`).
+     - Added `DataPacket_m.o` and `DataPacket.msg` to `sim/Makefile`.
+     - Fixed `sim/VehicleBeaconApp.ned`: `dataUserPriority = default(1);` overrides base `DemoBaseApplLayer` without duplicate type declaration.
+     - Built simulation shared library with `make MODE=release -j4` (0 errors).
+  2. **Data Traffic, Greedy Forwarding & Passive Overhearing:**
+     - In `sim/VehicleBeaconApp.h/.cc`:
+       - Data generation: 512-byte CBR packets every 2.0 s per vehicle from identity $j=1$, starting 10.0 s after insertion.
+       - Destination selection: Chosen at random among vehicles $> 300.0\text{ m}$ away, refreshed every 30.0 s (Decision D8.1, D8.2).
+       - Greedy geographic forwarding: Chosen next hop is the neighbour in `neighbourTable` heard within the last 3.0 s (`neighbourFreshness`), strictly closer to the destination than self, with the destination preferred.
+       - L2 Broadcast with designated next hop: `BaseFrame1609_4` broadcast on CCH with user priority 1 (AC_BK, Decision D8.3, D8.4) carrying `nextHopIdentity`. Hop cap = 15.
+       - Black-hole / gray-hole dropping: Scenarios S2 and S3 drop incoming next-hop packets with probability $p \in \{0.3, 0.5, 0.7, 1.0\}$ across all identities. Safety beacons and VDF puzzles/answers are strictly never dropped.
+       - Passive overhearing (watchdog): Senders listen for the next hop's retransmission within $\tau_{fw} = 0.3\text{ s}$. Recorded as `forwarded = 1` if heard, `forwarded = 0` if timed out. Deliveries to the destination are logged with `is_dest = 1` and excluded from overhearing.
+       - Logging:
+         - `hops.csv`: Sender observations (contains zero ground truth columns, Decision D8.1).
+         - `rx_actions.csv`: Receiver ground-truth actions (`deliver`, `forward`, `drop`).
+         - `packets.csv`: Terminal packet accounting outcomes (`delivered`, `dropped_intentional`, `lost_channel`, `hop_cap`, `no_route`, `in_flight`).
+  3. **Official Seed-1 Simulation Runs (with Data Traffic & Dither 0.50):**
+     - Clean Mix-0 baseline (`s01_n150_r00_m0_aS0_p000`): Wall time = 468.38 s.
+     - Mix-0 attack run (`s01_n150_r20_m0_aMIX_pMIX`): Wall time = 525.30 s.
+     - Mix-1 attack run (`s01_n150_r20_m1_aMIX_pMIX`, `--enable-fcd`): Wall time = 512.73 s.
+     - Mix-2 attack run (`s01_n150_r20_m2_aMIX_pMIX`): Wall time = 380.45 s.
+  4. **Calibration Constants & Contribution 1 Re-Check:**
+     - Recomputed constants (`data/calibration_constants.json`): $r_{ref} = 5.174\text{ ms}$, $\sigma_{fleet} = 0.0828$ (unclipped), $\delta_{fleet} = 0.1655$.
+     - Evaluated with `scripts/evaluate_step07_f74c.py --out step08_c1_recheck`:
+       - Mix-0 genuine flag rate: FIX 4.01%, CAL 4.42% (gap +0.41 pts $\le 1.0$ pt).
+       - Mix-2 genuine flag rate by class under CAL: H 0.03%, M 0.07%, L 0.42% (all $\le 5\%$; Class H gap = +0.03 pts $\le 2.0$ pts).
+       - Sybil $\kappa \ge 1.5$ detection: Mix-1 92.60%, Mix-2 93.38% (drop $\le 3$ pts target met).
+       - Mix-2 honest VDF score $> 0.5$: CAL $\le 0.47\%$ across all classes (FIX: M 88.60%, L 100%).
+  5. **Step 8 Traffic Analysis (`scripts/analyze_step08_traffic.py`):**
+     - Packet accounting: 100% exact match between created packets and outcomes across all runs.
+     - Attackers with $p=1$: 100.00% of received non-destination packets dropped.
+     - Dropper drop rates track configured $p$ accurately (p=0.3: 29.2%, p=0.5: 51.1%, p=0.7: 69.7%, p=1.0: 100.0%).
+     - Honest vehicles: exactly 0 drops in `rx_actions.csv`.
+     - Honest forwarding rate (sender view): 18.6%–19.0% (< 1.0).
+     - Hops ground truth isolation: `hops.csv` contains zero ground truth columns.
+  6. **Regression Testing & Baseline Regeneration:**
+     - Regenerated V0 baseline (`data/baseline_seed01.csv`, 58,498 rows).
+     - Full test suite: **72 passed, 0 failed, 0 skipped** (including the two FCD tests).
 
-## Project Status After Step 7 Follow-Up (Pause Checkpoint)
+---
 - **Current Milestone:** Step 7 and Open Issue F7.4 investigation completed; project paused until after 16 November 2026.
 - **Git Checkpoint:** Tagged `pause-after-step-7-f74b`.
 - **Backup Created:** Mirror repository at `E:\VANET_Journal_backup` updated with latest logs, code, docs, and results.

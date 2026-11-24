@@ -5,6 +5,7 @@
 #include "BeaconMessage_m.h"
 #include "VdfPuzzleMessage_m.h"
 #include "VdfAnswerMessage_m.h"
+#include "DataPacket_m.h"
 #include "VdfDither.h"
 #include <deque>
 #include <map>
@@ -20,6 +21,8 @@ struct NeighbourRecord {
     double lastRxPower = -100.0;
     double lastDist = 0.0;
     simtime_t lastSeenTime = 0.0;
+    double lastX = 0.0;   // last claimed position (SUMO frame), used by greedy forwarding (Step 8)
+    double lastY = 0.0;
     std::deque<bool> recentBeacons; // max 10 entries (true = received, false = missed)
 };
 
@@ -31,6 +34,35 @@ struct VehicleAttackConfig {
     std::string deviceClass = "H";
     double trueSpeedFactor = 1.0;
     int cores = 4;
+};
+
+// Step 8: global registry used only as an ideal location service (destination choice and
+// destination position at packet creation) and as ground truth for packet outcomes.
+struct VehRegistryEntry {
+    double x = 0.0;
+    double y = 0.0;
+    std::string primaryIdentity;
+};
+
+struct PacketState {
+    std::string srcIdentity, srcPhys, dstIdentity, dstPhys;
+    double tCreate = 0.0;
+    std::string outcome;        // delivered | dropped_intentional | no_route | hop_cap | (set at end) lost_channel | in_flight
+    int hops = 0;
+    double tEnd = -1.0;
+    std::string dropperPhys, dropperIdentity, lastHolderIdentity;
+    bool awaitingRx = false;    // last transmission not (yet) received by its designated next hop
+    double lastTxTime = 0.0;
+};
+
+struct PendingObservation {
+    long packetId = 0;
+    std::string senderIdentity;
+    std::string nextHop;
+    double tSent = 0.0;
+    double lq = 0.0;
+    int hopIndex = 0;
+    cMessage* timer = nullptr;
 };
 
 class VehicleBeaconApp : public veins::DemoBaseApplLayer {
@@ -67,6 +99,30 @@ protected:
     std::map<int, SybilOffsetState> sybilOffsets;
     double sigmaStep;
 
+    // ---- Step 8: data traffic, greedy forwarding, black-hole dropping, overhearing ----
+    bool dataEnabled = true;
+    double dataInterval = 2.0;
+    int dataSizeBytes = 512;
+    double destChangeInterval = 30.0;
+    double destMinDistance = 300.0;
+    double tauFw = 0.3;
+    int hopCap = 15;
+    double dataStartDelay = 10.0;
+    double neighbourFreshness = 3.0;
+    int dataUserPriority = 1;
+    cMessage* dataTimer = nullptr;
+    std::string currentDstPhys;
+    double dstChosenTime = -1e9;
+    std::map<long, PendingObservation> pendingObs;
+
+    static std::map<std::string, VehRegistryEntry> vehRegistry;
+    static std::map<long, PacketState> packetStates;
+    static long nextPacketId;
+    static std::ofstream hopsLog;
+    static std::ofstream rxActionsLog;
+    static bool dataLogsInitialized;
+    static bool packetsWritten;
+
     bool attackConfigLoaded;
     VehicleAttackConfig attackConfig;
     std::map<std::string, NeighbourRecord> neighbourTable;
@@ -98,6 +154,14 @@ protected:
     void solveVdfPuzzle(VdfPuzzleMessage* pmsg);
     void solveVdfCalibPuzzle(VdfPuzzleMessage* pmsg);
     void transmitVdfAnswer(VdfAnswerMessage* ans);
+    void initDataLogs();
+    bool ownsIdentity(const std::string& id) const;
+    double neighbourLq(const std::string& id) const;
+    void generateDataPacket();
+    void forwardPacket(DataPacket* pkt, const std::string& holderIdentity);
+    void handleDataPacket(DataPacket* pkt);
+    void logHop(const PendingObservation& o, int forwarded, int isDest, double tObserved);
+    void writePacketOutcomes();
 
 public:
     VehicleBeaconApp();
