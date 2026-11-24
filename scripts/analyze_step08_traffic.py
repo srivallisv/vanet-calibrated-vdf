@@ -133,12 +133,21 @@ def analyze_run(run_dir: Path):
     df_hops_clean = df_hops.copy()
     df_hops_clean["is_dest"] = pd.to_numeric(df_hops_clean["is_dest"], errors="coerce").fillna(0).astype(int)
     df_hops_clean["forwarded"] = pd.to_numeric(df_hops_clean["forwarded"], errors="coerce")
+    df_hops_clean["lq"] = pd.to_numeric(df_hops_clean["lq"], errors="coerce")
+
+    # Map rx_actions by (packet_id, hop_count)
+    rx_action_map = dict(zip(zip(df_rx["packet_id"], df_rx["hop_count"]), df_rx["action"]))
+    rx_set = set(zip(df_rx["packet_id"], df_rx["hop_count"]))
 
     # Honest next hops where is_dest == 0
     df_hops_honest = df_hops_clean[
         (df_hops_clean["is_dest"] == 0) &
         (df_hops_clean["next_hop_identity"].isin(honest_ids))
     ].copy()
+
+    hop_keys = list(zip(df_hops_honest["packet_id"], df_hops_honest["hop_index"]))
+    df_hops_honest["is_rx"] = [1 if k in rx_set else 0 for k in hop_keys]
+    df_hops_honest["is_fwd_by_rx"] = [1 if rx_action_map.get(k) == "forward" else 0 for k in hop_keys]
 
     honest_fw_count = len(df_hops_honest)
     honest_fw_overall = float(df_hops_honest["forwarded"].mean()) if honest_fw_count > 0 else 0.0
@@ -153,9 +162,27 @@ def analyze_run(run_dir: Path):
     for l_label, b_grp in df_hops_honest.groupby("lq_bin", observed=False):
         b_tot = len(b_grp)
         b_rate = float(b_grp["forwarded"].mean()) if b_tot > 0 else None
+        b_mean_lq = float(b_grp["lq"].mean()) if b_tot > 0 else None
+        b_mean_lq_sq = float((b_grp["lq"]**2).mean()) if b_tot > 0 else None
+        b_ratio = (b_rate / b_mean_lq_sq) if (b_rate is not None and b_mean_lq_sq is not None and b_mean_lq_sq > 0) else None
+
+        rx_cnt = int(b_grp["is_rx"].sum()) if b_tot > 0 else 0
+        fwd_cnt = int(b_grp["is_fwd_by_rx"].sum()) if b_tot > 0 else 0
+        ovh_cnt = int((b_grp["forwarded"] == 1).sum()) if b_tot > 0 else 0
+
+        p_rx = (rx_cnt / b_tot) if b_tot > 0 else None
+        p_fwd_given_rx = (fwd_cnt / rx_cnt) if rx_cnt > 0 else None
+        p_overhear_given_fwd = (ovh_cnt / fwd_cnt) if fwd_cnt > 0 else None
+
         lq_bin_summary[str(l_label)] = {
             "count": b_tot,
             "observed_fw_rate": b_rate,
+            "mean_lq": b_mean_lq,
+            "mean_lq_sq": b_mean_lq_sq,
+            "ratio_obs_to_lq_sq": b_ratio,
+            "p_rx": p_rx,
+            "p_fwd_given_rx": p_fwd_given_rx,
+            "p_overhear_given_fwd": p_overhear_given_fwd,
         }
         if b_rate is not None and b_tot >= 10:
             bin_rates.append(b_rate)

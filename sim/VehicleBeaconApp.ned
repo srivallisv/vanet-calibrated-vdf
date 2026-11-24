@@ -26,6 +26,7 @@ simple VehicleBeaconApp extends DemoBaseApplLayer
         double dataStartDelay @unit(s) = default(10s);
         double neighbourFreshness @unit(s) = default(3s);
         dataUserPriority = default(1);
+        string lqMode = default("time_window");
         @class(VehicleBeaconApp);
         @display("i=block/app");
 }

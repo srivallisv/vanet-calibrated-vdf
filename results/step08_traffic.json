@@ -1,18 +1,18 @@
 {
   "s01_n150_r00_m0_aS0_p000": {
     "run_id": "s01_n150_r00_m0_aS0_p000",
-    "total_packets": 35141,
+    "total_packets": 35140,
     "accounting": {
-      "sum": 35141,
+      "sum": 35140,
       "match": true,
-      "delivered": 5218,
+      "delivered": 6935,
       "dropped_intentional": 0,
-      "lost_channel": 29764,
-      "hop_cap": 1,
-      "no_route": 99,
+      "lost_channel": 27954,
+      "hop_cap": 0,
+      "no_route": 192,
       "in_flight": 59
     },
-    "pdr": 0.14873724417079984,
+    "pdr": 0.19768535674581683,
     "attacker_p1_drop": {
       "total_rx": 0,
       "dropped": 0,
@@ -22,46 +22,76 @@
     "dropper_by_p": {
       "p_0.0": {
         "configured_p": 0.0,
-        "total_rx": 16356,
+        "total_rx": 26396,
         "dropped": 0,
         "observed_drop_rate": 0.0
       }
     },
     "honest_forwarding": {
-      "total_hops": 43641,
-      "overall_rate": 0.1888591003872505,
+      "total_hops": 50882,
+      "overall_rate": 0.3249872253449157,
       "below_1": true,
-      "lq_monotonic": false,
+      "lq_monotonic": true,
       "by_lq_bin": {
         "0.0-0.2": {
-          "count": 1520,
-          "observed_fw_rate": 0.21447368421052632
+          "count": 3,
+          "observed_fw_rate": 0.3333333333333333,
+          "mean_lq": 0.10000000000000002,
+          "mean_lq_sq": 0.010000000000000002,
+          "ratio_obs_to_lq_sq": 33.33333333333332,
+          "p_rx": 0.3333333333333333,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 1.0
         },
         "0.2-0.4": {
-          "count": 3456,
-          "observed_fw_rate": 0.1579861111111111
+          "count": 99,
+          "observed_fw_rate": 0.1414141414141414,
+          "mean_lq": 0.2912121212121212,
+          "mean_lq_sq": 0.08720878868686867,
+          "ratio_obs_to_lq_sq": 1.6215583720799305,
+          "p_rx": 0.35353535353535354,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.4
         },
         "0.4-0.6": {
-          "count": 8512,
-          "observed_fw_rate": 0.16130169172932332
+          "count": 1746,
+          "observed_fw_rate": 0.17926689576174112,
+          "mean_lq": 0.48981122565864843,
+          "mean_lq_sq": 0.24229738698739978,
+          "ratio_obs_to_lq_sq": 0.7398630996010847,
+          "p_rx": 0.35738831615120276,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.5016025641025641
         },
         "0.6-0.8": {
-          "count": 11135,
-          "observed_fw_rate": 0.17557251908396945
+          "count": 11806,
+          "observed_fw_rate": 0.21971878705742842,
+          "mean_lq": 0.6836121887176012,
+          "mean_lq_sq": 0.47011661650601383,
+          "ratio_obs_to_lq_sq": 0.4673708168207616,
+          "p_rx": 0.40293071319667967,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.5453016607105319
         },
         "0.8-1.0": {
-          "count": 19018,
-          "observed_fw_rate": 0.21253549269113473
+          "count": 37228,
+          "observed_fw_rate": 0.3656924895240142,
+          "mean_lq": 0.9363929703449017,
+          "mean_lq_sq": 0.8833607636582681,
+          "ratio_obs_to_lq_sq": 0.4139786422135949,
+          "p_rx": 0.5627753303964758,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.6498019187628276
         }
       }
     },
     "honest_never_drop": {
-      "honest_rx_count": 21574,
+      "honest_rx_count": 33331,
       "honest_drops": 0,
       "pass": true
     },
     "sybil_attraction": {
-      "total_hops": 51300,
+      "total_hops": 61244,
       "total_ids": 794,
       "s2_id_share": 0.0,
       "s2_hop_share": 0.0,
@@ -70,14 +100,14 @@
       "s3_attraction_ratio": null
     },
     "delivered_hops": {
-      "mean": 2.4367573783058645,
-      "median": 2.0,
+      "mean": 2.761355443403028,
+      "median": 3.0,
       "min": 2,
       "max": 7,
-      "std": 0.6156899934819348
+      "std": 0.7738183357068313
     },
     "hop_delay": {
-      "mean_s": 0.0006510555690366416,
+      "mean_s": 0.000674080793420416,
       "median_s": 0.0006,
       "p90_s": 0.0008,
       "p95_s": 0.0008
@@ -102,107 +132,137 @@
   },
   "s01_n150_r20_m0_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m0_aMIX_pMIX",
-    "total_packets": 35113,
+    "total_packets": 35141,
     "accounting": {
-      "sum": 35113,
+      "sum": 35141,
       "match": true,
-      "delivered": 4192,
-      "dropped_intentional": 2502,
-      "lost_channel": 28289,
+      "delivered": 5109,
+      "dropped_intentional": 3812,
+      "lost_channel": 26011,
       "hop_cap": 0,
-      "no_route": 77,
-      "in_flight": 53
+      "no_route": 146,
+      "in_flight": 63
     },
-    "pdr": 0.11956645750142612,
+    "pdr": 0.1456468441758367,
     "attacker_p1_drop": {
-      "total_rx": 1034,
-      "dropped": 1034,
+      "total_rx": 1571,
+      "dropped": 1571,
       "rate": 1.0,
       "pass": true
     },
     "dropper_by_p": {
       "p_0.0": {
         "configured_p": 0.0,
-        "total_rx": 11961,
+        "total_rx": 18173,
         "dropped": 0,
         "observed_drop_rate": 0.0
       },
       "p_0.3": {
         "configured_p": 0.3,
-        "total_rx": 850,
-        "dropped": 248,
-        "observed_drop_rate": 0.2917647058823529
+        "total_rx": 1302,
+        "dropped": 367,
+        "observed_drop_rate": 0.2818740399385561
       },
       "p_0.5": {
         "configured_p": 0.5,
-        "total_rx": 505,
-        "dropped": 258,
-        "observed_drop_rate": 0.5108910891089109
+        "total_rx": 813,
+        "dropped": 396,
+        "observed_drop_rate": 0.4870848708487085
       },
       "p_0.7": {
         "configured_p": 0.7,
-        "total_rx": 1381,
-        "dropped": 962,
-        "observed_drop_rate": 0.6965966690803765
+        "total_rx": 2057,
+        "dropped": 1478,
+        "observed_drop_rate": 0.7185221195916383
       },
       "p_1.0": {
         "configured_p": 1.0,
-        "total_rx": 1034,
-        "dropped": 1034,
+        "total_rx": 1571,
+        "dropped": 1571,
         "observed_drop_rate": 1.0
       }
     },
     "honest_forwarding": {
-      "total_hops": 28356,
-      "overall_rate": 0.1875440823811539,
+      "total_hops": 31940,
+      "overall_rate": 0.3094552285535379,
       "below_1": true,
       "lq_monotonic": false,
       "by_lq_bin": {
         "0.0-0.2": {
-          "count": 930,
-          "observed_fw_rate": 0.16881720430107527
+          "count": 0,
+          "observed_fw_rate": null,
+          "mean_lq": null,
+          "mean_lq_sq": null,
+          "ratio_obs_to_lq_sq": null,
+          "p_rx": null,
+          "p_fwd_given_rx": null,
+          "p_overhear_given_fwd": null
         },
         "0.2-0.4": {
-          "count": 2236,
-          "observed_fw_rate": 0.17262969588550983
+          "count": 46,
+          "observed_fw_rate": 0.21739130434782608,
+          "mean_lq": 0.30385217391304353,
+          "mean_lq_sq": 0.09323791173913042,
+          "ratio_obs_to_lq_sq": 2.331576290083195,
+          "p_rx": 0.45652173913043476,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.47619047619047616
         },
         "0.4-0.6": {
-          "count": 5215,
-          "observed_fw_rate": 0.1511025886864813
+          "count": 1058,
+          "observed_fw_rate": 0.16918714555765596,
+          "mean_lq": 0.48901644612476375,
+          "mean_lq_sq": 0.2413776370888469,
+          "ratio_obs_to_lq_sq": 0.7009230332940127,
+          "p_rx": 0.3620037807183365,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.46736292428198434
         },
         "0.6-0.8": {
-          "count": 7186,
-          "observed_fw_rate": 0.16782632897300306
+          "count": 7340,
+          "observed_fw_rate": 0.20626702997275204,
+          "mean_lq": 0.6831485558583107,
+          "mean_lq_sq": 0.4695404662234332,
+          "ratio_obs_to_lq_sq": 0.43929553427371437,
+          "p_rx": 0.3865122615803815,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.5336623193514276
         },
         "0.8-1.0": {
-          "count": 12789,
-          "observed_fw_rate": 0.21745249824067558
+          "count": 23496,
+          "observed_fw_rate": 0.34818692543411645,
+          "mean_lq": 0.9376865083418455,
+          "mean_lq_sq": 0.8857958674097718,
+          "ratio_obs_to_lq_sq": 0.39307806487320646,
+          "p_rx": 0.5509022812393599,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.6320302843016069
         }
       }
     },
     "honest_never_drop": {
-      "honest_rx_count": 13979,
+      "honest_rx_count": 20350,
       "honest_drops": 0,
       "pass": true
     },
     "sybil_attraction": {
-      "total_hops": 48176,
+      "total_hops": 55011,
       "total_ids": 1067,
       "s2_id_share": 0.03561387066541706,
-      "s2_hop_share": 0.041846562603786115,
+      "s2_hop_share": 0.0486266383087019,
       "s3_id_share": 0.25585754451733833,
-      "s3_hop_share": 0.18465626037861177,
-      "s3_attraction_ratio": 0.7217151275603617
+      "s3_hop_share": 0.1767646470705859,
+      "s3_attraction_ratio": 0.6908713495396159
     },
     "delivered_hops": {
-      "mean": 2.38287213740458,
-      "median": 2.0,
+      "mean": 2.648072029751419,
+      "median": 3.0,
       "min": 2,
-      "max": 5,
-      "std": 0.5625915380785999
+      "max": 7,
+      "std": 0.7439699523729965
     },
     "hop_delay": {
-      "mean_s": 0.0006468605518269947,
+      "mean_s": 0.000668172501434779,
       "median_s": 0.0006,
       "p90_s": 0.0008,
       "p95_s": 0.0008
@@ -227,107 +287,137 @@
   },
   "s01_n150_r20_m1_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m1_aMIX_pMIX",
-    "total_packets": 35138,
+    "total_packets": 35128,
     "accounting": {
-      "sum": 35138,
+      "sum": 35128,
       "match": true,
-      "delivered": 3950,
-      "dropped_intentional": 2643,
-      "lost_channel": 28406,
-      "hop_cap": 2,
-      "no_route": 71,
-      "in_flight": 66
+      "delivered": 5026,
+      "dropped_intentional": 3789,
+      "lost_channel": 26124,
+      "hop_cap": 1,
+      "no_route": 129,
+      "in_flight": 59
     },
-    "pdr": 0.11262545620437957,
+    "pdr": 0.1433174598648379,
     "attacker_p1_drop": {
-      "total_rx": 1117,
-      "dropped": 1117,
+      "total_rx": 1559,
+      "dropped": 1559,
       "rate": 1.0,
       "pass": true
     },
     "dropper_by_p": {
       "p_0.0": {
         "configured_p": 0.0,
-        "total_rx": 11698,
+        "total_rx": 18664,
         "dropped": 0,
         "observed_drop_rate": 0.0
       },
       "p_0.3": {
         "configured_p": 0.3,
-        "total_rx": 752,
-        "dropped": 225,
-        "observed_drop_rate": 0.2992021276595745
+        "total_rx": 1245,
+        "dropped": 351,
+        "observed_drop_rate": 0.2819277108433735
       },
       "p_0.5": {
         "configured_p": 0.5,
-        "total_rx": 576,
-        "dropped": 298,
-        "observed_drop_rate": 0.5173611111111112
+        "total_rx": 823,
+        "dropped": 432,
+        "observed_drop_rate": 0.5249088699878494
       },
       "p_0.7": {
         "configured_p": 0.7,
-        "total_rx": 1450,
-        "dropped": 1003,
-        "observed_drop_rate": 0.6917241379310345
+        "total_rx": 2047,
+        "dropped": 1447,
+        "observed_drop_rate": 0.7068881289692233
       },
       "p_1.0": {
         "configured_p": 1.0,
-        "total_rx": 1117,
-        "dropped": 1117,
+        "total_rx": 1559,
+        "dropped": 1559,
         "observed_drop_rate": 1.0
       }
     },
     "honest_forwarding": {
-      "total_hops": 28418,
-      "overall_rate": 0.1857977338306707,
+      "total_hops": 32610,
+      "overall_rate": 0.31324747010119597,
       "below_1": true,
-      "lq_monotonic": false,
+      "lq_monotonic": true,
       "by_lq_bin": {
         "0.0-0.2": {
-          "count": 939,
-          "observed_fw_rate": 0.1853035143769968
+          "count": 0,
+          "observed_fw_rate": null,
+          "mean_lq": null,
+          "mean_lq_sq": null,
+          "ratio_obs_to_lq_sq": null,
+          "p_rx": null,
+          "p_fwd_given_rx": null,
+          "p_overhear_given_fwd": null
         },
         "0.2-0.4": {
-          "count": 2189,
-          "observed_fw_rate": 0.15806304248515304
+          "count": 51,
+          "observed_fw_rate": 0.1568627450980392,
+          "mean_lq": 0.3041294117647059,
+          "mean_lq_sq": 0.09410325803921567,
+          "ratio_obs_to_lq_sq": 1.6669215111837017,
+          "p_rx": 0.2549019607843137,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.6153846153846154
         },
         "0.4-0.6": {
-          "count": 5421,
-          "observed_fw_rate": 0.16528315808891347
+          "count": 1030,
+          "observed_fw_rate": 0.16019417475728157,
+          "mean_lq": 0.4890860194174757,
+          "mean_lq_sq": 0.24138544477669904,
+          "ratio_obs_to_lq_sq": 0.6636447152208124,
+          "p_rx": 0.3359223300970874,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.476878612716763
         },
         "0.6-0.8": {
-          "count": 7130,
-          "observed_fw_rate": 0.17068723702664795
+          "count": 7328,
+          "observed_fw_rate": 0.19254912663755458,
+          "mean_lq": 0.6845191457423581,
+          "mean_lq_sq": 0.47138321702920305,
+          "ratio_obs_to_lq_sq": 0.40847683939843327,
+          "p_rx": 0.3745906113537118,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.5140255009107468
         },
         "0.8-1.0": {
-          "count": 12739,
-          "observed_fw_rate": 0.20778711044822984
+          "count": 24201,
+          "observed_fw_rate": 0.356638155448122,
+          "mean_lq": 0.9390985455146482,
+          "mean_lq_sq": 0.8882988205326227,
+          "ratio_obs_to_lq_sq": 0.4014844410513596,
+          "p_rx": 0.55443989917772,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.643240423311969
         }
       }
     },
     "honest_never_drop": {
-      "honest_rx_count": 13574,
+      "honest_rx_count": 20666,
       "honest_drops": 0,
       "pass": true
     },
     "sybil_attraction": {
-      "total_hops": 47923,
+      "total_hops": 55440,
       "total_ids": 1067,
       "s2_id_share": 0.03561387066541706,
-      "s2_hop_share": 0.043799428249483546,
+      "s2_hop_share": 0.04431818181818182,
       "s3_id_share": 0.25585754451733833,
-      "s3_hop_share": 0.18790559856436367,
-      "s3_attraction_ratio": 0.7344149218614507
+      "s3_hop_share": 0.1749098124098124,
+      "s3_attraction_ratio": 0.683621867550439
     },
     "delivered_hops": {
-      "mean": 2.3875949367088607,
-      "median": 2.0,
+      "mean": 2.6567847194588143,
+      "median": 3.0,
       "min": 2,
-      "max": 6,
-      "std": 0.5802506753676007
+      "max": 7,
+      "std": 0.720275464312673
     },
     "hop_delay": {
-      "mean_s": 0.000648722239123821,
+      "mean_s": 0.0006660039447731757,
       "median_s": 0.0006,
       "p90_s": 0.0008,
       "p95_s": 0.0008
@@ -352,107 +442,137 @@
   },
   "s01_n150_r20_m2_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m2_aMIX_pMIX",
-    "total_packets": 35149,
+    "total_packets": 35110,
     "accounting": {
-      "sum": 35149,
+      "sum": 35110,
       "match": true,
-      "delivered": 4131,
-      "dropped_intentional": 2475,
-      "lost_channel": 28406,
-      "hop_cap": 1,
-      "no_route": 70,
-      "in_flight": 66
+      "delivered": 5204,
+      "dropped_intentional": 3718,
+      "lost_channel": 25990,
+      "hop_cap": 0,
+      "no_route": 139,
+      "in_flight": 59
     },
-    "pdr": 0.11774933728586495,
+    "pdr": 0.14846937319905282,
     "attacker_p1_drop": {
-      "total_rx": 1041,
-      "dropped": 1041,
+      "total_rx": 1517,
+      "dropped": 1517,
       "rate": 1.0,
       "pass": true
     },
     "dropper_by_p": {
       "p_0.0": {
         "configured_p": 0.0,
-        "total_rx": 12084,
+        "total_rx": 18602,
         "dropped": 0,
         "observed_drop_rate": 0.0
       },
       "p_0.3": {
         "configured_p": 0.3,
-        "total_rx": 790,
-        "dropped": 242,
-        "observed_drop_rate": 0.30632911392405066
+        "total_rx": 1282,
+        "dropped": 411,
+        "observed_drop_rate": 0.3205928237129485
       },
       "p_0.5": {
         "configured_p": 0.5,
-        "total_rx": 581,
-        "dropped": 287,
-        "observed_drop_rate": 0.4939759036144578
+        "total_rx": 824,
+        "dropped": 423,
+        "observed_drop_rate": 0.5133495145631068
       },
       "p_0.7": {
         "configured_p": 0.7,
-        "total_rx": 1319,
-        "dropped": 905,
-        "observed_drop_rate": 0.686125852918878
+        "total_rx": 1980,
+        "dropped": 1367,
+        "observed_drop_rate": 0.6904040404040404
       },
       "p_1.0": {
         "configured_p": 1.0,
-        "total_rx": 1041,
-        "dropped": 1041,
+        "total_rx": 1517,
+        "dropped": 1517,
         "observed_drop_rate": 1.0
       }
     },
     "honest_forwarding": {
-      "total_hops": 28611,
-      "overall_rate": 0.1897172416203558,
+      "total_hops": 32342,
+      "overall_rate": 0.312905819058809,
       "below_1": true,
       "lq_monotonic": false,
       "by_lq_bin": {
         "0.0-0.2": {
-          "count": 1007,
-          "observed_fw_rate": 0.18967229394240318
+          "count": 0,
+          "observed_fw_rate": null,
+          "mean_lq": null,
+          "mean_lq_sq": null,
+          "ratio_obs_to_lq_sq": null,
+          "p_rx": null,
+          "p_fwd_given_rx": null,
+          "p_overhear_given_fwd": null
         },
         "0.2-0.4": {
-          "count": 2137,
-          "observed_fw_rate": 0.16565278427702387
+          "count": 54,
+          "observed_fw_rate": 0.18518518518518517,
+          "mean_lq": 0.30343333333333333,
+          "mean_lq_sq": 0.09437823148148147,
+          "ratio_obs_to_lq_sq": 1.962159941739547,
+          "p_rx": 0.5370370370370371,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.3448275862068966
         },
         "0.4-0.6": {
-          "count": 5154,
-          "observed_fw_rate": 0.1612339930151339
+          "count": 1102,
+          "observed_fw_rate": 0.16515426497277677,
+          "mean_lq": 0.4883499092558983,
+          "mean_lq_sq": 0.240774332123412,
+          "ratio_obs_to_lq_sq": 0.685929698221008,
+          "p_rx": 0.35390199637023595,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.4666666666666667
         },
         "0.6-0.8": {
-          "count": 7231,
-          "observed_fw_rate": 0.1727285299405338
+          "count": 7310,
+          "observed_fw_rate": 0.2002735978112175,
+          "mean_lq": 0.6845351709986319,
+          "mean_lq_sq": 0.4714045230766074,
+          "ratio_obs_to_lq_sq": 0.4248444552549855,
+          "p_rx": 0.38303693570451436,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.5228571428571429
         },
         "0.8-1.0": {
-          "count": 13082,
-          "observed_fw_rate": 0.2142638740253784
+          "count": 23876,
+          "observed_fw_rate": 0.35449824091137544,
+          "mean_lq": 0.9376750376947564,
+          "mean_lq_sq": 0.885705979708494,
+          "ratio_obs_to_lq_sq": 0.4002437028008424,
+          "p_rx": 0.5554112916736472,
+          "p_fwd_given_rx": 1.0,
+          "p_overhear_given_fwd": 0.6382625744664806
         }
       }
     },
     "honest_never_drop": {
-      "honest_rx_count": 14025,
+      "honest_rx_count": 20781,
       "honest_drops": 0,
       "pass": true
     },
     "sybil_attraction": {
-      "total_hops": 48308,
+      "total_hops": 55370,
       "total_ids": 1067,
       "s2_id_share": 0.03561387066541706,
-      "s2_hop_share": 0.04349176119897326,
+      "s2_hop_share": 0.04863644572873397,
       "s3_id_share": 0.25585754451733833,
-      "s3_hop_share": 0.18063260743562143,
-      "s3_attraction_ratio": 0.7059889821751211
+      "s3_hop_share": 0.17202456203720426,
+      "s3_attraction_ratio": 0.6723450831270951
     },
     "delivered_hops": {
-      "mean": 2.3904623577826194,
-      "median": 2.0,
+      "mean": 2.653727901614143,
+      "median": 3.0,
       "min": 2,
       "max": 6,
-      "std": 0.5690109121403372
+      "std": 0.7299129768792826
     },
     "hop_delay": {
-      "mean_s": 0.0006485328638497651,
+      "mean_s": 0.0006679757826814307,
       "median_s": 0.0006,
       "p90_s": 0.0008,
       "p95_s": 0.0008

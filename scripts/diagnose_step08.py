@@ -202,7 +202,9 @@ def run_diagnosis(
             else:
                 beacon_rx_by_dist[">300m"].append(l)
 
-    part_a = {}
+    part_a = {
+        "_note": "v2v_snapshots_windowed_lq is the windowed link quality estimate recorded in v2v_snapshots.csv, not an instantaneous beacon reception ratio for the exact sender-receiver pairs. Beacons use User Priority 3 (AC_BE in Veins 802.11p); data frames use User Priority 1 (AC_BK)."
+    }
     for dbin in dist_bins:
         dsent = data_rx_by_dist[dbin]["sent"]
         drx = data_rx_by_dist[dbin]["received"]
@@ -213,7 +215,7 @@ def run_diagnosis(
             "data_frames_sent": dsent,
             "data_frames_received": drx,
             "data_reception_rate": d_rate,
-            "beacon_avg_lq": b_rate,
+            "v2v_snapshots_windowed_lq": b_rate,
             "data_to_beacon_ratio": (d_rate / b_rate) if b_rate > 0 else None,
         }
 
@@ -234,7 +236,8 @@ def run_diagnosis(
             "fraction_gt_200m": float(np.mean(cdist > 200.0)),
             "fraction_gt_250m": float(np.mean(cdist > 250.0)),
         },
-        "neighbour_entry_age_s": {
+        "time_since_last_rsu_heard_s": {
+            "_note": "Measured from beacons.csv as t_send - last_rsu_rx_time. Note: sender's internal neighbour-table freshness check strictly guarantees candidate entries are <= neighbourFreshness (3.0 s).",
             "mean": float(np.mean(cage)),
             "std": float(np.std(cage)),
             "min": float(np.min(cage)),
@@ -258,6 +261,7 @@ def run_diagnosis(
         return float(np.sum(vals) if agg == "sum" else np.mean(vals))
 
     part_c = {
+        "_baseline_note": "Step 7 baseline in E:\\VANET_Journal_backup was run pre-dither (dither_range = 0.0), commit e42ea2d (07-Nov-2026), and is included for PHY-level MAC/loss comparison only; not like-for-like with dither-0.50.",
         "current_run_with_data": {
             "snir_lost_packets_total": extract_stat(cur_sca, "SNIRLostPackets", "sum"),
             "rxtx_lost_packets_total": extract_stat(cur_sca, "RXTXLostPackets", "sum"),

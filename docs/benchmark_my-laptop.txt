@@ -1,2 +1,2 @@
-t_dev (microseconds per squaring): 7.76
-repeat spread (max-min)/median: 0.073
+t_dev (microseconds per squaring): 7.06
+repeat spread (max-min)/median: 0.09

@@ -20,10 +20,12 @@ struct NeighbourRecord {
     int lastSeqNum = -1;
     double lastRxPower = -100.0;
     double lastDist = 0.0;
+    simtime_t firstSeenTime = 0.0;
     simtime_t lastSeenTime = 0.0;
     double lastX = 0.0;   // last claimed position (SUMO frame), used by greedy forwarding (Step 8)
     double lastY = 0.0;
-    std::deque<bool> recentBeacons; // max 10 entries (true = received, false = missed)
+    std::deque<bool> recentBeacons; // max 10 entries (seqgap mode)
+    std::deque<simtime_t> rxTimestamps; // timestamps of beacons received in last 10s (time_window mode)
 };
 
 struct VehicleAttackConfig {
@@ -110,6 +112,7 @@ protected:
     double dataStartDelay = 10.0;
     double neighbourFreshness = 3.0;
     int dataUserPriority = 1;
+    std::string lqMode = "time_window";
     cMessage* dataTimer = nullptr;
     std::string currentDstPhys;
     double dstChosenTime = -1e9;

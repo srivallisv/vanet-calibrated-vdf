@@ -194,6 +194,7 @@ def run_sim(
             f"--*.node[*].appl.dataStartDelay={float(bh.get('data_start_delay', 10.0))}s "
             f"--*.node[*].appl.neighbourFreshness={float(bh.get('neighbour_freshness', 3.0))}s "
             f"--*.node[*].appl.dataUserPriority={int(bh.get('data_user_priority', 1))} "
+            f"--*.node[*].appl.lqMode='\"{bh.get('lq_mode', 'time_window')}\"' "
             f"--*.manager.port={port}"
         )
 

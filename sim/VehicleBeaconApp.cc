@@ -101,6 +101,7 @@ void VehicleBeaconApp::initialize(int stage)
         dataStartDelay = hasPar("dataStartDelay") ? par("dataStartDelay").doubleValue() : 10.0;
         neighbourFreshness = hasPar("neighbourFreshness") ? par("neighbourFreshness").doubleValue() : 3.0;
         dataUserPriority = hasPar("dataUserPriority") ? par("dataUserPriority").intValue() : 1;
+        lqMode = hasPar("lqMode") ? par("lqMode").stdstringValue() : "time_window";
     }
     else if (stage == 1) {
         initLogger();
@@ -737,8 +738,17 @@ void VehicleBeaconApp::onWSM(veins::BaseFrame1609_4* frame)
             rxPower = res->getRecvPower_dBm();
         }
 
-        // Update in-memory neighbour record (last 10 beacons)
+        // Update in-memory neighbour record
         NeighbourRecord& rec = neighbourTable[senderId];
+        if (rec.firstSeenTime == 0.0 || (rec.lastSeenTime > 0.0 && (simTime() - rec.lastSeenTime).dbl() > 10.0)) {
+            rec.firstSeenTime = simTime();
+            rec.rxTimestamps.clear();
+        }
+        rec.rxTimestamps.push_back(simTime());
+        while (!rec.rxTimestamps.empty() && rec.rxTimestamps.front() < simTime() - 15.0) {
+            rec.rxTimestamps.pop_front();
+        }
+
         if (rec.lastSeqNum >= 0 && bSeq > rec.lastSeqNum) {
             int missed = bSeq - rec.lastSeqNum - 1;
             if (missed > 10) missed = 10;
@@ -777,11 +787,7 @@ void VehicleBeaconApp::writeV2VSnapshots()
         }
 
         const auto& rec = it->second;
-        int rxCount = 0;
-        for (bool b : rec.recentBeacons) {
-            if (b) rxCount++;
-        }
-        double lq = rec.recentBeacons.empty() ? 0.0 : (static_cast<double>(rxCount) / rec.recentBeacons.size());
+        double lq = neighbourLq(it->first);
 
         logV2VSnapshot(t, physId, it->first, lq, rec.lastRxPower, rec.lastDist);
         ++it;
@@ -856,10 +862,35 @@ bool VehicleBeaconApp::ownsIdentity(const std::string& id) const
 double VehicleBeaconApp::neighbourLq(const std::string& id) const
 {
     auto it = neighbourTable.find(id);
-    if (it == neighbourTable.end() || it->second.recentBeacons.empty()) return 0.0;
-    int rx = 0;
-    for (bool b : it->second.recentBeacons) if (b) rx++;
-    return static_cast<double>(rx) / it->second.recentBeacons.size();
+    if (it == neighbourTable.end()) return 0.0;
+    const auto& rec = it->second;
+
+    if (lqMode == "seqgap") {
+        if (rec.recentBeacons.empty()) return 0.0;
+        int rx = 0;
+        for (bool b : rec.recentBeacons) if (b) rx++;
+        return static_cast<double>(rx) / rec.recentBeacons.size();
+    }
+
+    // time_window mode (Decision D8.6)
+    simtime_t now = simTime();
+    simtime_t windowStart = now - 10.0;
+    int received = 0;
+    for (const auto& t : rec.rxTimestamps) {
+        if (t >= windowStart) received++;
+    }
+
+    double timeSpan = std::min(10.0, (now - rec.firstSeenTime).dbl());
+    if (timeSpan < 0.0) timeSpan = 0.0;
+    int expected = static_cast<int>(std::floor(timeSpan / beaconInterval));
+
+    // Require at least 3 expected beacons before getting a non-zero LQ
+    if (expected < 3) return 0.0;
+
+    double lq = static_cast<double>(received) / static_cast<double>(expected);
+    if (lq > 1.0) lq = 1.0;
+    if (lq < 0.0) lq = 0.0;
+    return lq;
 }
 
 void VehicleBeaconApp::logHop(const PendingObservation& o, int forwarded, int isDest, double tObserved)
@@ -937,17 +968,37 @@ void VehicleBeaconApp::forwardPacket(DataPacket* pkt, const std::string& holderI
         return;
     }
 
-    // Greedy geographic forwarding on CLAIMED neighbour positions (what a real router sees).
+    // Geographic forwarding on CLAIMED neighbour positions (what a real router sees).
     double myDist = std::hypot(lastSumoPos.x - pkt->getDstX(), lastSumoPos.y - pkt->getDstY());
     std::string best;
-    double bestDist = myDist;
     std::string dst = pkt->getDstIdentity();
-    for (const auto& kv : neighbourTable) {
-        if (ownsIdentity(kv.first)) continue;
-        if ((simTime() - kv.second.lastSeenTime).dbl() > neighbourFreshness) continue;
-        if (kv.first == dst) { best = kv.first; bestDist = -1.0; break; }   // destination is a neighbour
-        double d = std::hypot(kv.second.lastX - pkt->getDstX(), kv.second.lastY - pkt->getDstY());
-        if (d < bestDist) { bestDist = d; best = kv.first; }
+
+    if (lqMode == "seqgap") {
+        double bestDist = myDist;
+        for (const auto& kv : neighbourTable) {
+            if (ownsIdentity(kv.first)) continue;
+            if ((simTime() - kv.second.lastSeenTime).dbl() > neighbourFreshness) continue;
+            if (kv.first == dst) { best = kv.first; bestDist = -1.0; break; }   // destination is a neighbour
+            double d = std::hypot(kv.second.lastX - pkt->getDstX(), kv.second.lastY - pkt->getDstY());
+            if (d < bestDist) { bestDist = d; best = kv.first; }
+        }
+    } else {
+        // time_window mode (Decision D8.6): choose fresh neighbour maximizing progress * LQ among progress > 0
+        double bestScore = 0.0;
+        for (const auto& kv : neighbourTable) {
+            if (ownsIdentity(kv.first)) continue;
+            if ((simTime() - kv.second.lastSeenTime).dbl() > neighbourFreshness) continue;
+            if (kv.first == dst) { best = kv.first; break; }   // destination is a neighbour
+            double d = std::hypot(kv.second.lastX - pkt->getDstX(), kv.second.lastY - pkt->getDstY());
+            double progress = myDist - d;
+            if (progress <= 0.0) continue;
+            double lq = neighbourLq(kv.first);
+            double score = progress * lq;
+            if (score > bestScore) {
+                bestScore = score;
+                best = kv.first;
+            }
+        }
     }
     if (best.empty()) {
         st.outcome = "no_route"; st.hops = pkt->getHopCount(); st.tEnd = now;
