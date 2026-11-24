@@ -1,5 +1,5 @@
-run_id,total_pkts,delivered,dropped_int,lost_channel,hop_cap,no_route,in_flight,accounting_pass,pdr,p1_drop_rate,honest_fw_rate,honest_drops,s3_id_share,s3_hop_share,s3_attraction_ratio,delivered_hops_mean,delivered_hops_median,hops_no_gt_pass
-s01_n150_r00_m0_aS0_p000,150,8,0,77,0,56,9,True,5.67%,N/A,18.89%,0,0.00%,0.00%,N/A,3.00,3.0,True
-s01_n150_r20_m0_aMIX_pMIX,150,12,16,73,0,47,2,True,8.11%,100.00%,18.75%,0,25.59%,18.47%,0.72,2.42,2.0,True
-s01_n150_r20_m1_aMIX_pMIX,152,6,15,74,0,46,11,True,4.26%,100.00%,18.58%,0,25.59%,18.79%,0.73,2.17,2.0,True
-s01_n150_r20_m2_aMIX_pMIX,155,3,24,70,0,45,13,True,2.11%,100.00%,18.97%,0,25.59%,18.06%,0.71,2.00,2.0,True
+run_id,total_pkts,delivered,dropped_int,lost_channel,hop_cap,no_route,in_flight,accounting_pass,pdr,p1_drop_rate,honest_fw_rate,honest_lq_monotonic,honest_drops,s3_id_share,s3_hop_share,s3_attraction_ratio,delivered_hops_mean,delivered_hops_median,hops_no_gt_pass
+s01_n150_r00_m0_aS0_p000,35141,5218,0,29764,1,99,59,True,14.87%,N/A,18.89%,False,0,0.00%,0.00%,N/A,2.44,2.0,True
+s01_n150_r20_m0_aMIX_pMIX,35113,4192,2502,28289,0,77,53,True,11.96%,100.00%,18.75%,False,0,25.59%,18.47%,0.72,2.38,2.0,True
+s01_n150_r20_m1_aMIX_pMIX,35138,3950,2643,28406,2,71,66,True,11.26%,100.00%,18.58%,False,0,25.59%,18.79%,0.73,2.39,2.0,True
+s01_n150_r20_m2_aMIX_pMIX,35149,4131,2475,28406,1,70,66,True,11.77%,100.00%,18.97%,False,0,25.59%,18.06%,0.71,2.39,2.0,True

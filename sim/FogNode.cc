@@ -1,4 +1,5 @@
 #include "FogNode.h"
+#include "VehicleBeaconApp.h"
 #include <iomanip>
 #include <cmath>
 #include <sstream>
@@ -1091,6 +1092,7 @@ void FogNode::handlePuzzleTimeout(int puzzleId)
 
 void FogNode::finish()
 {
+    VehicleBeaconApp::writePacketOutcomes();
     if (beaconLog.is_open()) beaconLog.close();
     if (lqLog.is_open()) lqLog.close();
     if (vdfLog.is_open()) vdfLog.close();

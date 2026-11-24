@@ -1,18 +1,18 @@
 {
   "s01_n150_r00_m0_aS0_p000": {
     "run_id": "s01_n150_r00_m0_aS0_p000",
-    "total_packets": 150,
+    "total_packets": 35141,
     "accounting": {
-      "sum": 150,
+      "sum": 35141,
       "match": true,
-      "delivered": 8,
+      "delivered": 5218,
       "dropped_intentional": 0,
-      "lost_channel": 77,
-      "hop_cap": 0,
-      "no_route": 56,
-      "in_flight": 9
+      "lost_channel": 29764,
+      "hop_cap": 1,
+      "no_route": 99,
+      "in_flight": 59
     },
-    "pdr": 0.05673758865248227,
+    "pdr": 0.14873724417079984,
     "attacker_p1_drop": {
       "total_rx": 0,
       "dropped": 0,
@@ -70,11 +70,11 @@
       "s3_attraction_ratio": null
     },
     "delivered_hops": {
-      "mean": 3.0,
-      "median": 3.0,
+      "mean": 2.4367573783058645,
+      "median": 2.0,
       "min": 2,
-      "max": 4,
-      "std": 0.7559289460184544
+      "max": 7,
+      "std": 0.6156899934819348
     },
     "hop_delay": {
       "mean_s": 0.0006510555690366416,
@@ -102,18 +102,18 @@
   },
   "s01_n150_r20_m0_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m0_aMIX_pMIX",
-    "total_packets": 150,
+    "total_packets": 35113,
     "accounting": {
-      "sum": 150,
+      "sum": 35113,
       "match": true,
-      "delivered": 12,
-      "dropped_intentional": 16,
-      "lost_channel": 73,
+      "delivered": 4192,
+      "dropped_intentional": 2502,
+      "lost_channel": 28289,
       "hop_cap": 0,
-      "no_route": 47,
-      "in_flight": 2
+      "no_route": 77,
+      "in_flight": 53
     },
-    "pdr": 0.08108108108108109,
+    "pdr": 0.11956645750142612,
     "attacker_p1_drop": {
       "total_rx": 1034,
       "dropped": 1034,
@@ -195,11 +195,11 @@
       "s3_attraction_ratio": 0.7217151275603617
     },
     "delivered_hops": {
-      "mean": 2.4166666666666665,
+      "mean": 2.38287213740458,
       "median": 2.0,
       "min": 2,
-      "max": 3,
-      "std": 0.5149286505444373
+      "max": 5,
+      "std": 0.5625915380785999
     },
     "hop_delay": {
       "mean_s": 0.0006468605518269947,
@@ -227,18 +227,18 @@
   },
   "s01_n150_r20_m1_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m1_aMIX_pMIX",
-    "total_packets": 152,
+    "total_packets": 35138,
     "accounting": {
-      "sum": 152,
+      "sum": 35138,
       "match": true,
-      "delivered": 6,
-      "dropped_intentional": 15,
-      "lost_channel": 74,
-      "hop_cap": 0,
-      "no_route": 46,
-      "in_flight": 11
+      "delivered": 3950,
+      "dropped_intentional": 2643,
+      "lost_channel": 28406,
+      "hop_cap": 2,
+      "no_route": 71,
+      "in_flight": 66
     },
-    "pdr": 0.0425531914893617,
+    "pdr": 0.11262545620437957,
     "attacker_p1_drop": {
       "total_rx": 1117,
       "dropped": 1117,
@@ -320,11 +320,11 @@
       "s3_attraction_ratio": 0.7344149218614507
     },
     "delivered_hops": {
-      "mean": 2.1666666666666665,
+      "mean": 2.3875949367088607,
       "median": 2.0,
       "min": 2,
-      "max": 3,
-      "std": 0.40824829046386296
+      "max": 6,
+      "std": 0.5802506753676007
     },
     "hop_delay": {
       "mean_s": 0.000648722239123821,
@@ -352,18 +352,18 @@
   },
   "s01_n150_r20_m2_aMIX_pMIX": {
     "run_id": "s01_n150_r20_m2_aMIX_pMIX",
-    "total_packets": 155,
+    "total_packets": 35149,
     "accounting": {
-      "sum": 155,
+      "sum": 35149,
       "match": true,
-      "delivered": 3,
-      "dropped_intentional": 24,
-      "lost_channel": 70,
-      "hop_cap": 0,
-      "no_route": 45,
-      "in_flight": 13
+      "delivered": 4131,
+      "dropped_intentional": 2475,
+      "lost_channel": 28406,
+      "hop_cap": 1,
+      "no_route": 70,
+      "in_flight": 66
     },
-    "pdr": 0.02112676056338028,
+    "pdr": 0.11774933728586495,
     "attacker_p1_drop": {
       "total_rx": 1041,
       "dropped": 1041,
@@ -445,11 +445,11 @@
       "s3_attraction_ratio": 0.7059889821751211
     },
     "delivered_hops": {
-      "mean": 2.0,
+      "mean": 2.3904623577826194,
       "median": 2.0,
       "min": 2,
-      "max": 2,
-      "std": 0.0
+      "max": 6,
+      "std": 0.5690109121403372
     },
     "hop_delay": {
       "mean_s": 0.0006485328638497651,

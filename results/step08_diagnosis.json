@@ -1,0 +1,158 @@
+{
+  "run_id": "s01_n150_r20_m1_aMIX_pMIX",
+  "part_a_data_vs_beacon_by_distance": {
+    "0-100m": {
+      "data_frames_sent": 1071,
+      "data_frames_received": 1040,
+      "data_reception_rate": 0.9710550887021475,
+      "beacon_avg_lq": 0.9565434367699274,
+      "data_to_beacon_ratio": 1.0151709283388357
+    },
+    "100-200m": {
+      "data_frames_sent": 4991,
+      "data_frames_received": 3690,
+      "data_reception_rate": 0.7393307954317772,
+      "beacon_avg_lq": 0.832662032166957,
+      "data_to_beacon_ratio": 0.8879122223307211
+    },
+    "200-300m": {
+      "data_frames_sent": 40841,
+      "data_frames_received": 14790,
+      "data_reception_rate": 0.3621360887343601,
+      "beacon_avg_lq": 0.6872969155611498,
+      "data_to_beacon_ratio": 0.5268990454273912
+    },
+    ">300m": {
+      "data_frames_sent": 1020,
+      "data_frames_received": 0,
+      "data_reception_rate": 0.0,
+      "beacon_avg_lq": 0.7328912162162161,
+      "data_to_beacon_ratio": 0.0
+    }
+  },
+  "part_b_chosen_next_hop_dist_and_age": {
+    "distance_m": {
+      "mean": 239.65937144063196,
+      "std": 44.42942329690321,
+      "min": 2.87630217701507,
+      "p10": 187.8904641097364,
+      "p25": 229.8274340105312,
+      "median": 251.32882545951878,
+      "p75": 262.35720966459075,
+      "p90": 276.7225704706938,
+      "max": 360.5166478157905,
+      "fraction_gt_200m": 0.8735054149364606,
+      "fraction_gt_250m": 0.5607954426893141
+    },
+    "neighbour_entry_age_s": {
+      "mean": 2.4920422169427674,
+      "std": 7.029943232613794,
+      "min": 2.2999999998774e-05,
+      "p10": 0.13611109999999943,
+      "p25": 0.34339774999999406,
+      "median": 0.6966045000000065,
+      "p75": 1.3017492499999577,
+      "p90": 4.947516700000024,
+      "max": 113.59203
+    }
+  },
+  "part_c_mac_phy_stats": {
+    "current_run_with_data": {
+      "snir_lost_packets_total": 184162.0,
+      "rxtx_lost_packets_total": 1596.0,
+      "total_lost_packets": 185758.0,
+      "dropped_packets_in_mac": 0.0,
+      "mac_collisions_total": 0.0,
+      "channel_busy_timeavg_mean": 0.016336637328616947,
+      "channel_busy_timeavg_max": 0.036000355438382,
+      "received_broadcasts_total": 4042240.0,
+      "received_unicast_total": 16589.0,
+      "sent_packets_total": 200400.0,
+      "times_into_backoff_total": 203438.0
+    },
+    "step7_baseline_no_data": {
+      "snir_lost_packets_total": 129838.0,
+      "rxtx_lost_packets_total": 1300.0,
+      "total_lost_packets": 131138.0,
+      "dropped_packets_in_mac": 0.0,
+      "mac_collisions_total": 0.0,
+      "channel_busy_timeavg_mean": 0.012433584558870383,
+      "channel_busy_timeavg_max": 0.028295931785909,
+      "received_broadcasts_total": 2730114.0,
+      "received_unicast_total": 16679.0,
+      "sent_packets_total": 152584.0,
+      "times_into_backoff_total": 154574.0
+    }
+  },
+  "part_d_half_duplex": {
+    "rxtx_lost_packets_total": 1596.0,
+    "total_lost_packets": 185758.0,
+    "rxtx_fraction_of_losses": 0.008591823770712432,
+    "explanation": "RXTXLostPackets is recorded by mac1609_4 whenever a packet transmission is attempted while radio is receiving or vice-versa (half-duplex collision)."
+  },
+  "part_e_offered_load": {
+    "sim_duration_s": 600.0,
+    "data_frames": {
+      "total_sent": 47923,
+      "frames_per_sec": 79.87166666666667,
+      "bytes_total": 24536576,
+      "kbps": 327.15434666666664
+    },
+    "beacon_frames": {
+      "total_sent": 101540,
+      "frames_per_sec": 169.23333333333332,
+      "bytes_total": 10154000,
+      "kbps": 135.38666666666666
+    },
+    "vdf_answers": {
+      "total_sent": 8239,
+      "frames_per_sec": 13.731666666666667,
+      "bytes_total": 1647800,
+      "kbps": 21.970666666666666
+    },
+    "data_to_beacon_frame_ratio": 0.47196178845775066,
+    "data_to_beacon_load_kbps_ratio": 2.4164443569036833
+  },
+  "honest_forwarding_breakdown": {
+    "0.0-0.2": {
+      "hops_sent_to_honest": 939,
+      "hops_received_by_next_hop": 392,
+      "reach_ratio_p_rx": 0.4174653887113951,
+      "next_hop_forwards_p_fwd": 1.0,
+      "overheard_by_sender_p_overhear": 0.44387755102040816,
+      "observed_forwarding_rate": 0.1853035143769968
+    },
+    "0.2-0.4": {
+      "hops_sent_to_honest": 2189,
+      "hops_received_by_next_hop": 777,
+      "reach_ratio_p_rx": 0.35495660118775696,
+      "next_hop_forwards_p_fwd": 1.0,
+      "overheard_by_sender_p_overhear": 0.4453024453024453,
+      "observed_forwarding_rate": 0.15806304248515304
+    },
+    "0.4-0.6": {
+      "hops_sent_to_honest": 5421,
+      "hops_received_by_next_hop": 1791,
+      "reach_ratio_p_rx": 0.3303818483674599,
+      "next_hop_forwards_p_fwd": 1.0,
+      "overheard_by_sender_p_overhear": 0.5002791736460078,
+      "observed_forwarding_rate": 0.16528315808891347
+    },
+    "0.6-0.8": {
+      "hops_sent_to_honest": 7130,
+      "hops_received_by_next_hop": 2341,
+      "reach_ratio_p_rx": 0.32833099579242636,
+      "next_hop_forwards_p_fwd": 1.0,
+      "overheard_by_sender_p_overhear": 0.5198633062793678,
+      "observed_forwarding_rate": 0.17068723702664795
+    },
+    "0.8-1.0": {
+      "hops_sent_to_honest": 12739,
+      "hops_received_by_next_hop": 5108,
+      "reach_ratio_p_rx": 0.40097338880602873,
+      "next_hop_forwards_p_fwd": 1.0,
+      "overheard_by_sender_p_overhear": 0.5182067345340642,
+      "observed_forwarding_rate": 0.20778711044822984
+    }
+  }
+}

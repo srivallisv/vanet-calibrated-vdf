@@ -161,9 +161,9 @@ protected:
     void forwardPacket(DataPacket* pkt, const std::string& holderIdentity);
     void handleDataPacket(DataPacket* pkt);
     void logHop(const PendingObservation& o, int forwarded, int isDest, double tObserved);
-    void writePacketOutcomes();
 
 public:
+    static void writePacketOutcomes();
     VehicleBeaconApp();
     virtual ~VehicleBeaconApp();
     virtual void initialize(int stage) override;

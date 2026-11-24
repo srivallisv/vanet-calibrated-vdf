@@ -791,7 +791,9 @@ void VehicleBeaconApp::writeV2VSnapshots()
 void VehicleBeaconApp::finish()
 {
     veins::DemoBaseApplLayer::finish();
-    writePacketOutcomes();
+    if (getSimulation()->getSimulationStage() == omnetpp::CTX_FINISH) {
+        writePacketOutcomes();
+    }
     if (hopsLog.is_open()) hopsLog.flush();
     if (rxActionsLog.is_open()) rxActionsLog.flush();
     if (truePosLog.is_open()) {
@@ -809,13 +811,15 @@ void VehicleBeaconApp::finish()
     double avgReceivers = totalBeaconsSent > 0 ? (static_cast<double>(totalV2VReceptions) / totalBeaconsSent) : 0.0;
     recordScalar("avgReceiversPerBeacon", avgReceivers);
 
-    std::string sumPath = logDir + "/v2v_summary.txt";
-    std::ofstream sumFile(sumPath);
-    if (sumFile.is_open()) {
-        sumFile << "total_beacons_sent=" << totalBeaconsSent << "\n"
-                << "total_v2v_receptions=" << totalV2VReceptions << "\n"
-                << "avg_receivers_per_beacon=" << std::fixed << std::setprecision(4) << avgReceivers << "\n";
-        sumFile.close();
+    if (getSimulation()->getSimulationStage() == omnetpp::CTX_FINISH) {
+        std::string sumPath = (activeLogDir.empty() ? logDir : activeLogDir) + "/v2v_summary.txt";
+        std::ofstream sumFile(sumPath);
+        if (sumFile.is_open()) {
+            sumFile << "total_beacons_sent=" << totalBeaconsSent << "\n"
+                    << "total_v2v_receptions=" << totalV2VReceptions << "\n"
+                    << "avg_receivers_per_beacon=" << std::fixed << std::setprecision(4) << avgReceivers << "\n";
+            sumFile.close();
+        }
     }
 }
 
@@ -831,9 +835,10 @@ void VehicleBeaconApp::initDataLogs()
     if (dataLogsInitialized && hopsLog.is_open() && rxActionsLog.is_open()) return;
     if (hopsLog.is_open()) hopsLog.close();
     if (rxActionsLog.is_open()) rxActionsLog.close();
-    hopsLog.open(logDir + "/hops.csv", std::ios::out | std::ios::trunc);
+    activeLogDir = logDir;
+    hopsLog.open(activeLogDir + "/hops.csv", std::ios::out | std::ios::trunc);
     hopsLog << "packet_id,t_send,sender_identity,sender_phys,next_hop_identity,lq,forwarded,is_dest,hop_index,hop_delay_s,t_observed\n";
-    rxActionsLog.open(logDir + "/rx_actions.csv", std::ios::out | std::ios::trunc);
+    rxActionsLog.open(activeLogDir + "/rx_actions.csv", std::ios::out | std::ios::trunc);
     rxActionsLog << "packet_id,t,receiver_phys,receiver_identity,action,scenario,p_drop,hop_count\n";
     dataLogsInitialized = true;
     packetsWritten = false;
@@ -1030,8 +1035,10 @@ void VehicleBeaconApp::writePacketOutcomes()
 {
     if (packetsWritten || !dataLogsInitialized) return;
     packetsWritten = true;
-    double tEndSim = simTime().dbl();
-    std::ofstream f(logDir + "/packets.csv", std::ios::out | std::ios::trunc);
+    double tEndSim = cSimulation::getActiveSimulation() ? cSimulation::getActiveSimulation()->getSimTime().dbl() : 0.0;
+    std::string outDir = activeLogDir;
+    if (outDir.empty()) outDir = ".";
+    std::ofstream f(outDir + "/packets.csv", std::ios::out | std::ios::trunc);
     f << "packet_id,src_identity,src_phys,dst_identity,dst_phys,t_create,outcome,hops,t_end,dropper_phys,dropper_identity,last_holder_identity\n";
     for (auto& kv : packetStates) {
         PacketState& s = kv.second;
@@ -1047,6 +1054,15 @@ void VehicleBeaconApp::writePacketOutcomes()
         f << "," << s.dropperPhys << "," << s.dropperIdentity << "," << s.lastHolderIdentity << "\n";
     }
     f.close();
+
+    if (hopsLog.is_open()) {
+        hopsLog.flush();
+        hopsLog.close();
+    }
+    if (rxActionsLog.is_open()) {
+        rxActionsLog.flush();
+        rxActionsLog.close();
+    }
 }
 
 } // namespace vanet_c1c2

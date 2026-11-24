@@ -304,6 +304,7 @@ def main():
                 "pdr": f"{res['pdr']*100:.2f}%",
                 "p1_drop_rate": f"{ap1['rate']*100:.2f}%" if ap1["total_rx"] > 0 else "N/A",
                 "honest_fw_rate": f"{h_fw['overall_rate']*100:.2f}%",
+                "honest_lq_monotonic": h_fw["lq_monotonic"],
                 "honest_drops": h_nd["honest_drops"],
                 "s3_id_share": f"{syb['s3_id_share']*100:.2f}%",
                 "s3_hop_share": f"{syb['s3_hop_share']*100:.2f}%",
