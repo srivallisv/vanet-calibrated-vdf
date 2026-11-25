@@ -148,3 +148,19 @@ def test_completion_round_artifacts_exist():
     assert (res_dir / "step09_evaluation.csv").exists()
 
 
+def test_wf_sensitivity_artifacts_exist_and_defaults_preserved():
+    res_dir = PROJECT_ROOT / "results"
+    csv_file = res_dir / "step09_wf_sensitivity.csv"
+    json_file = res_dir / "step09_wf_sensitivity.json"
+    assert csv_file.exists()
+    assert json_file.exists()
+
+    df = pd.read_csv(csv_file)
+    assert set(df["wf_s"].unique()) == {10, 20, 30}
+
+    cfg = load_config()
+    # Confirm config.yaml default remains 10.0
+    assert cfg["black_hole"]["forwarding_window_W_f"] == 10.0
+
+
+

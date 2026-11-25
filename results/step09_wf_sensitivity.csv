@@ -1,0 +1,13 @@
+wf_s,run_id,mix,type,honest_beacon_flag_pct,share_identities_ever_flagged_pct,id_flag_share_median_pct,id_flag_share_p90_pct,flag_p03_pct,flag_p05_pct,flag_p07_pct,flag_p10_pct,roc_auc_all,roc_auc_nobs_ge_5,roc_auc_per_identity,median_n_obs,share_n_obs_0_pct,p1_phys_delay_median_s,p1_phys_delay_p90_s,p1_id_delay_median_s,p1_id_delay_p90_s
+10,clean_pooled_seeds1_5,Mix-0,clean_pooled,14.17,73.19,9.6,26.71,N/A,N/A,N/A,N/A,N/A,N/A,N/A,5.0,12.01,N/A,N/A,N/A,N/A
+10,s01_n150_r20_m0_aMIX_pMIX,Mix-0,attacked,13.84,N/A,N/A,N/A,21.52,29.45,38.14,45.89,0.6638,0.8354,0.7288,3.0,18.57,3.83,30.42,4.71,45.35
+10,s01_n150_r20_m1_aMIX_pMIX,Mix-1,attacked,13.65,N/A,N/A,N/A,19.11,28.79,37.25,45.8,0.656,0.8318,0.7153,3.0,18.87,5.53,37.09,5.99,48.95
+10,s01_n150_r20_m2_aMIX_pMIX,Mix-2,attacked,13.27,N/A,N/A,N/A,26.24,29.56,38.5,44.38,0.6669,0.8492,0.7252,3.0,18.89,5.8,44.04,6.95,58.54
+20,clean_pooled_seeds1_5,Mix-0,clean_pooled,19.62,69.36,10.33,38.3,N/A,N/A,N/A,N/A,N/A,N/A,N/A,11.0,6.89,N/A,N/A,N/A,N/A
+20,s01_n150_r20_m0_aMIX_pMIX,Mix-0,attacked,19.93,N/A,N/A,N/A,33.25,48.08,60.91,68.15,0.7383,0.8618,0.7754,7.0,10.47,4.22,28.28,5.27,43.48
+20,s01_n150_r20_m1_aMIX_pMIX,Mix-1,attacked,20.0,N/A,N/A,N/A,34.06,48.31,59.73,66.48,0.7308,0.8573,0.7659,7.0,10.73,5.53,28.71,6.09,33.82
+20,s01_n150_r20_m2_aMIX_pMIX,Mix-2,attacked,19.42,N/A,N/A,N/A,43.69,48.12,59.93,64.22,0.7394,0.8729,0.7673,7.0,10.47,5.8,35.8,9.38,50.35
+30,clean_pooled_seeds1_5,Mix-0,clean_pooled,20.82,65.17,8.33,42.86,N/A,N/A,N/A,N/A,N/A,N/A,N/A,16.0,5.37,N/A,N/A,N/A,N/A
+30,s01_n150_r20_m0_aMIX_pMIX,Mix-0,attacked,20.46,N/A,N/A,N/A,39.65,56.05,69.6,76.81,0.7795,0.8754,0.8004,11.0,7.95,4.22,23.62,6.32,39.54
+30,s01_n150_r20_m1_aMIX_pMIX,Mix-1,attacked,20.97,N/A,N/A,N/A,42.88,57.08,68.77,75.91,0.7737,0.8787,0.793,11.0,7.92,6.06,25.79,6.36,33.0
+30,s01_n150_r20_m2_aMIX_pMIX,Mix-2,attacked,20.11,N/A,N/A,N/A,52.07,57.2,68.33,71.6,0.7833,0.8925,0.7902,11.0,7.69,5.8,35.8,9.69,50.35
