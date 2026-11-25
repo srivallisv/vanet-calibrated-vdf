@@ -4,16 +4,16 @@
     "total_eval_beacons": 45267,
     "honest_metrics": {
       "n_beacons": 45267,
-      "phat_mean": 0.09859736009617365,
+      "phat_mean": 0.10437053391328861,
       "phat_median": 0.0,
-      "phat_p90": 0.37222227562393484,
-      "phat_p95": 0.5025514349850395,
-      "phat_max": 0.8327734333058979,
-      "bh_score_mean": 0.06768694559927238,
+      "phat_p90": 0.3683685062102977,
+      "phat_p95": 0.4820884712954009,
+      "phat_max": 0.8856157752186578,
+      "bh_score_mean": 0.09245174171698718,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.2625530330945901,
-      "bh_score_p95": 0.38016715286111064,
-      "false_flag_rate_pct": 14.699449930412884
+      "bh_score_p90": 0.323461974610878,
+      "bh_score_p95": 0.4345296246296883,
+      "false_flag_rate_pct": 19.7561137252303
     },
     "dropper_by_p": {},
     "by_scenario": {},
@@ -25,16 +25,16 @@
     "total_eval_beacons": 38117,
     "honest_metrics": {
       "n_beacons": 38117,
-      "phat_mean": 0.08746776378995302,
+      "phat_mean": 0.08700304288835392,
       "phat_median": 0.0,
-      "phat_p90": 0.3556127250948965,
-      "phat_p95": 0.4729084612423442,
-      "phat_max": 0.8504609510396751,
-      "bh_score_mean": 0.059916071870254314,
+      "phat_p90": 0.332165965627043,
+      "phat_p95": 0.44770600675913563,
+      "phat_max": 0.8338341161613849,
+      "bh_score_mean": 0.0771039749780885,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.23525219783030898,
-      "bh_score_p95": 0.3402722396777222,
-      "false_flag_rate_pct": 12.776451452107985
+      "bh_score_p90": 0.29450947778731407,
+      "bh_score_p95": 0.4052686059146355,
+      "false_flag_rate_pct": 16.318178240680012
     },
     "dropper_by_p": {},
     "by_scenario": {},
@@ -46,16 +46,16 @@
     "total_eval_beacons": 53455,
     "honest_metrics": {
       "n_beacons": 53455,
-      "phat_mean": 0.10435164799858704,
+      "phat_mean": 0.12191572691877632,
       "phat_median": 0.0,
-      "phat_p90": 0.392923921225808,
-      "phat_p95": 0.5160978127621136,
-      "phat_max": 0.8428744739822347,
-      "bh_score_mean": 0.07030228158900212,
+      "phat_p90": 0.4035398502524428,
+      "phat_p95": 0.510829612717779,
+      "phat_max": 0.8907809869357677,
+      "bh_score_mean": 0.10993605217340652,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.26954196369176536,
-      "bh_score_p95": 0.37901876510802224,
-      "false_flag_rate_pct": 15.12300065475634
+      "bh_score_p90": 0.3701085861719382,
+      "bh_score_p95": 0.468425305652332,
+      "false_flag_rate_pct": 23.99401365634646
     },
     "dropper_by_p": {},
     "by_scenario": {},
@@ -67,16 +67,16 @@
     "total_eval_beacons": 48198,
     "honest_metrics": {
       "n_beacons": 48198,
-      "phat_mean": 0.10008987609995879,
+      "phat_mean": 0.11278603186815722,
       "phat_median": 0.0,
-      "phat_p90": 0.37212222687316876,
-      "phat_p95": 0.4976136649083145,
-      "phat_max": 0.8688612156884283,
-      "bh_score_mean": 0.06621658185755172,
+      "phat_p90": 0.38471004460852176,
+      "phat_p95": 0.5044204892093389,
+      "phat_max": 0.8975214584075042,
+      "bh_score_mean": 0.09818533108651008,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.24547208590311437,
-      "bh_score_p95": 0.36166499896569576,
-      "false_flag_rate_pct": 14.085646707332256
+      "bh_score_p90": 0.3392675640519442,
+      "bh_score_p95": 0.44572588593544316,
+      "false_flag_rate_pct": 21.22702186812731
     },
     "dropper_by_p": {},
     "by_scenario": {},
@@ -88,16 +88,16 @@
     "total_eval_beacons": 48765,
     "honest_metrics": {
       "n_beacons": 48765,
-      "phat_mean": 0.1000545947723166,
+      "phat_mean": 0.11421218577069264,
       "phat_median": 0.0,
-      "phat_p90": 0.3720170811353931,
-      "phat_p95": 0.4976136649083145,
-      "phat_max": 0.8689210580192849,
-      "bh_score_mean": 0.06514279083994359,
+      "phat_p90": 0.39593456201612676,
+      "phat_p95": 0.5030060430986201,
+      "phat_max": 0.9026455692126348,
+      "bh_score_mean": 0.09831543926137452,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.24008387520439253,
-      "bh_score_p95": 0.35299939007347936,
-      "false_flag_rate_pct": 13.82343894186404
+      "bh_score_p90": 0.34070869872331994,
+      "bh_score_p95": 0.4401631268548158,
+      "false_flag_rate_pct": 21.447759663693223
     },
     "dropper_by_p": {},
     "by_scenario": {},
@@ -109,80 +109,80 @@
     "total_eval_beacons": 59799,
     "honest_metrics": {
       "n_beacons": 36130,
-      "phat_mean": 0.10033979273434776,
+      "phat_mean": 0.12316307720425242,
       "phat_median": 0.0,
-      "phat_p90": 0.37212222687316876,
-      "phat_p95": 0.4976136649083145,
-      "phat_max": 0.8415655855102222,
-      "bh_score_mean": 0.06397725477182355,
+      "phat_p90": 0.41605605969631954,
+      "phat_p95": 0.5214997880961811,
+      "phat_max": 0.9025179008328342,
+      "bh_score_mean": 0.10471245555196872,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.2406325727142089,
-      "bh_score_p95": 0.3508867959271738,
-      "false_flag_rate_pct": 13.844450595073345
+      "bh_score_p90": 0.3574469322721898,
+      "bh_score_p95": 0.4619872873962042,
+      "false_flag_rate_pct": 20.464987544976474
     },
     "dropper_by_p": {
       "p_0.3": {
         "configured_p": 0.3,
         "n_beacons": 3155,
-        "bh_score_mean": 0.10258109921062852,
-        "bh_score_median": 0.0,
-        "bh_score_p90": 0.3767025745419085,
-        "phat_mean": 0.1528266337216956,
-        "detection_rate_pct": 21.521394611727416
+        "bh_score_mean": 0.1927856237040698,
+        "bh_score_median": 0.12470788494021112,
+        "bh_score_p90": 0.5085944709291175,
+        "phat_mean": 0.22751354339358415,
+        "detection_rate_pct": 39.651347068145796
       },
       "p_0.5": {
         "configured_p": 0.5,
         "n_beacons": 2421,
-        "bh_score_mean": 0.13177865813091552,
-        "bh_score_median": 0.02949059254538068,
-        "bh_score_p90": 0.4295755112514536,
-        "phat_mean": 0.19533659609872758,
-        "detection_rate_pct": 29.45064023130938
+        "bh_score_mean": 0.277391577909052,
+        "bh_score_median": 0.28331248898546485,
+        "bh_score_p90": 0.5850513139364794,
+        "phat_mean": 0.3265981090799452,
+        "detection_rate_pct": 56.051218504750096
       },
       "p_0.7": {
         "configured_p": 0.7,
         "n_beacons": 6033,
-        "bh_score_mean": 0.18282825513283718,
-        "bh_score_median": 0.10362403380229217,
-        "bh_score_p90": 0.527962474991312,
-        "phat_mean": 0.2781851979130187,
-        "detection_rate_pct": 38.140228741919444
+        "bh_score_mean": 0.40903618008490605,
+        "bh_score_median": 0.4347378477823681,
+        "bh_score_p90": 0.7618336518176132,
+        "phat_mean": 0.47775599442328665,
+        "detection_rate_pct": 69.60053041604507
       },
       "p_1.0": {
         "configured_p": 1.0,
         "n_beacons": 5197,
-        "bh_score_mean": 0.23310123429147994,
-        "bh_score_median": 0.12264657418267223,
-        "bh_score_p90": 0.6284340884675416,
-        "phat_mean": 0.3508803227810521,
-        "detection_rate_pct": 45.89186068885896
+        "bh_score_mean": 0.5269112449680581,
+        "bh_score_median": 0.6074341323197621,
+        "bh_score_p90": 0.8891891082989475,
+        "phat_mean": 0.6213849168748372,
+        "detection_rate_pct": 76.81354627669809
       }
     },
     "by_scenario": {
       "S2": {
         "n_beacons": 2298,
-        "bh_score_mean": 0.19055788227474574,
-        "bh_score_median": 0.09377816734693604,
-        "detection_rate_pct": 38.90339425587467
+        "bh_score_mean": 0.3482167246050881,
+        "bh_score_median": 0.31155403955972943,
+        "detection_rate_pct": 60.313315926892955
       },
       "S3": {
         "n_beacons": 14508,
-        "bh_score_mean": 0.17364264293536955,
-        "bh_score_median": 0.05479809995863309,
-        "detection_rate_pct": 35.73200992555831
+        "bh_score_mean": 0.3918992717337262,
+        "bh_score_median": 0.39558742930128726,
+        "detection_rate_pct": 64.8814447201544
       }
     },
-    "bh_detection_rate_pct": 36.165655123170296,
-    "roc_auc": 0.6638058583019661,
+    "bh_detection_rate_pct": 64.25681304296084,
+    "roc_auc": 0.7794883701153754,
     "roc_auc_extended": {
       "mix": "Mix-0",
-      "roc_auc_all_beacons": 0.6638,
-      "n_beacons_ge5": 24177,
-      "roc_auc_nobs_ge_5": 0.8354,
+      "roc_auc_all_beacons": 0.7795,
+      "n_beacons_ge5": 44788,
+      "roc_auc_nobs_ge_5": 0.8754,
       "total_identities": 884,
-      "roc_auc_per_identity_all": 0.7288,
-      "identities_with_ge5": 738,
-      "roc_auc_per_identity_ge5": 0.9041
+      "roc_auc_per_identity_all": 0.8004,
+      "identities_with_ge5": 805,
+      "roc_auc_per_identity_ge5": 0.9051
     }
   },
   "s01_n150_r20_m1_aMIX_pMIX": {
@@ -190,80 +190,80 @@
     "total_eval_beacons": 59929,
     "honest_metrics": {
       "n_beacons": 36239,
-      "phat_mean": 0.10100465591564906,
+      "phat_mean": 0.12203852295260513,
       "phat_median": 0.0,
-      "phat_p90": 0.37212222687316876,
-      "phat_p95": 0.4976136649083145,
-      "phat_max": 0.8862092263785759,
-      "bh_score_mean": 0.06476255682100249,
+      "phat_p90": 0.40982058545797906,
+      "phat_p95": 0.5224354785196506,
+      "phat_max": 0.8681162294834773,
+      "bh_score_mean": 0.1036838120734871,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.24058430162334835,
-      "bh_score_p95": 0.36030672829972493,
-      "false_flag_rate_pct": 13.65379839399542
+      "bh_score_p90": 0.35266602836031385,
+      "bh_score_p95": 0.4579896782569167,
+      "false_flag_rate_pct": 20.96636220646265
     },
     "dropper_by_p": {
       "p_0.3": {
         "configured_p": 0.3,
         "n_beacons": 3109,
-        "bh_score_mean": 0.09011350325568482,
-        "bh_score_median": 0.0,
-        "bh_score_p90": 0.321270791472303,
-        "phat_mean": 0.14174490918647908,
-        "detection_rate_pct": 19.105821807655193
+        "bh_score_mean": 0.19461613946959327,
+        "bh_score_median": 0.13676709214996066,
+        "bh_score_p90": 0.48356942754313437,
+        "phat_mean": 0.23298869443697987,
+        "detection_rate_pct": 42.87552267610164
       },
       "p_0.5": {
         "configured_p": 0.5,
         "n_beacons": 2428,
-        "bh_score_mean": 0.13402147477869442,
-        "bh_score_median": 0.02949059254538068,
-        "bh_score_p90": 0.45250933717839265,
-        "phat_mean": 0.20035607479750833,
-        "detection_rate_pct": 28.78912685337727
+        "bh_score_mean": 0.29553940493249675,
+        "bh_score_median": 0.2961802904865095,
+        "bh_score_p90": 0.6405388691239021,
+        "phat_mean": 0.34355624203260776,
+        "detection_rate_pct": 57.084019769357496
       },
       "p_0.7": {
         "configured_p": 0.7,
         "n_beacons": 6099,
-        "bh_score_mean": 0.1768573587937839,
-        "bh_score_median": 0.08958836328562664,
-        "bh_score_p90": 0.5267708659019392,
-        "phat_mean": 0.265364855509271,
-        "detection_rate_pct": 37.25200852598787
+        "bh_score_mean": 0.3900142771835671,
+        "bh_score_median": 0.42029816174280576,
+        "bh_score_p90": 0.7485352323664313,
+        "phat_mean": 0.4501402301392223,
+        "detection_rate_pct": 68.76537137235613
       },
       "p_1.0": {
         "configured_p": 1.0,
         "n_beacons": 5197,
-        "bh_score_mean": 0.23583627336481833,
-        "bh_score_median": 0.12264657418267223,
-        "bh_score_p90": 0.6382425463977539,
-        "phat_mean": 0.34989665795892033,
-        "detection_rate_pct": 45.795651337309984
+        "bh_score_mean": 0.5201720569723965,
+        "bh_score_median": 0.5921944309203744,
+        "bh_score_p90": 0.8883331714544472,
+        "phat_mean": 0.6117711573236289,
+        "detection_rate_pct": 75.90917837213777
       }
     },
     "by_scenario": {
       "S2": {
         "n_beacons": 2275,
-        "bh_score_mean": 0.16555275787090457,
-        "bh_score_median": 0.05008151396247465,
-        "detection_rate_pct": 33.18681318681318
+        "bh_score_mean": 0.3348997757055948,
+        "bh_score_median": 0.2911101378045955,
+        "detection_rate_pct": 58.1978021978022
       },
       "S3": {
         "n_beacons": 14558,
-        "bh_score_mean": 0.17400938605498933,
-        "bh_score_median": 0.05076290323309121,
-        "detection_rate_pct": 35.65050144250584
+        "bh_score_mean": 0.38760581945905764,
+        "bh_score_median": 0.39085474511416807,
+        "detection_rate_pct": 65.48976507762056
       }
     },
-    "bh_detection_rate_pct": 35.31753104021862,
-    "roc_auc": 0.6560441100765906,
+    "bh_detection_rate_pct": 64.50424760886354,
+    "roc_auc": 0.7736904219648812,
     "roc_auc_extended": {
       "mix": "Mix-1",
-      "roc_auc_all_beacons": 0.656,
-      "n_beacons_ge5": 24310,
-      "roc_auc_nobs_ge_5": 0.8318,
+      "roc_auc_all_beacons": 0.7737,
+      "n_beacons_ge5": 44656,
+      "roc_auc_nobs_ge_5": 0.8787,
       "total_identities": 883,
-      "roc_auc_per_identity_all": 0.7153,
-      "identities_with_ge5": 745,
-      "roc_auc_per_identity_ge5": 0.8863
+      "roc_auc_per_identity_all": 0.793,
+      "identities_with_ge5": 812,
+      "roc_auc_per_identity_ge5": 0.9045
     }
   },
   "s01_n150_r20_m2_aMIX_pMIX": {
@@ -271,135 +271,135 @@
     "total_eval_beacons": 60104,
     "honest_metrics": {
       "n_beacons": 36298,
-      "phat_mean": 0.09924404616382816,
+      "phat_mean": 0.12295127940258548,
       "phat_median": 0.0,
-      "phat_p90": 0.3720170811353931,
-      "phat_p95": 0.4976136649083145,
+      "phat_p90": 0.41691959623109565,
+      "phat_p95": 0.52292492829638,
       "phat_max": 0.8672461774200557,
-      "bh_score_mean": 0.06281957013569592,
+      "bh_score_mean": 0.10326205002273478,
       "bh_score_median": 0.0,
-      "bh_score_p90": 0.2400838752043926,
-      "bh_score_p95": 0.35592030487937554,
-      "false_flag_rate_pct": 13.273458592759932
+      "bh_score_p90": 0.3592208119715875,
+      "bh_score_p95": 0.4600582497103701,
+      "false_flag_rate_pct": 20.111300898121108
     },
     "dropper_by_p": {
       "p_0.3": {
         "configured_p": 0.3,
         "n_beacons": 3136,
-        "bh_score_mean": 0.11432876936290932,
-        "bh_score_median": 0.02949059254538068,
-        "bh_score_p90": 0.3780096766194208,
-        "phat_mean": 0.1786403578117942,
-        "detection_rate_pct": 26.243622448979593
+        "bh_score_mean": 0.25485021360860044,
+        "bh_score_median": 0.22451749532723775,
+        "bh_score_p90": 0.5850272304991847,
+        "phat_mean": 0.3008552775864178,
+        "detection_rate_pct": 52.07270408163265
       },
       "p_0.5": {
         "configured_p": 0.5,
         "n_beacons": 2446,
-        "bh_score_mean": 0.14462489863315997,
-        "bh_score_median": 0.02949059254538068,
-        "bh_score_p90": 0.47262502557370756,
-        "phat_mean": 0.2098715808481284,
-        "detection_rate_pct": 29.558462796402292
+        "bh_score_mean": 0.303706226788854,
+        "bh_score_median": 0.30935646927423566,
+        "bh_score_p90": 0.6751881628852687,
+        "phat_mean": 0.3536051119178426,
+        "detection_rate_pct": 57.1954210956664
       },
       "p_0.7": {
         "configured_p": 0.7,
         "n_beacons": 6122,
-        "bh_score_mean": 0.1798428252797296,
-        "bh_score_median": 0.10362403380229217,
-        "bh_score_p90": 0.5156906715047312,
-        "phat_mean": 0.27154662032338106,
-        "detection_rate_pct": 38.50049003593597
+        "bh_score_mean": 0.39324157719374103,
+        "bh_score_median": 0.4275157377816541,
+        "bh_score_p90": 0.730597534403588,
+        "phat_mean": 0.45447077295960253,
+        "detection_rate_pct": 68.32734400522705
       },
       "p_1.0": {
         "configured_p": 1.0,
         "n_beacons": 5201,
-        "bh_score_mean": 0.22935239510421013,
-        "bh_score_median": 0.12264657418267223,
-        "bh_score_p90": 0.6484212118971892,
-        "phat_mean": 0.34144336331705877,
-        "detection_rate_pct": 44.37608152278408
+        "bh_score_mean": 0.5021805230569285,
+        "bh_score_median": 0.5792051051525348,
+        "bh_score_p90": 0.8910731146507456,
+        "phat_mean": 0.5917066211309822,
+        "detection_rate_pct": 71.60161507402422
       }
     },
     "by_scenario": {
       "S2": {
         "n_beacons": 2270,
-        "bh_score_mean": 0.17902591730211495,
-        "bh_score_median": 0.07323683989478182,
-        "detection_rate_pct": 37.40088105726872
+        "bh_score_mean": 0.33665847353683664,
+        "bh_score_median": 0.31163951633439785,
+        "detection_rate_pct": 58.017621145374456
       },
       "S3": {
         "n_beacons": 14635,
-        "bh_score_mean": 0.17763978638896435,
-        "bh_score_median": 0.06733928386079283,
-        "detection_rate_pct": 36.638196105227195
+        "bh_score_mean": 0.39611389147062903,
+        "bh_score_median": 0.40528575105285247,
+        "detection_rate_pct": 65.74649812094295
       }
     },
-    "bh_detection_rate_pct": 36.74060928719314,
-    "roc_auc": 0.6669479303662664,
+    "bh_detection_rate_pct": 64.70866607512569,
+    "roc_auc": 0.7832567608963257,
     "roc_auc_extended": {
       "mix": "Mix-2",
-      "roc_auc_all_beacons": 0.6669,
-      "n_beacons_ge5": 24409,
-      "roc_auc_nobs_ge_5": 0.8492,
+      "roc_auc_all_beacons": 0.7833,
+      "n_beacons_ge5": 44714,
+      "roc_auc_nobs_ge_5": 0.8925,
       "total_identities": 885,
-      "roc_auc_per_identity_all": 0.7252,
-      "identities_with_ge5": 721,
-      "roc_auc_per_identity_ge5": 0.8992
+      "roc_auc_per_identity_all": 0.7902,
+      "identities_with_ge5": 800,
+      "roc_auc_per_identity_ge5": 0.9174
     }
   },
   "clean_identity_exposure_metrics": {
     "s01_n150_r00_m0_aS0_p000": {
       "total_identities": 661,
-      "identities_ever_flagged": 477,
-      "share_identities_ever_flagged_pct": 72.16,
-      "beacon_flag_share_median_pct": 10.0,
-      "beacon_flag_share_p90_pct": 26.87,
-      "beacon_flag_share_mean_pct": 11.59,
-      "beacon_flag_share_max_pct": 52.94
+      "identities_ever_flagged": 423,
+      "share_identities_ever_flagged_pct": 63.99,
+      "beacon_flag_share_median_pct": 7.14,
+      "beacon_flag_share_p90_pct": 41.2,
+      "beacon_flag_share_mean_pct": 14.5,
+      "beacon_flag_share_max_pct": 100.0
     },
     "s02_n150_r00_m0_aS0_p000": {
       "total_identities": 662,
-      "identities_ever_flagged": 468,
-      "share_identities_ever_flagged_pct": 70.69,
-      "beacon_flag_share_median_pct": 7.48,
-      "beacon_flag_share_p90_pct": 24.95,
-      "beacon_flag_share_mean_pct": 10.5,
+      "identities_ever_flagged": 394,
+      "share_identities_ever_flagged_pct": 59.52,
+      "beacon_flag_share_median_pct": 5.38,
+      "beacon_flag_share_p90_pct": 37.17,
+      "beacon_flag_share_mean_pct": 13.26,
       "beacon_flag_share_max_pct": 100.0
     },
     "s03_n150_r00_m0_aS0_p000": {
       "total_identities": 657,
-      "identities_ever_flagged": 480,
-      "share_identities_ever_flagged_pct": 73.06,
-      "beacon_flag_share_median_pct": 11.11,
-      "beacon_flag_share_p90_pct": 26.89,
-      "beacon_flag_share_mean_pct": 12.54,
+      "identities_ever_flagged": 455,
+      "share_identities_ever_flagged_pct": 69.25,
+      "beacon_flag_share_median_pct": 11.61,
+      "beacon_flag_share_p90_pct": 47.31,
+      "beacon_flag_share_mean_pct": 18.19,
       "beacon_flag_share_max_pct": 100.0
     },
     "s04_n150_r00_m0_aS0_p000": {
       "total_identities": 697,
-      "identities_ever_flagged": 520,
-      "share_identities_ever_flagged_pct": 74.61,
-      "beacon_flag_share_median_pct": 9.86,
-      "beacon_flag_share_p90_pct": 27.88,
-      "beacon_flag_share_mean_pct": 12.22,
+      "identities_ever_flagged": 462,
+      "share_identities_ever_flagged_pct": 66.28,
+      "beacon_flag_share_median_pct": 9.01,
+      "beacon_flag_share_p90_pct": 44.3,
+      "beacon_flag_share_mean_pct": 16.24,
       "beacon_flag_share_max_pct": 100.0
     },
     "s05_n150_r00_m0_aS0_p000": {
       "total_identities": 665,
-      "identities_ever_flagged": 501,
-      "share_identities_ever_flagged_pct": 75.34,
-      "beacon_flag_share_median_pct": 9.82,
-      "beacon_flag_share_p90_pct": 27.07,
-      "beacon_flag_share_mean_pct": 11.64,
+      "identities_ever_flagged": 444,
+      "share_identities_ever_flagged_pct": 66.77,
+      "beacon_flag_share_median_pct": 9.42,
+      "beacon_flag_share_p90_pct": 42.98,
+      "beacon_flag_share_mean_pct": 16.2,
       "beacon_flag_share_max_pct": 100.0
     },
     "pooled_5_seeds": {
       "total_identities": 3342,
-      "identities_ever_flagged": 2446,
-      "share_identities_ever_flagged_pct": 73.19,
-      "beacon_flag_share_median_pct": 9.6,
-      "beacon_flag_share_p90_pct": 26.71,
-      "beacon_flag_share_mean_pct": 11.7,
+      "identities_ever_flagged": 2178,
+      "share_identities_ever_flagged_pct": 65.17,
+      "beacon_flag_share_median_pct": 8.33,
+      "beacon_flag_share_p90_pct": 42.86,
+      "beacon_flag_share_mean_pct": 15.68,
       "beacon_flag_share_max_pct": 100.0
     }
   }

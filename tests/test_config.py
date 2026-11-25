@@ -138,7 +138,7 @@ def test_black_hole_parameters(cfg):
     assert bh["dest_change_interval"] == 30.0
     assert bh["tau_fw"] == 0.3
     assert bh["hop_cap"] == 15
-    assert bh["forwarding_window_W_f"] == 10.0
+    assert bh["forwarding_window_W_f"] == 30.0  # D9.2 adopted after S9.1 (was 10.0 in Guide)
     assert bh["beta_prior_alpha"] == 1.0
     assert bh["beta_prior_beta"] == 1.0
     assert bh["n_0"] == 5

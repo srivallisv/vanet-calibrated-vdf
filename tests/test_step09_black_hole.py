@@ -159,8 +159,8 @@ def test_wf_sensitivity_artifacts_exist_and_defaults_preserved():
     assert set(df["wf_s"].unique()) == {10, 20, 30}
 
     cfg = load_config()
-    # Confirm config.yaml default remains 10.0
-    assert cfg["black_hole"]["forwarding_window_W_f"] == 10.0
+    # Confirm config.yaml default is 30.0 under D9.2
+    assert cfg["black_hole"]["forwarding_window_W_f"] == 30.0
 
 
 

@@ -1,9 +1,9 @@
 run_id,type,honest_phat_mean,honest_phat_p90,honest_phat_p95,honest_false_flag_pct,honest_identities_ever_flagged_pct,honest_id_beacon_flag_share_median_pct,honest_id_beacon_flag_share_p90_pct,bh_detection_pct,p1_detection_pct,roc_auc_all,roc_auc_nobs_ge_5,roc_auc_per_identity
-s01_n150_r00_m0_aS0_p000,clean,0.0986,0.3722,0.5026,14.70%,72.16%,10.00%,26.87%,N/A,N/A,N/A,N/A,N/A
-s02_n150_r00_m0_aS0_p000,clean,0.0875,0.3556,0.4729,12.78%,70.69%,7.48%,24.95%,N/A,N/A,N/A,N/A,N/A
-s03_n150_r00_m0_aS0_p000,clean,0.1044,0.3929,0.5161,15.12%,73.06%,11.11%,26.89%,N/A,N/A,N/A,N/A,N/A
-s04_n150_r00_m0_aS0_p000,clean,0.1001,0.3721,0.4976,14.09%,74.61%,9.86%,27.88%,N/A,N/A,N/A,N/A,N/A
-s05_n150_r00_m0_aS0_p000,clean,0.1001,0.3720,0.4976,13.82%,75.34%,9.82%,27.07%,N/A,N/A,N/A,N/A,N/A
-s01_n150_r20_m0_aMIX_pMIX,attacked,0.1003,0.3721,0.4976,13.84%,N/A,N/A,N/A,36.17%,45.89%,0.6638,0.8354,0.7288
-s01_n150_r20_m1_aMIX_pMIX,attacked,0.1010,0.3721,0.4976,13.65%,N/A,N/A,N/A,35.32%,45.80%,0.6560,0.8318,0.7153
-s01_n150_r20_m2_aMIX_pMIX,attacked,0.0992,0.3720,0.4976,13.27%,N/A,N/A,N/A,36.74%,44.38%,0.6669,0.8492,0.7252
+s01_n150_r00_m0_aS0_p000,clean,0.1044,0.3684,0.4821,19.76%,63.99%,7.14%,41.20%,N/A,N/A,N/A,N/A,N/A
+s02_n150_r00_m0_aS0_p000,clean,0.0870,0.3322,0.4477,16.32%,59.52%,5.38%,37.17%,N/A,N/A,N/A,N/A,N/A
+s03_n150_r00_m0_aS0_p000,clean,0.1219,0.4035,0.5108,23.99%,69.25%,11.61%,47.31%,N/A,N/A,N/A,N/A,N/A
+s04_n150_r00_m0_aS0_p000,clean,0.1128,0.3847,0.5044,21.23%,66.28%,9.01%,44.30%,N/A,N/A,N/A,N/A,N/A
+s05_n150_r00_m0_aS0_p000,clean,0.1142,0.3959,0.5030,21.45%,66.77%,9.42%,42.98%,N/A,N/A,N/A,N/A,N/A
+s01_n150_r20_m0_aMIX_pMIX,attacked,0.1232,0.4161,0.5215,20.46%,N/A,N/A,N/A,64.26%,76.81%,0.7795,0.8754,0.8004
+s01_n150_r20_m1_aMIX_pMIX,attacked,0.1220,0.4098,0.5224,20.97%,N/A,N/A,N/A,64.50%,75.91%,0.7737,0.8787,0.7930
+s01_n150_r20_m2_aMIX_pMIX,attacked,0.1230,0.4169,0.5229,20.11%,N/A,N/A,N/A,64.71%,71.60%,0.7833,0.8925,0.7902

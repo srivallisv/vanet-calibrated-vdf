@@ -181,7 +181,7 @@ black_hole:
   neighbour_freshness: 3.0      # a neighbour is a forwarding candidate if heard in the last 3 s
   data_user_priority: 1         # 802.11p AC_BK for data, so data does not crowd out beacons/puzzles
   lq_mode: "time_window"        # "time_window" (default D8.6) or "seqgap" (pre-D8.6)
-  forwarding_window_W_f: 10.0
+  forwarding_window_W_f: 30.0  # D9.2 adopted after S9.1
   beta_prior_alpha: 1.0
   beta_prior_beta: 1.0
   n_0: 5
