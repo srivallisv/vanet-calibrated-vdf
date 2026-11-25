@@ -218,7 +218,7 @@ DATA_COLUMNS: List[ColumnDef] = [
         group="Ground truth",
         meaning="Flag: vehicle was busy calibrating when regular puzzle was issued (evaluation only)",
         formula="1 if vehicle calibrating at t_send else 0",
-        role="evaluation_only",
+        role="ground_truth",
         unit="binary",
         valid_range="{0, 1}",
     ),

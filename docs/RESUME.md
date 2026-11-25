@@ -1,9 +1,10 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-> **Update 2026-11-25 (Steps 8 and 9 Approved):**
+> **Update 2026-11-25 (Step 10 Completed; Steps 8 and 9 Approved):**
 > - **Step 8 APPROVED (2026-11-25):** CBR data packets (512 B, Δ_pkt = 2 s, >300 m destination), greedy geographic routing via time-window link quality (D8.6), black-hole dropping (scenarios S2, S3 with p in {0.3, 0.5, 0.7, 1.0}), passive watchdog overhearing (τ_fw = 0.3 s). Non-implemented extra puzzle confirmed by user (D8.5).
 > - **Step 9 APPROVED (2026-11-25):** Calibrated Isotonic Regression curve for expected forwarding ratio $FR_{exp}(LQ)$ adopted across 5 clean seeds (D9.1). Forwarding observation window $W_f = 30.0\text{ s}$ adopted as default in `config.yaml` based on sensitivity check S9.1 (decision **D9.2**): improves Mix-1 beacon ROC-AUC to 0.7737, per-identity AUC to 0.7930, p=1 detection to 75.91%, and p=0.3 detection to 42.88%, with 10 s and 20 s retained for paper sensitivity analysis.
-> - **Next step: Step 10** (Log the dataset — do not start until user explicitly names it).
+> - **Step 10 COMPLETED (2026-11-25):** Built unified dataset logging pipeline (`src/step10_dataset.py`, `scripts/run_step10_dataset.py`, `tests/test_step10_dataset.py`). Generated Parquet and CSV files for all 8 official runs (5 clean seeds s01–s05, 3 attacked seed-1 runs Mix-0/1/2) in `data/`, `data/manifest.csv` (rows, SHA-256 checksums, config hash), `docs/data_dictionary.csv`, `results/step10_spotcheck.csv` (20 of 20 random rows verified against raw simulation log lines), and `results/step10_label_sanity.csv`. Verified all DONE WHEN criteria: 0 NaNs across all 29 model inputs for all 394,710 post-warmup rows; dictionary and files match both ways; all ground-truth columns isolated with role `ground_truth`; labels consistent with `attackers.csv` (Decision **D10.1**).
+> - **Next step: Step 11** (Split, clean and build windows — do not start until user explicitly names it).
 
 > **Update 2026-11-14 (resumed, work now done directly by Claude via job files):**
 > - Open issue **F7.4 is RESOLVED** by difficulty dithering, `vdf.dither_range: 0.50` (decision **D7.7**). Mix-0 genuine flag rate FIX 2.43% / CAL 2.31% (was 12.34% / 22.19%). Network-noise term D7.8 tested, not adopted. See `results/step07_f74c_recheck_d50.json`.

@@ -1,0 +1,116 @@
+{
+  "runs": {
+    "s01_n150_r00_m0_aS0_p000": {
+      "rows": 43340,
+      "identities": 661,
+      "physical_vehicles": 661,
+      "y_sybil_count": 0,
+      "y_bh_count": 0,
+      "y_mal_count": 0,
+      "honest_count": 43340
+    },
+    "s02_n150_r00_m0_aS0_p000": {
+      "rows": 36594,
+      "identities": 662,
+      "physical_vehicles": 662,
+      "y_sybil_count": 0,
+      "y_bh_count": 0,
+      "y_mal_count": 0,
+      "honest_count": 36594
+    },
+    "s03_n150_r00_m0_aS0_p000": {
+      "rows": 49827,
+      "identities": 657,
+      "physical_vehicles": 657,
+      "y_sybil_count": 0,
+      "y_bh_count": 0,
+      "y_mal_count": 0,
+      "honest_count": 49827
+    },
+    "s04_n150_r00_m0_aS0_p000": {
+      "rows": 45513,
+      "identities": 697,
+      "physical_vehicles": 697,
+      "y_sybil_count": 0,
+      "y_bh_count": 0,
+      "y_mal_count": 0,
+      "honest_count": 45513
+    },
+    "s05_n150_r00_m0_aS0_p000": {
+      "rows": 47372,
+      "identities": 665,
+      "physical_vehicles": 665,
+      "y_sybil_count": 0,
+      "y_bh_count": 0,
+      "y_mal_count": 0,
+      "honest_count": 47372
+    },
+    "s01_n150_r20_m0_aMIX_pMIX": {
+      "rows": 57309,
+      "identities": 884,
+      "physical_vehicles": 661,
+      "y_sybil_count": 20379,
+      "y_bh_count": 15979,
+      "y_mal_count": 22607,
+      "honest_count": 34702
+    },
+    "s01_n150_r20_m1_aMIX_pMIX": {
+      "rows": 57349,
+      "identities": 883,
+      "physical_vehicles": 660,
+      "y_sybil_count": 20404,
+      "y_bh_count": 16000,
+      "y_mal_count": 22609,
+      "honest_count": 34740
+    },
+    "s01_n150_r20_m2_aMIX_pMIX": {
+      "rows": 57406,
+      "identities": 885,
+      "physical_vehicles": 662,
+      "y_sybil_count": 20443,
+      "y_bh_count": 15997,
+      "y_mal_count": 22631,
+      "honest_count": 34775
+    }
+  },
+  "checks": {
+    "no_nan_in_29_inputs": true,
+    "dictionary_matches_files_both_ways": true,
+    "ground_truth_isolation": true,
+    "spotcheck_all_verified": true,
+    "labels_match_attackers": true
+  },
+  "full_29_inputs": [
+    "claimed_x",
+    "claimed_y",
+    "claimed_speed",
+    "claimed_accel",
+    "claimed_heading",
+    "dist_to_rsu",
+    "rssi_dbm",
+    "beacon_interval",
+    "pos_jump",
+    "heading_change",
+    "neighbor_count",
+    "rsu_density",
+    "mean_area_speed",
+    "vdf_score",
+    "spatial_score",
+    "temporal_score",
+    "history_score",
+    "w_vdf",
+    "w_spatial",
+    "w_temporal",
+    "w_history",
+    "ss",
+    "ss_margin",
+    "vdf_q",
+    "fw_n_obs",
+    "fw_FR",
+    "fw_phat",
+    "fw_BR",
+    "fw_DD"
+  ],
+  "total_columns": 77,
+  "execution_time_seconds": 308.68
+}

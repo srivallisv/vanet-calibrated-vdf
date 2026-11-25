@@ -32,6 +32,7 @@ Makefile
 data/*
 !data/calibration_constants.json
 !data/data_dictionary.csv
+!data/manifest.csv
 !data/baseline_seed01.csv
 
 # Trained machine learning and RL models
