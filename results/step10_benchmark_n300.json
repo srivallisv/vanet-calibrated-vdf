@@ -1,0 +1,22 @@
+{
+  "run_id": "s01_n300_r20_m1_aMIX_pMIX",
+  "seed": 1,
+  "N": 300,
+  "rho": 0.2,
+  "mix": "Mix-1",
+  "scenario": "mixed",
+  "wall_clock_seconds": 1226.81,
+  "wall_clock_minutes": 20.45,
+  "sim_returncode": 0,
+  "total_ram_gb": 15.65,
+  "initial_avail_ram_gb": 3.82,
+  "min_avail_ram_gb": 2.56,
+  "peak_ram_delta_mb": 1291.29,
+  "disk_usage_mb": 351.92,
+  "disk_usage_bytes": 369018292,
+  "has_packets_csv": true,
+  "has_beacons_csv": true,
+  "has_true_positions_csv": true,
+  "max_sim_time_s": 599.993813,
+  "finished_at_600s": true
+}

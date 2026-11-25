@@ -25,7 +25,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 RESULTS_DIR = PROJECT_ROOT / "results"
 
-EXPECTED_RUNS = [
+STEP10_REFERENCE_RUNS = [
     "s01_n150_r00_m0_aS0_p000",
     "s02_n150_r00_m0_aS0_p000",
     "s03_n150_r00_m0_aS0_p000",
@@ -35,6 +35,7 @@ EXPECTED_RUNS = [
     "s01_n150_r20_m1_aMIX_pMIX",
     "s01_n150_r20_m2_aMIX_pMIX",
 ]
+EXPECTED_RUNS = STEP10_REFERENCE_RUNS
 
 
 def test_ground_truth_role_and_isolation():
@@ -55,19 +56,27 @@ def test_ground_truth_role_and_isolation():
 
 
 def test_manifest_and_files_exist():
-    """Verify manifest.csv and all 8 run files (Parquet + CSV) exist."""
+    """Verify manifest.csv contains at least the 8 Step 10 reference runs,
+    that run_ids are unique, and every manifest row has its parquet and csv file."""
     manifest_path = DATA_DIR / "manifest.csv"
     assert manifest_path.is_file(), "data/manifest.csv is missing"
 
     df_manifest = pd.read_csv(manifest_path)
-    assert len(df_manifest) == 8, f"Expected 8 runs in manifest, got {len(df_manifest)}"
-    assert set(df_manifest["run_id"]) == set(EXPECTED_RUNS)
+    assert len(df_manifest) >= len(STEP10_REFERENCE_RUNS), (
+        f"Expected at least {len(STEP10_REFERENCE_RUNS)} runs in manifest, got {len(df_manifest)}"
+    )
+    assert df_manifest["run_id"].is_unique, "Duplicate run_id entries found in manifest.csv!"
 
-    for run_id in EXPECTED_RUNS:
+    manifest_runs = set(df_manifest["run_id"])
+    missing_ref = set(STEP10_REFERENCE_RUNS) - manifest_runs
+    assert not missing_ref, f"Manifest is missing Step 10 reference runs: {missing_ref}"
+
+    for _, row in df_manifest.iterrows():
+        run_id = row["run_id"]
         p_path = DATA_DIR / f"{run_id}.parquet"
         c_path = DATA_DIR / f"{run_id}.csv"
-        assert p_path.is_file(), f"Missing Parquet file {p_path}"
-        assert c_path.is_file(), f"Missing CSV file {c_path}"
+        assert p_path.is_file(), f"Missing Parquet file {p_path} for manifest run {run_id}"
+        assert c_path.is_file(), f"Missing CSV file {c_path} for manifest run {run_id}"
 
 
 def test_schema_matches_dictionary_both_ways():
@@ -83,7 +92,8 @@ def test_schema_matches_dictionary_both_ways():
         f"diff={dict_names ^ expected_column_names}"
     )
 
-    for run_id in EXPECTED_RUNS:
+    df_manifest = pd.read_csv(DATA_DIR / "manifest.csv")
+    for run_id in df_manifest["run_id"]:
         df_p = pd.read_parquet(DATA_DIR / f"{run_id}.parquet")
         file_cols = set(df_p.columns)
         assert file_cols == dict_names, (
@@ -94,9 +104,10 @@ def test_schema_matches_dictionary_both_ways():
 
 
 def test_no_nan_in_29_model_inputs():
-    """Verify that none of the 29 model input columns has any NaN across all 8 runs."""
+    """Verify that none of the 29 model input columns has any NaN across all manifest runs."""
+    df_manifest = pd.read_csv(DATA_DIR / "manifest.csv")
     full29 = get_full_29_inputs()
-    for run_id in EXPECTED_RUNS:
+    for run_id in df_manifest["run_id"]:
         df_p = pd.read_parquet(DATA_DIR / f"{run_id}.parquet")
         for feat in full29:
             nan_count = int(df_p[feat].isna().sum())
@@ -106,8 +117,9 @@ def test_no_nan_in_29_model_inputs():
 
 
 def test_manifest_checksums_and_rows():
-    """Verify SHA-256 checksums and row counts in manifest match actual files on disk."""
+    """Verify SHA-256 checksums and row counts in manifest match actual files on disk for all manifest runs."""
     df_manifest = pd.read_csv(DATA_DIR / "manifest.csv")
+    assert len(df_manifest) >= len(STEP10_REFERENCE_RUNS)
 
     for _, row in df_manifest.iterrows():
         run_id = row["run_id"]
@@ -145,8 +157,9 @@ def test_spotcheck_20_rows_traced():
 
 
 def test_label_sanity():
-    """Verify label sanity: y_sybil, y_bh, y_mal consistency with true attack parameters."""
-    for run_id in EXPECTED_RUNS:
+    """Verify label sanity: y_sybil, y_bh, y_mal consistency with true attack parameters across manifest runs."""
+    df_manifest = pd.read_csv(DATA_DIR / "manifest.csv")
+    for run_id in df_manifest["run_id"]:
         df_p = pd.read_parquet(DATA_DIR / f"{run_id}.parquet")
 
         # 1. Label derivation rules
@@ -165,7 +178,7 @@ def test_label_sanity():
 
 
 def test_step10_rowcount_accounting_and_dedup():
-    """Verify independent row-count accounting from raw simulation logs across all 8 runs.
+    """Verify independent row-count accounting from raw simulation logs across all 8 reference runs.
 
     Verifies:
     1. Identity beacons sent (t >= 60 s) equals true_positions.csv row count with t >= 60 s.
@@ -178,7 +191,7 @@ def test_step10_rowcount_accounting_and_dedup():
     assert breakdown_path.is_file(), "results/step10_rowcount_breakdown.csv is missing"
     df_bd = pd.read_csv(breakdown_path).set_index("run_id")
 
-    for run_id in EXPECTED_RUNS:
+    for run_id in STEP10_REFERENCE_RUNS:
         run_dir = LOGS_DIR / run_id
         df_tp = pd.read_csv(run_dir / "true_positions.csv")
         df_b = pd.read_csv(run_dir / "beacons.csv")
