@@ -163,3 +163,53 @@ def test_label_sanity():
             assert int(df_p["y_mal"].sum()) == 0, f"Clean run {run_id} has malicious beacons!"
             assert (df_p["scenario"] == "S0").all(), f"Clean run {run_id} has non-S0 scenario!"
 
+
+def test_step10_rowcount_accounting_and_dedup():
+    """Verify independent row-count accounting from raw simulation logs across all 8 runs.
+
+    Verifies:
+    1. Identity beacons sent (t >= 60 s) equals true_positions.csv row count with t >= 60 s.
+    2. For t >= 60 s: beacons received before dedup = dedup removed + final dataset rows.
+    3. Final dataset rows matches the parquet dataset row count.
+    4. results/step10_rowcount_breakdown.csv matches the raw log accounting.
+    """
+    LOGS_DIR = PROJECT_ROOT / "logs"
+    breakdown_path = RESULTS_DIR / "step10_rowcount_breakdown.csv"
+    assert breakdown_path.is_file(), "results/step10_rowcount_breakdown.csv is missing"
+    df_bd = pd.read_csv(breakdown_path).set_index("run_id")
+
+    for run_id in EXPECTED_RUNS:
+        run_dir = LOGS_DIR / run_id
+        df_tp = pd.read_csv(run_dir / "true_positions.csv")
+        df_b = pd.read_csv(run_dir / "beacons.csv")
+        df_p = pd.read_parquet(DATA_DIR / f"{run_id}.parquet")
+
+        # 1. Identity beacons sent (t >= 60 s) = true_positions rows with t >= 60 s
+        tp_post60 = df_tp[df_tp["t"] >= 60.0]
+        expected_sent = len(tp_post60)
+        assert df_bd.loc[run_id, "identity_beacons_sent_post60"] == expected_sent, (
+            f"Sent count mismatch in breakdown for {run_id}: "
+            f"breakdown={df_bd.loc[run_id, 'identity_beacons_sent_post60']}, expected={expected_sent}"
+        )
+        assert df_bd.loc[run_id, "beacons_sent_post60"] == expected_sent
+
+        # 2. For t >= 60 s: beacons received before dedup = dedup removed + final dataset rows
+        b_post60 = df_b[df_b["t"] >= 60.0]
+        recv_before_dedup = len(b_post60)
+        b_post60_dedup = b_post60.drop_duplicates(subset=["identity_id", "seq_num"])
+        final_rows = len(b_post60_dedup)
+        dedup_removed = recv_before_dedup - final_rows
+
+        assert recv_before_dedup == dedup_removed + final_rows, (
+            f"Accounting identity failed for {run_id}: {recv_before_dedup} != {dedup_removed} + {final_rows}"
+        )
+        assert df_bd.loc[run_id, "beacons_received_before_dedup_post60"] == recv_before_dedup
+        assert df_bd.loc[run_id, "dedup_removed_multi_rsu"] == dedup_removed
+        assert df_bd.loc[run_id, "final_dataset_rows"] == final_rows
+
+        # 3. Final dataset rows must match actual dataset file on disk
+        assert len(df_p) == final_rows, (
+            f"Parquet row count mismatch for {run_id}: parquet={len(df_p)}, log_dedup={final_rows}"
+        )
+
+
