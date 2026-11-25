@@ -201,6 +201,7 @@ def main():
     # Sample 21 uniform knots along [0.0, 1.0]
     knot_x = np.linspace(0.0, 1.0, 21)
     knot_y = iso.predict(knot_x)
+    knot_y = np.nan_to_num(knot_y, nan=0.05)
     knot_y = np.maximum(0.05, knot_y)
 
     constants_path = PROJECT_ROOT / "data" / "calibration_constants.json"

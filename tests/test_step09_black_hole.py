@@ -113,3 +113,38 @@ def test_no_ground_truth_in_features():
     for col in df_out.columns:
         assert col.lower() not in forbidden, f"Forbidden column {col} in output"
 
+
+def test_calibration_constants_valid_json_and_evaluator():
+    import json
+    from src.vdf_scoring import load_calibration_constants
+
+    const_path = PROJECT_ROOT / "data" / "calibration_constants.json"
+    assert const_path.exists()
+    # Strict JSON parse check
+    with open(const_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    assert "frexp_calibration" in data
+    cal = data["frexp_calibration"]
+    assert cal["calibrated"] is True
+    # Confirm no NaNs in y_knots
+    y_knots = cal["y_knots"]
+    for val in y_knots:
+        assert val is not None
+        assert not np.isnan(val)
+    # Check evaluator at LQ=0.0 and LQ=0.10
+    evaluator = build_calibrated_frexp_evaluator(data)
+    assert evaluator is not None
+    assert evaluator(0.0) == 0.05
+    assert evaluator(0.05) == 0.05
+    assert evaluator(0.10) == 0.177
+
+
+def test_completion_round_artifacts_exist():
+    res_dir = PROJECT_ROOT / "results"
+    assert (res_dir / "step09_nobs_hist.csv").exists()
+    assert (res_dir / "step09_nobs_hist.png").exists()
+    assert (res_dir / "step09_bh_by_nobs.csv").exists()
+    assert (res_dir / "step09_evaluation.json").exists()
+    assert (res_dir / "step09_evaluation.csv").exists()
+
+
