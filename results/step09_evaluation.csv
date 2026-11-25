@@ -1,0 +1,9 @@
+run_id,type,honest_phat_mean,honest_phat_p90,honest_phat_p95,honest_false_flag_pct,bh_detection_pct,s2_detection_pct,s3_detection_pct,p1_detection_pct,roc_auc
+s01_n150_r00_m0_aS0_p000,clean,0.0986,0.3722,0.5026,14.70%,N/A,N/A,N/A,N/A,N/A
+s02_n150_r00_m0_aS0_p000,clean,0.0875,0.3556,0.4729,12.78%,N/A,N/A,N/A,N/A,N/A
+s03_n150_r00_m0_aS0_p000,clean,0.1044,0.3929,0.5161,15.12%,N/A,N/A,N/A,N/A,N/A
+s04_n150_r00_m0_aS0_p000,clean,0.1001,0.3721,0.4976,14.09%,N/A,N/A,N/A,N/A,N/A
+s05_n150_r00_m0_aS0_p000,clean,0.1001,0.3720,0.4976,13.82%,N/A,N/A,N/A,N/A,N/A
+s01_n150_r20_m0_aMIX_pMIX,attacked,0.1003,0.3721,0.4976,13.84%,36.17%,38.90%,35.73%,45.89%,0.6638
+s01_n150_r20_m1_aMIX_pMIX,attacked,0.1010,0.3721,0.4976,13.65%,35.32%,33.19%,35.65%,45.80%,0.6560
+s01_n150_r20_m2_aMIX_pMIX,attacked,0.0992,0.3720,0.4976,13.27%,36.74%,37.40%,36.64%,44.38%,0.6669

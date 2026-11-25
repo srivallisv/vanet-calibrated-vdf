@@ -1,0 +1,320 @@
+{
+  "s01_n150_r00_m0_aS0_p000": {
+    "run_id": "s01_n150_r00_m0_aS0_p000",
+    "total_eval_beacons": 45267,
+    "honest_metrics": {
+      "n_beacons": 45267,
+      "phat_mean": 0.09859736009617365,
+      "phat_median": 0.0,
+      "phat_p90": 0.37222227562393484,
+      "phat_p95": 0.5025514349850395,
+      "phat_max": 0.8327734333058979,
+      "bh_score_mean": 0.06768694559927238,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.2625530330945901,
+      "bh_score_p95": 0.38016715286111064,
+      "false_flag_rate_pct": 14.699449930412884
+    },
+    "dropper_by_p": {},
+    "by_scenario": {},
+    "bh_detection_rate_pct": 0.0,
+    "roc_auc": null
+  },
+  "s02_n150_r00_m0_aS0_p000": {
+    "run_id": "s02_n150_r00_m0_aS0_p000",
+    "total_eval_beacons": 38117,
+    "honest_metrics": {
+      "n_beacons": 38117,
+      "phat_mean": 0.08746776378995302,
+      "phat_median": 0.0,
+      "phat_p90": 0.3556127250948965,
+      "phat_p95": 0.4729084612423442,
+      "phat_max": 0.8504609510396751,
+      "bh_score_mean": 0.059916071870254314,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.23525219783030898,
+      "bh_score_p95": 0.3402722396777222,
+      "false_flag_rate_pct": 12.776451452107985
+    },
+    "dropper_by_p": {},
+    "by_scenario": {},
+    "bh_detection_rate_pct": 0.0,
+    "roc_auc": null
+  },
+  "s03_n150_r00_m0_aS0_p000": {
+    "run_id": "s03_n150_r00_m0_aS0_p000",
+    "total_eval_beacons": 53455,
+    "honest_metrics": {
+      "n_beacons": 53455,
+      "phat_mean": 0.10435164799858704,
+      "phat_median": 0.0,
+      "phat_p90": 0.392923921225808,
+      "phat_p95": 0.5160978127621136,
+      "phat_max": 0.8428744739822347,
+      "bh_score_mean": 0.07030228158900212,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.26954196369176536,
+      "bh_score_p95": 0.37901876510802224,
+      "false_flag_rate_pct": 15.12300065475634
+    },
+    "dropper_by_p": {},
+    "by_scenario": {},
+    "bh_detection_rate_pct": 0.0,
+    "roc_auc": null
+  },
+  "s04_n150_r00_m0_aS0_p000": {
+    "run_id": "s04_n150_r00_m0_aS0_p000",
+    "total_eval_beacons": 48198,
+    "honest_metrics": {
+      "n_beacons": 48198,
+      "phat_mean": 0.10008987609995879,
+      "phat_median": 0.0,
+      "phat_p90": 0.37212222687316876,
+      "phat_p95": 0.4976136649083145,
+      "phat_max": 0.8688612156884283,
+      "bh_score_mean": 0.06621658185755172,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.24547208590311437,
+      "bh_score_p95": 0.36166499896569576,
+      "false_flag_rate_pct": 14.085646707332256
+    },
+    "dropper_by_p": {},
+    "by_scenario": {},
+    "bh_detection_rate_pct": 0.0,
+    "roc_auc": null
+  },
+  "s05_n150_r00_m0_aS0_p000": {
+    "run_id": "s05_n150_r00_m0_aS0_p000",
+    "total_eval_beacons": 48765,
+    "honest_metrics": {
+      "n_beacons": 48765,
+      "phat_mean": 0.1000545947723166,
+      "phat_median": 0.0,
+      "phat_p90": 0.3720170811353931,
+      "phat_p95": 0.4976136649083145,
+      "phat_max": 0.8689210580192849,
+      "bh_score_mean": 0.06514279083994359,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.24008387520439253,
+      "bh_score_p95": 0.35299939007347936,
+      "false_flag_rate_pct": 13.82343894186404
+    },
+    "dropper_by_p": {},
+    "by_scenario": {},
+    "bh_detection_rate_pct": 0.0,
+    "roc_auc": null
+  },
+  "s01_n150_r20_m0_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m0_aMIX_pMIX",
+    "total_eval_beacons": 59799,
+    "honest_metrics": {
+      "n_beacons": 36130,
+      "phat_mean": 0.10033979273434776,
+      "phat_median": 0.0,
+      "phat_p90": 0.37212222687316876,
+      "phat_p95": 0.4976136649083145,
+      "phat_max": 0.8415655855102222,
+      "bh_score_mean": 0.06397725477182355,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.2406325727142089,
+      "bh_score_p95": 0.3508867959271738,
+      "false_flag_rate_pct": 13.844450595073345
+    },
+    "dropper_by_p": {
+      "p_0.3": {
+        "configured_p": 0.3,
+        "n_beacons": 3155,
+        "bh_score_mean": 0.10258109921062852,
+        "bh_score_median": 0.0,
+        "bh_score_p90": 0.3767025745419085,
+        "phat_mean": 0.1528266337216956,
+        "detection_rate_pct": 21.521394611727416
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "n_beacons": 2421,
+        "bh_score_mean": 0.13177865813091552,
+        "bh_score_median": 0.02949059254538068,
+        "bh_score_p90": 0.4295755112514536,
+        "phat_mean": 0.19533659609872758,
+        "detection_rate_pct": 29.45064023130938
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "n_beacons": 6033,
+        "bh_score_mean": 0.18282825513283718,
+        "bh_score_median": 0.10362403380229217,
+        "bh_score_p90": 0.527962474991312,
+        "phat_mean": 0.2781851979130187,
+        "detection_rate_pct": 38.140228741919444
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "n_beacons": 5197,
+        "bh_score_mean": 0.23310123429147994,
+        "bh_score_median": 0.12264657418267223,
+        "bh_score_p90": 0.6284340884675416,
+        "phat_mean": 0.3508803227810521,
+        "detection_rate_pct": 45.89186068885896
+      }
+    },
+    "by_scenario": {
+      "S2": {
+        "n_beacons": 2298,
+        "bh_score_mean": 0.19055788227474574,
+        "bh_score_median": 0.09377816734693604,
+        "detection_rate_pct": 38.90339425587467
+      },
+      "S3": {
+        "n_beacons": 14508,
+        "bh_score_mean": 0.17364264293536955,
+        "bh_score_median": 0.05479809995863309,
+        "detection_rate_pct": 35.73200992555831
+      }
+    },
+    "bh_detection_rate_pct": 36.165655123170296,
+    "roc_auc": 0.6638058583019661
+  },
+  "s01_n150_r20_m1_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m1_aMIX_pMIX",
+    "total_eval_beacons": 59929,
+    "honest_metrics": {
+      "n_beacons": 36239,
+      "phat_mean": 0.10100465591564906,
+      "phat_median": 0.0,
+      "phat_p90": 0.37212222687316876,
+      "phat_p95": 0.4976136649083145,
+      "phat_max": 0.8862092263785759,
+      "bh_score_mean": 0.06476255682100249,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.24058430162334835,
+      "bh_score_p95": 0.36030672829972493,
+      "false_flag_rate_pct": 13.65379839399542
+    },
+    "dropper_by_p": {
+      "p_0.3": {
+        "configured_p": 0.3,
+        "n_beacons": 3109,
+        "bh_score_mean": 0.09011350325568482,
+        "bh_score_median": 0.0,
+        "bh_score_p90": 0.321270791472303,
+        "phat_mean": 0.14174490918647908,
+        "detection_rate_pct": 19.105821807655193
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "n_beacons": 2428,
+        "bh_score_mean": 0.13402147477869442,
+        "bh_score_median": 0.02949059254538068,
+        "bh_score_p90": 0.45250933717839265,
+        "phat_mean": 0.20035607479750833,
+        "detection_rate_pct": 28.78912685337727
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "n_beacons": 6099,
+        "bh_score_mean": 0.1768573587937839,
+        "bh_score_median": 0.08958836328562664,
+        "bh_score_p90": 0.5267708659019392,
+        "phat_mean": 0.265364855509271,
+        "detection_rate_pct": 37.25200852598787
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "n_beacons": 5197,
+        "bh_score_mean": 0.23583627336481833,
+        "bh_score_median": 0.12264657418267223,
+        "bh_score_p90": 0.6382425463977539,
+        "phat_mean": 0.34989665795892033,
+        "detection_rate_pct": 45.795651337309984
+      }
+    },
+    "by_scenario": {
+      "S2": {
+        "n_beacons": 2275,
+        "bh_score_mean": 0.16555275787090457,
+        "bh_score_median": 0.05008151396247465,
+        "detection_rate_pct": 33.18681318681318
+      },
+      "S3": {
+        "n_beacons": 14558,
+        "bh_score_mean": 0.17400938605498933,
+        "bh_score_median": 0.05076290323309121,
+        "detection_rate_pct": 35.65050144250584
+      }
+    },
+    "bh_detection_rate_pct": 35.31753104021862,
+    "roc_auc": 0.6560441100765906
+  },
+  "s01_n150_r20_m2_aMIX_pMIX": {
+    "run_id": "s01_n150_r20_m2_aMIX_pMIX",
+    "total_eval_beacons": 60104,
+    "honest_metrics": {
+      "n_beacons": 36298,
+      "phat_mean": 0.09924404616382816,
+      "phat_median": 0.0,
+      "phat_p90": 0.3720170811353931,
+      "phat_p95": 0.4976136649083145,
+      "phat_max": 0.8672461774200557,
+      "bh_score_mean": 0.06281957013569592,
+      "bh_score_median": 0.0,
+      "bh_score_p90": 0.2400838752043926,
+      "bh_score_p95": 0.35592030487937554,
+      "false_flag_rate_pct": 13.273458592759932
+    },
+    "dropper_by_p": {
+      "p_0.3": {
+        "configured_p": 0.3,
+        "n_beacons": 3136,
+        "bh_score_mean": 0.11432876936290932,
+        "bh_score_median": 0.02949059254538068,
+        "bh_score_p90": 0.3780096766194208,
+        "phat_mean": 0.1786403578117942,
+        "detection_rate_pct": 26.243622448979593
+      },
+      "p_0.5": {
+        "configured_p": 0.5,
+        "n_beacons": 2446,
+        "bh_score_mean": 0.14462489863315997,
+        "bh_score_median": 0.02949059254538068,
+        "bh_score_p90": 0.47262502557370756,
+        "phat_mean": 0.2098715808481284,
+        "detection_rate_pct": 29.558462796402292
+      },
+      "p_0.7": {
+        "configured_p": 0.7,
+        "n_beacons": 6122,
+        "bh_score_mean": 0.1798428252797296,
+        "bh_score_median": 0.10362403380229217,
+        "bh_score_p90": 0.5156906715047312,
+        "phat_mean": 0.27154662032338106,
+        "detection_rate_pct": 38.50049003593597
+      },
+      "p_1.0": {
+        "configured_p": 1.0,
+        "n_beacons": 5201,
+        "bh_score_mean": 0.22935239510421013,
+        "bh_score_median": 0.12264657418267223,
+        "bh_score_p90": 0.6484212118971892,
+        "phat_mean": 0.34144336331705877,
+        "detection_rate_pct": 44.37608152278408
+      }
+    },
+    "by_scenario": {
+      "S2": {
+        "n_beacons": 2270,
+        "bh_score_mean": 0.17902591730211495,
+        "bh_score_median": 0.07323683989478182,
+        "detection_rate_pct": 37.40088105726872
+      },
+      "S3": {
+        "n_beacons": 14635,
+        "bh_score_mean": 0.17763978638896435,
+        "bh_score_median": 0.06733928386079283,
+        "detection_rate_pct": 36.638196105227195
+      }
+    },
+    "bh_detection_rate_pct": 36.74060928719314,
+    "roc_auc": 0.6669479303662664
+  }
+}
