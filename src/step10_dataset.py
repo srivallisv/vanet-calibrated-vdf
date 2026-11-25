@@ -211,7 +211,6 @@ def build_step10_dataset_for_run(
     col_k_v = np.ones(n_rows, dtype=int)
     col_p_drop = np.zeros(n_rows, dtype=float)
     col_dev_cls_true = []
-    col_dev_cls = []
     col_speed_fac = np.ones(n_rows, dtype=float)
     col_y_sybil = np.zeros(n_rows, dtype=int)
     col_y_bh = np.zeros(n_rows, dtype=int)
@@ -245,7 +244,6 @@ def build_step10_dataset_for_run(
             col_k_v[i] = a_info["k_v"]
             col_p_drop[i] = a_info["p_drop"]
             col_dev_cls_true.append(a_info["device_class_true"])
-            col_dev_cls.append(a_info["device_class"])
             col_speed_fac[i] = a_info["true_speed_factor"]
             col_y_sybil[i] = a_info["y_sybil"]
             col_y_bh[i] = a_info["y_bh"]
@@ -256,7 +254,6 @@ def build_step10_dataset_for_run(
             col_k_v[i] = 1
             col_p_drop[i] = 0.0
             col_dev_cls_true.append("H")
-            col_dev_cls.append("H")
             col_speed_fac[i] = 1.0
             col_y_sybil[i] = 0
             col_y_bh[i] = 0
@@ -274,7 +271,6 @@ def build_step10_dataset_for_run(
     df_bh["k_v"] = col_k_v
     df_bh["p_drop"] = col_p_drop
     df_bh["device_class_true"] = col_dev_cls_true
-    df_bh["device_class"] = col_dev_cls
     df_bh["true_speed_factor"] = col_speed_fac
     df_bh["err_v"] = col_err_v
     df_bh["busy_calibrating"] = pd.to_numeric(df_bh.get("busy_calibrating", 0), errors="coerce").fillna(0).astype(int)

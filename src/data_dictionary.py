@@ -187,15 +187,6 @@ DATA_COLUMNS: List[ColumnDef] = [
         valid_range="H, M, L",
     ),
     ColumnDef(
-        name="device_class",
-        group="Ground truth",
-        meaning="Hardware capability class of physical OBU (evaluation)",
-        formula="H | M | L",
-        role="ground_truth",
-        unit="string",
-        valid_range="H, M, L",
-    ),
-    ColumnDef(
         name="true_speed_factor",
         group="Ground truth",
         meaning="True hidden compute speed factor of vehicle OBU",
