@@ -79,10 +79,12 @@ def run_sim(
 
     # 2. Generate vehicle and attacker roster
     from src.attackers import create_attackers_roster, save_attackers_csv, save_attackers_json
+    p_vals = [p] if (p is not None and scenario != "mixed") else None
     df_attackers = create_attackers_roster(
         route_file=dst_rou,
         rho=rho,
         scenario_mode=scenario,
+        p_values=p_vals,
         mix=mix,
         seed=seed,
     )
@@ -165,7 +167,7 @@ def run_sim(
         dither_str = "true" if dither_enabled else "false"
         import json as _json
         with open(log_dir / "run_settings.json", "w", encoding="utf-8") as _f:
-            _json.dump({"run_id": run_id, "seed": seed, "N": n, "rho": rho, "mix": mix, "scenario": scenario,
+            _json.dump({"run_id": run_id, "seed": seed, "N": n, "rho": rho, "mix": mix, "scenario": scenario, "p": p,
                         "dither_enabled": bool(dither_enabled), "dither_range": dither_range,
                         "started_unix": time.time()}, _f, indent=2)
 
