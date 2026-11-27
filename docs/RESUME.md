@@ -94,29 +94,36 @@
 | Step 12 Training & Sub-Epoch Saturation | F12.1 | RECORDED | Model saturates at Epoch 1 due to dense window stride; sub-epoch curve generated in `results/step12_subepoch_curve.*`. |
 | Step 12 Blacklist Sensitivity Comparison | S12.1 | DECIDED: D12.1 | Offline comparison of Guide D8, consecutive alarm $m \in \{2, 3, 5\}$, and trust threshold $\theta^* = 0.2450$ in `results/step12_blacklist_rules.csv`. |
 | Step 12 Trust-Threshold Blacklist Rule | D12.1 | ADOPTED | Adopted Trust-threshold blacklist rule ($\text{Trust} < \theta$ with $\theta = 0.2450$). Replaces Guide D8 for blacklisting; drops test genuine FPR from 28.36% to 6.25% (4.5-fold reduction) and increases precision from 66.85% to 89.26% ($F_{1.5}=0.7963, F_1=0.8209$). Guide D8 preserved under `blacklisted_d8` for paper comparison. |
+| Step 13 Empirical Data-Frame Reception Curve | D13.1 | ADOPTED | Empirical 512 B data-frame success curve $P(\text{rx} \mid \text{true distance})$ fitted via Isotonic Regression across 319,784 clean hops (`data/calibration_constants.json`). Replaces Guide theoretical $P(\text{rx}) = \text{LQ}$. |
 
 ---
 
-## 3. Step 12 Key Metrics Summary
+## 3. Step 13 Key Metrics Summary
 
-- **Model Architecture:** Exactly 40,930 trainable parameters, 128 non-trainable parameters (41,058 total).
-- **Validation Tuning ($F_{1.5}$):** $\tau_S = 0.3301$ (Sybil $F_{1.5} = 0.9158$), $\tau_B = 0.4237$ (Black-Hole $F_{1.5} = 0.7935$).
-- **Test Set Window PR-AUC (Seeds 8–10, 1,029,910 windows):**
-  - Standalone Natural: Sybil PR-AUC = 0.9702, Black-Hole PR-AUC = 0.8407 (Mean: 0.9055)
-  - Balanced Test: Standalone Mean PR-AUC = 0.9022; Pipeline Mean PR-AUC = 0.9018
-- **Device Class Genuine FPR Equity (Equation E43):**
-  - Class H = 4.78%, Class M = 4.96%, Class L = 4.73% (within $\le 5\%$ target and equitable).
-- **Identity-Level Blacklisting Comparison (Sensitivity S12.1):**
-  - Guide Rule D8 ($m=1$): Test TPR = 83.60%, Test FPR = 28.36%, Precision = 66.85%, $F_{1.5} = 0.7762$, MedDelay = 21.06 s.
-  - Consecutive $m=3$: Test TPR = 80.61%, Test FPR = 23.06%, Precision = 70.51%, $F_{1.5} = 0.7721$, MedDelay = 25.02 s.
-  - Trust $< 0.2450$: Test TPR = 75.99%, Test FPR = 6.25%, Precision = 89.26%, $F_{1.5} = 0.7963$, MedDelay = 26.13 s.
+- **Calibrated Data-Frame Curve (D13.1):** Fitted across all 319,784 hops from clean runs `s01`–`s05`. Knot values: $0.999$ at 5–15 m, $0.975$ at 75 m, $0.920$ at 105 m, $0.699$ at 185 m, $0.398$ at 255 m, $0.064$ at 285 m, $0.000$ at $\ge 295$ m.
+- **DQN Architectures & Parameters:**
+  - R3 (Base DQN, 9 inputs): 4,865 parameters.
+  - R4 (Proposed DQN, 11 inputs): 4,993 parameters (matches Guide Step 13 item 6 exactly: 768 + 4,160 + 65).
+  - R5 (Liu et al. 2023 DRL, 4 inputs): 4,545 parameters.
+- **Training Budget:** 3,000 episodes on seeds 1–7; learning curves saved in `results/step13_learning_curves.csv` and `step13_learning_curves.png`.
+- **Test Evaluation on Seeds 8–10 (18 runs, 500 journeys each = 9,000 journeys per router):**
+  - **PDR:** R4 delivers **23.9% to 29.9%** (mean ~28.1%), R3 delivers **23.9% to 32.2%** (mean ~28.2%), whereas greedy/heuristic baselines achieve only **3.6% to 8.4%** (R1: 3.6%–7.9%, R2: 6.9%–8.4%, R5: 5.9%–7.7%).
+  - **BAR (Blacklist Avoidance Rate):** R4 achieves **94.0% – 94.9%** (vs R1 77.3%–86.4%, R2 83.1%–86.8%, R5 83.5%–86.9%).
+  - **End-to-End Delay:** Delivered journeys under R4 have low latency: **2.74 ms to 3.62 ms**.
+  - **Delivered Hop Count:** R4 takes **4.56 to 6.04 hops** on average.
+- **Clean Runs Sanity Check (5 clean seeds, 2,500 journeys per router):**
+  - R1: 7.88% PDR (92.12% channel loss, 0.0% no route).
+  - R2: 7.88% PDR (92.12% channel loss, 0.0% no route).
+  - R3: 50.04% PDR (49.96% channel loss, 0.0% no route).
+  - R4: 48.48% PDR (51.52% channel loss, 0.0% no route).
+  - R5: 7.44% PDR (92.56% channel loss, 0.0% no route).
+- **Journeys Log:** Complete trace of all 57,500 journeys saved to `results/journeys.csv`.
 
 ---
 
 ## 4. Exact Next Step
 
-**Step 13: Comparative Evaluation Against Baselines (B1-B5).**
-- Prerequisite: Step 12 gate approved by user.
-- Scope: Evaluate against Guide baselines B1 (static threshold), B2 (Layer 1 alone), B3 (SVM), B4 (Random Forest), B5 (MLP).
-- **STOP at Step 12 gate. Do NOT start Step 13 without user instruction.**
+**Step 14: Experiments & Statistical Comparison.**
+- Prerequisite: Step 13 gate approved by user.
+- **STOP at Step 13 gate. Do NOT start Step 14 without user instruction.**
 
