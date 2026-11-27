@@ -1,0 +1,55 @@
+{
+  "description": "Validation-only experiment comparing R4-PB vs R4 and R3-base (seeds 1-7)",
+  "routers": {
+    "R3_Base_NoBH": {
+      "validation_pdr": 0.2693333333333333,
+      "dilemma_hops": 9061,
+      "dilemma_chose_bh": 1032,
+      "dilemma_choice_rate": 0.11389471360776957,
+      "total_hops": 14397,
+      "intentional_drops": 447,
+      "drops_per_hop": 0.03104813502813086,
+      "drops_per_journey": 0.149,
+      "mean_delivered_hops": 5.784653465346534,
+      "mean_delivered_delay_s": 0.003470792079207921
+    },
+    "R4_ProposedDQN": {
+      "validation_pdr": 0.27666666666666667,
+      "dilemma_hops": 9268,
+      "dilemma_chose_bh": 1006,
+      "dilemma_choice_rate": 0.1085455330168321,
+      "total_hops": 13877,
+      "intentional_drops": 430,
+      "drops_per_hop": 0.03098652446494199,
+      "drops_per_journey": 0.14333333333333334,
+      "mean_delivered_hops": 5.642168674698795,
+      "mean_delivered_delay_s": 0.0033853012048192773
+    },
+    "R4_PB": {
+      "validation_pdr": 0.2936666666666667,
+      "dilemma_hops": 9391,
+      "dilemma_chose_bh": 1089,
+      "dilemma_choice_rate": 0.11596209136407198,
+      "total_hops": 14048,
+      "intentional_drops": 485,
+      "drops_per_hop": 0.03452448747152619,
+      "drops_per_journey": 0.16166666666666665,
+      "mean_delivered_hops": 5.684449489216799,
+      "mean_delivered_delay_s": 0.00341066969353008
+    }
+  },
+  "p_b_separation_at_decision_time": {
+    "candidate_count_total": 379652,
+    "honest_candidates": {
+      "count": 347967,
+      "mean": 0.06487613171339035,
+      "std": 0.14127448201179504
+    },
+    "black_hole_candidates": {
+      "count": 31685,
+      "mean": 0.18300415575504303,
+      "std": 0.30062103271484375
+    },
+    "p_b_roc_auc": 0.5770444368912042
+  }
+}

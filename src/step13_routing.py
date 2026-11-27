@@ -93,6 +93,7 @@ class ReplayRunCache:
             "y_bh",
             "p_drop",
             "P_S",
+            "P_B",
         ]
         self.df_pq = pd.read_parquet(pq_path, columns=cols)
 
@@ -104,6 +105,7 @@ class ReplayRunCache:
             self.df_pq["y_bh"] = 0
             self.df_pq["p_drop"] = 0.0
             self.df_pq["P_S"] = 0.0
+            self.df_pq["P_B"] = 0.0
             self.df_pq["bl_sybil"] = 0
             self.df_pq["trust_s"] = 1.0
         else:
@@ -113,6 +115,7 @@ class ReplayRunCache:
             self.df_pq["y_bh"] = self.df_pq["y_bh"].fillna(0).astype(int)
             self.df_pq["p_drop"] = self.df_pq["p_drop"].fillna(0.0).astype(float)
             self.df_pq["P_S"] = self.df_pq["P_S"].fillna(0.0).astype(float)
+            self.df_pq["P_B"] = self.df_pq["P_B"].fillna(0.0).astype(float)
 
             # Ensure chronological order
             self.df_pq = self.df_pq.sort_values("t").reset_index(drop=True)
@@ -243,6 +246,7 @@ def extract_candidate_states(
             "r3_base": np.zeros((0, 9), dtype=np.float32),
             "r3": np.zeros((0, 9), dtype=np.float32),
             "r4": np.zeros((0, 11), dtype=np.float32),
+            "r4_pb": np.zeros((0, 11), dtype=np.float32),
             "r5": np.zeros((0, 4), dtype=np.float32),
         }
 
@@ -264,6 +268,8 @@ def extract_candidate_states(
     trust_mal_n = np.clip(snap.active_df.loc[cand_arr, "trust"].values.astype(np.float32), 0.0, 1.0)
     fr_n = np.clip(snap.active_df.loc[cand_arr, "fw_FR"].values.astype(np.float32), 0.0, 1.0)
     bh_score_n = np.clip(snap.active_df.loc[cand_arr, "bh_score"].values.astype(np.float32), 0.0, 1.0)
+    p_s_n = np.clip(snap.active_df.loc[cand_arr, "P_S"].values.astype(np.float32), 0.0, 1.0)
+    p_b_n = np.clip(snap.active_df.loc[cand_arr, "P_B"].values.astype(np.float32), 0.0, 1.0)
     is_dest = (cand_arr == dst_idx).astype(np.float32)
 
     r3_base_mat = np.column_stack(
@@ -290,9 +296,25 @@ def extract_candidate_states(
         ]
     ).astype(np.float32)
 
+    r4_pb_mat = np.column_stack(
+        [
+            dist_cand_norm,
+            dist_dst_norm,
+            pdr_n,
+            lq_n,
+            delay_norm_n,
+            density_norm,
+            speed_norm,
+            bl_n,
+            trust_mal_n,
+            p_s_n,
+            p_b_n,
+        ]
+    ).astype(np.float32)
+
     r5_mat = np.column_stack([delay_norm_n, dist_dst_norm, is_dest, bl_n]).astype(np.float32)
 
-    return {"r3_base": r3_base_mat, "r3": r3_mat, "r4": r4_mat, "r5": r5_mat}
+    return {"r3_base": r3_base_mat, "r3": r3_mat, "r4": r4_mat, "r4_pb": r4_pb_mat, "r5": r5_mat}
 
 
 # ============================================================================
@@ -457,6 +479,11 @@ def simulate_journey(
                     fr = float(snap.active_df.loc[n, "fw_FR"])
                     tr = float(snap.active_df.loc[n, "trust"])
                     diagnostic_recorder["candidate_features"].append((is_bh, is_bl, bs, fr, tr))
+            if "p_b_candidates" in diagnostic_recorder:
+                for n in pool:
+                    is_bh = int(snap.active_df.loc[n, "y_bh"] == 1)
+                    pb = float(snap.active_df.loc[n, "P_B"])
+                    diagnostic_recorder["p_b_candidates"].append((is_bh, pb))
 
         # 4. Action Selection according to router policy
         chosen_cand = None
@@ -499,7 +526,7 @@ def simulate_journey(
                     return p * lq
                 chosen_cand = max(cand_pool_r2b, key=score_r2b)
 
-        elif router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R5_Liu2023"]:
+        elif router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R4_PB", "R5_Liu2023"]:
             states = extract_candidate_states(snap, curr, dst_idx, pool)
             if router_name == "R3_Base_NoBH":
                 key = "r3_base"
@@ -507,6 +534,8 @@ def simulate_journey(
                 key = "r3"
             elif router_name == "R4_ProposedDQN":
                 key = "r4"
+            elif router_name == "R4_PB":
+                key = "r4_pb"
             else:
                 key = "r5"
             state_mat = states[key]
@@ -553,6 +582,13 @@ def simulate_journey(
             bh_score = snap.active_df.loc[chosen_cand, "bh_score"]
             sec_risk = max(bl_v, 1.0 - trust_mal, bh_score)  # Equation E39
             hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - risk_weight * sec_risk  # Equation E40
+
+        elif router_name == "R4_PB":
+            bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
+            trust_mal = snap.active_df.loc[chosen_cand, "trust"]
+            p_b_val = float(snap.active_df.loc[chosen_cand, "P_B"])
+            sec_risk = max(bl_v, 1.0 - trust_mal, p_b_val)  # Risk with P_B
+            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - risk_weight * sec_risk
 
         elif router_name == "R5_Liu2023":
             bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
@@ -621,7 +657,7 @@ def simulate_journey(
         next_prog = [n for n in next_cands if snap.claimed_dist[n, dst_idx] < snap.claimed_dist[chosen_cand, dst_idx]]
         next_pool = next_prog if len(next_prog) > 0 else next_cands
 
-        if len(next_pool) > 0 and router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R5_Liu2023"]:
+        if len(next_pool) > 0 and router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R4_PB", "R5_Liu2023"]:
             next_states = extract_candidate_states(snap, chosen_cand, dst_idx, next_pool)
             if router_name == "R3_Base_NoBH":
                 key = "r3_base"
@@ -629,6 +665,8 @@ def simulate_journey(
                 key = "r3"
             elif router_name == "R4_ProposedDQN":
                 key = "r4"
+            elif router_name == "R4_PB":
+                key = "r4_pb"
             else:
                 key = "r5"
             next_state_mat = next_states[key]

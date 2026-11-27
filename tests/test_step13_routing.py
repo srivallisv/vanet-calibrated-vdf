@@ -206,3 +206,37 @@ def test_step13_artifacts_and_metrics():
     assert sens_csv.is_file(), f"Missing {sens_csv}"
     df_sens = pd.read_csv(sens_csv)
     assert set(df_sens["w_risk"].unique()) == {0.20, 0.40, 0.60}
+
+
+def test_step13_validation_r4_pb():
+    """Verify validation-only experiment artifacts for R4-PB vs R4 and R3-base."""
+    m_path = MODELS_DIR / "router_r4_pb.keras"
+    assert m_path.is_file(), f"Missing {m_path}"
+
+    json_path = RESULTS_DIR / "step13_validation_r4_pb.json"
+    csv_path = RESULTS_DIR / "step13_validation_r4_pb.csv"
+    assert json_path.is_file(), f"Missing {json_path}"
+    assert csv_path.is_file(), f"Missing {csv_path}"
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    assert "routers" in data
+    assert set(data["routers"].keys()) == {"R3_Base_NoBH", "R4_ProposedDQN", "R4_PB"}
+    for r_name in ["R3_Base_NoBH", "R4_ProposedDQN", "R4_PB"]:
+        r_info = data["routers"][r_name]
+        assert "validation_pdr" in r_info
+        assert "dilemma_choice_rate" in r_info
+        assert "drops_per_hop" in r_info
+
+    assert "p_b_separation_at_decision_time" in data
+    sep = data["p_b_separation_at_decision_time"]
+    assert "honest_candidates" in sep
+    assert "black_hole_candidates" in sep
+    assert "p_b_roc_auc" in sep
+    assert 0.50 <= sep["p_b_roc_auc"] <= 1.0
+
+    df_runs = pd.read_csv(csv_path)
+    assert len(df_runs) == 9000
+    assert set(df_runs["router"].unique()) == {"R3_Base_NoBH", "R4_ProposedDQN", "R4_PB"}
+

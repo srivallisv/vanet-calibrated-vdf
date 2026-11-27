@@ -25,7 +25,15 @@
 >       - `fw_FR`: Honest $0.319 \pm 0.127$, Black-hole $0.263 \pm 0.150$ (lower for BH).
 >       - `trust`: Honest $0.916 \pm 0.153$, Black-hole $0.844 \pm 0.229$ (lower for BH).
 >   - **Validation Risk-Weight Sensitivity (Item 6):** Evaluated $w_{\text{risk}} \in \{0.20, 0.40, 0.60\}$ on validation seeds 1–7. Mean PDR = 23.83% ($w=0.20$), 24.90% ($w=0.40$), 25.80% ($w=0.60$); dilemma choice rate = 12.62% ($w=0.20$), 12.12% ($w=0.40$), 11.80% ($w=0.60$). Higher risk weight slightly suppresses dilemma choice rate with longer routes. Adopted nothing; $w_{\text{risk}} = 0.20$ retained as standard.
->   - **Test Suite:** 114/114 pytest tests pass.
+>   - **Finding F13.1 Recorded (2026-11-27):** On Campaign A test seeds, C2 routing features provide no measurable gain (R4 $27.04\% \pm 2.27\%$ vs R3-base $26.67\% \pm 2.34\%$ vs R3 $25.95\% \pm 2.16\%$; dilemma choice rate $11.55\%$ vs $11.63\%$ vs $12.11\%$). Root causes measured: weak $BH\_score$ separation ($0.276 \pm 0.264$ vs $0.153 \pm 0.184$) and black-hole drops representing a small fraction of failures compared to wireless channel loss. The learned routers beat the fair heuristic R1b ($18.85\%$) primarily through link-aware short hops avoiding high channel loss. Note also that BAR is $100.0\%$ for all active routers by construction because blacklisted candidates are filtered prior to action selection, rendering BAR uninformative in this operational setup.
+>   - **Validation-Only Experiment (R4-PB, Adopt Nothing):** Evaluated R4-PB (11 inputs using latest detector outputs $P_B$ and $P_S$ instead of $BH\_score$ and $fw\_FR$, with risk $\max(\text{BL}, 1 - \text{Trust}, P_B)$) on seeds 1–7 (3,000 episodes):
+>     - Val PDR: R3-base $26.93\%$, R4 $27.67\%$, R4-PB $29.37\%$.
+>     - Dilemma choice rate: R4 $10.85\%$ (lowest), R3-base $11.39\%$, R4-PB $11.60\%$.
+>     - Drops per hop: R3-base $0.0310$, R4 $0.0310$, R4-PB $0.0345$.
+>     - Drops per journey: R4 $0.1433$ (lowest), R3-base $0.1490$, R4-PB $0.1617$.
+>     - Decision-time $P_B$ separation: Honest $0.0649 \pm 0.1413$ vs Black-Hole $0.1830 \pm 0.3006$; Decision-Time ROC-AUC = **$0.5770$**.
+>     - Conclusion: Replacing $BH\_score$ and $fw\_FR$ with raw $P_B$ does not improve security choices due to sparse gating and low decision-time ROC-AUC ($0.5770$). Adopted nothing.
+>   - **Test Suite:** 115/115 pytest tests pass.
 > - **Next step: Awaiting User Approval at Step 13 Gate** (Do NOT start Step 14).
 >   - Decision **D11.1** adopted: Standardized `vdf_q` (col 23) and `fw_n_obs` (col 24) on training windows ($\mu_{23}=1.3973, \sigma_{23}=0.9497; \mu_{24}=14.9322, \sigma_{24}=12.6507$) and updated `data/scaler.pkl`.
 >   - Built dual-head CNN-LSTM architecture (Conv1D 64 k3, BN, MaxPool 2, Dropout 0.3, LSTM 64, Dropout 0.3, Dense 32 ReLU, Dense 2 Sigmoid); verified exactly **40,930** trainable parameters (`results/step12_model_summary.txt`).
