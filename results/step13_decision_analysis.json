@@ -1,0 +1,379 @@
+{
+  "routers": {
+    "R1_Greedy": {
+      "dilemma_hops_count": 8758,
+      "dilemma_chose_bh_count": 1024,
+      "dilemma_choice_rate": 0.11692167161452387,
+      "total_hops": 12224,
+      "intentional_drops": 116,
+      "drops_per_hop": 0.009489528795811518,
+      "drops_per_journey": 0.012888888888888889,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 1504,
+          "losses": 7,
+          "loss_rate": 0.004654255319148936
+        },
+        "[50, 100)": {
+          "attempts": 254,
+          "losses": 10,
+          "loss_rate": 0.03937007874015748
+        },
+        "[100, 150)": {
+          "attempts": 327,
+          "losses": 43,
+          "loss_rate": 0.13149847094801223
+        },
+        "[150, 200)": {
+          "attempts": 479,
+          "losses": 140,
+          "loss_rate": 0.29227557411273486
+        },
+        "[200, 250)": {
+          "attempts": 1136,
+          "losses": 593,
+          "loss_rate": 0.5220070422535211
+        },
+        "[250, 300)": {
+          "attempts": 8524,
+          "losses": 7491,
+          "loss_rate": 0.8788127639605818
+        }
+      }
+    },
+    "R1b_ProgressLQ": {
+      "dilemma_hops_count": 18677,
+      "dilemma_chose_bh_count": 2377,
+      "dilemma_choice_rate": 0.1272688333244097,
+      "total_hops": 27776,
+      "intentional_drops": 790,
+      "drops_per_hop": 0.028441820276497696,
+      "drops_per_journey": 0.08777777777777777,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 7670,
+          "losses": 22,
+          "loss_rate": 0.0028683181225554106
+        },
+        "[50, 100)": {
+          "attempts": 1822,
+          "losses": 55,
+          "loss_rate": 0.030186608122941824
+        },
+        "[100, 150)": {
+          "attempts": 5933,
+          "losses": 758,
+          "loss_rate": 0.1277599865160964
+        },
+        "[150, 200)": {
+          "attempts": 6664,
+          "losses": 1723,
+          "loss_rate": 0.2585534213685474
+        },
+        "[200, 250)": {
+          "attempts": 3424,
+          "losses": 1645,
+          "loss_rate": 0.4804322429906542
+        },
+        "[250, 300)": {
+          "attempts": 2263,
+          "losses": 1668,
+          "loss_rate": 0.7370746796288113
+        }
+      }
+    },
+    "R2_TrustGreedy": {
+      "dilemma_hops_count": 10128,
+      "dilemma_chose_bh_count": 1193,
+      "dilemma_choice_rate": 0.11779225908372828,
+      "total_hops": 14359,
+      "intentional_drops": 188,
+      "drops_per_hop": 0.013092833762796852,
+      "drops_per_journey": 0.020888888888888887,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 2265,
+          "losses": 16,
+          "loss_rate": 0.00706401766004415
+        },
+        "[50, 100)": {
+          "attempts": 699,
+          "losses": 29,
+          "loss_rate": 0.04148783977110158
+        },
+        "[100, 150)": {
+          "attempts": 574,
+          "losses": 78,
+          "loss_rate": 0.13588850174216027
+        },
+        "[150, 200)": {
+          "attempts": 847,
+          "losses": 249,
+          "loss_rate": 0.2939787485242031
+        },
+        "[200, 250)": {
+          "attempts": 1914,
+          "losses": 957,
+          "loss_rate": 0.5
+        },
+        "[250, 300)": {
+          "attempts": 8060,
+          "losses": 6578,
+          "loss_rate": 0.8161290322580645
+        }
+      }
+    },
+    "R2b_TrustProgressLQ": {
+      "dilemma_hops_count": 17309,
+      "dilemma_chose_bh_count": 2164,
+      "dilemma_choice_rate": 0.12502166502975331,
+      "total_hops": 23453,
+      "intentional_drops": 664,
+      "drops_per_hop": 0.02831194303500618,
+      "drops_per_journey": 0.07377777777777778,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 1548,
+          "losses": 13,
+          "loss_rate": 0.008397932816537468
+        },
+        "[50, 100)": {
+          "attempts": 2008,
+          "losses": 69,
+          "loss_rate": 0.03436254980079681
+        },
+        "[100, 150)": {
+          "attempts": 6398,
+          "losses": 826,
+          "loss_rate": 0.12910284463894967
+        },
+        "[150, 200)": {
+          "attempts": 7088,
+          "losses": 1808,
+          "loss_rate": 0.255079006772009
+        },
+        "[200, 250)": {
+          "attempts": 3712,
+          "losses": 1789,
+          "loss_rate": 0.48195043103448276
+        },
+        "[250, 300)": {
+          "attempts": 2699,
+          "losses": 1972,
+          "loss_rate": 0.7306409781400519
+        }
+      }
+    },
+    "R3_Base_NoBH": {
+      "dilemma_hops_count": 28114,
+      "dilemma_chose_bh_count": 3270,
+      "dilemma_choice_rate": 0.11631215764387849,
+      "total_hops": 44266,
+      "intentional_drops": 1374,
+      "drops_per_hop": 0.031039624090724256,
+      "drops_per_journey": 0.15266666666666667,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 14583,
+          "losses": 86,
+          "loss_rate": 0.005897277652060618
+        },
+        "[50, 100)": {
+          "attempts": 10117,
+          "losses": 315,
+          "loss_rate": 0.031135712167638628
+        },
+        "[100, 150)": {
+          "attempts": 10947,
+          "losses": 1294,
+          "loss_rate": 0.1182059011601352
+        },
+        "[150, 200)": {
+          "attempts": 6348,
+          "losses": 1567,
+          "loss_rate": 0.24684940138626338
+        },
+        "[200, 250)": {
+          "attempts": 1731,
+          "losses": 818,
+          "loss_rate": 0.4725592143269786
+        },
+        "[250, 300)": {
+          "attempts": 540,
+          "losses": 344,
+          "loss_rate": 0.6370370370370371
+        }
+      }
+    },
+    "R3_D12_1_Filter": {
+      "dilemma_hops_count": 27042,
+      "dilemma_chose_bh_count": 3274,
+      "dilemma_choice_rate": 0.12107092670660453,
+      "total_hops": 39649,
+      "intentional_drops": 1339,
+      "drops_per_hop": 0.033771343539559635,
+      "drops_per_journey": 0.1487777777777778,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 11590,
+          "losses": 78,
+          "loss_rate": 0.006729939603106126
+        },
+        "[50, 100)": {
+          "attempts": 8327,
+          "losses": 283,
+          "loss_rate": 0.03398582923021496
+        },
+        "[100, 150)": {
+          "attempts": 10413,
+          "losses": 1232,
+          "loss_rate": 0.11831364640353405
+        },
+        "[150, 200)": {
+          "attempts": 6567,
+          "losses": 1689,
+          "loss_rate": 0.25719506624029237
+        },
+        "[200, 250)": {
+          "attempts": 2085,
+          "losses": 953,
+          "loss_rate": 0.45707434052757795
+        },
+        "[250, 300)": {
+          "attempts": 667,
+          "losses": 452,
+          "loss_rate": 0.6776611694152923
+        }
+      }
+    },
+    "R4_ProposedDQN": {
+      "dilemma_hops_count": 28751,
+      "dilemma_chose_bh_count": 3321,
+      "dilemma_choice_rate": 0.1155090257730166,
+      "total_hops": 42355,
+      "intentional_drops": 1350,
+      "drops_per_hop": 0.03187345059615158,
+      "drops_per_journey": 0.15,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 13009,
+          "losses": 81,
+          "loss_rate": 0.006226458605580752
+        },
+        "[50, 100)": {
+          "attempts": 9886,
+          "losses": 322,
+          "loss_rate": 0.0325713129678333
+        },
+        "[100, 150)": {
+          "attempts": 10465,
+          "losses": 1226,
+          "loss_rate": 0.11715241280458671
+        },
+        "[150, 200)": {
+          "attempts": 6391,
+          "losses": 1617,
+          "loss_rate": 0.25301204819277107
+        },
+        "[200, 250)": {
+          "attempts": 2010,
+          "losses": 912,
+          "loss_rate": 0.4537313432835821
+        },
+        "[250, 300)": {
+          "attempts": 594,
+          "losses": 395,
+          "loss_rate": 0.664983164983165
+        }
+      }
+    },
+    "R5_Liu2023": {
+      "dilemma_hops_count": 11266,
+      "dilemma_chose_bh_count": 899,
+      "dilemma_choice_rate": 0.07979762116101545,
+      "total_hops": 15141,
+      "intentional_drops": 101,
+      "drops_per_hop": 0.00667062941681527,
+      "drops_per_journey": 0.011222222222222222,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 1636,
+          "losses": 3,
+          "loss_rate": 0.0018337408312958435
+        },
+        "[50, 100)": {
+          "attempts": 441,
+          "losses": 18,
+          "loss_rate": 0.04081632653061224
+        },
+        "[100, 150)": {
+          "attempts": 784,
+          "losses": 99,
+          "loss_rate": 0.12627551020408162
+        },
+        "[150, 200)": {
+          "attempts": 1693,
+          "losses": 469,
+          "loss_rate": 0.2770230360307147
+        },
+        "[200, 250)": {
+          "attempts": 3251,
+          "losses": 1672,
+          "loss_rate": 0.5143032912949862
+        },
+        "[250, 300)": {
+          "attempts": 7336,
+          "losses": 5641,
+          "loss_rate": 0.7689476553980371
+        }
+      }
+    }
+  },
+  "candidate_feature_informativeness": {
+    "honest": {
+      "candidate_count": 1017340,
+      "bh_score": {
+        "mean": 0.1531719003987216,
+        "std": 0.18436135031424014
+      },
+      "fw_FR": {
+        "mean": 0.3194015881123011,
+        "std": 0.12686667832999435
+      },
+      "trust": {
+        "mean": 0.9164063637480595,
+        "std": 0.15289126524774754
+      }
+    },
+    "bh": {
+      "candidate_count": 100765,
+      "bh_score": {
+        "mean": 0.27647493442520643,
+        "std": 0.2640540753706723
+      },
+      "fw_FR": {
+        "mean": 0.26290782060992174,
+        "std": 0.14962674598121325
+      },
+      "trust": {
+        "mean": 0.8439387217586238,
+        "std": 0.22947564514362234
+      }
+    },
+    "unbl_bh": {
+      "candidate_count": 100765,
+      "bh_score": {
+        "mean": 0.27647493442520643,
+        "std": 0.2640540753706723
+      },
+      "fw_FR": {
+        "mean": 0.26290782060992174,
+        "std": 0.14962674598121325
+      },
+      "trust": {
+        "mean": 0.8439387217586238,
+        "std": 0.22947564514362234
+      }
+    }
+  }
+}

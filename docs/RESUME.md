@@ -1,7 +1,32 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-> **Update 2026-11-27 (Step 12 Completed; Waiting at Step 12 Gate; Do NOT Start Step 13):**
-> - **Step 12 COMPLETED (2026-11-27):**
+> **Update 2026-11-27 (Step 13 Correction Round Completed; Waiting at Step 13 Gate; Do NOT Start Step 14):**
+> - **Step 13 COMPLETED & VERIFIED (2026-11-27):**
+>   - **Relay-only Metric Accounting (Item 1):** Intermediate forwarder accounting strictly excludes journey source and destination endpoints from relay hops, blacklisted relay hops, and black-hole exposure. Equation E44 recomputed:
+>     - $\text{PDR} = \frac{1}{M} \sum_{m=1}^M d_m$
+>     - $\text{BAR} = 1 - \frac{\sum \text{relay\_blacklisted\_hops}}{\sum \text{relay\_hops}}$ (1.0 if zero relays)
+>     - $\text{DER} = \frac{1}{M} \sum_{m=1}^M e_m$ ($e_m = 1$ if any intermediate relay was a true black-hole vehicle)
+>   - **Fair Non-Learning Baselines Added (Item 2):** Evaluated R1b (progress $\times$ LQ, simulated network rule D8.6) and R2b (trust filter $\ge 0.5$ + progress $\times$ LQ) on identical 500 journeys per (seed, $N$).
+>   - **Base-Pipeline R3 Trained & Added (Item 4):** Trained `R3_Base_NoBH` (9 inputs, Sybil-only persistent blacklist $\text{BL}_S$ from $P_S \ge 0.3301$, and sequential $\text{Trust}_S$ from E38) for 3,000 episodes on seeds 1–7. Saved `models/router_r3_base.keras`.
+>   - **8-Router Multi-Hop Evaluation:** Evaluated all 8 routers across 18 test runs (seeds 8–10 $\times$ 6 densities) and 5 clean runs (92,000 total simulated journeys with identical per-journey seeds):
+>     - **R1 (Greedy pure progress):** PDR $5.36\% \pm 0.81\%$, DER $9.51\% \pm 1.83\%$, BAR $100.0\%$, Hops $2.05 \pm 0.04$, Delay $1.24\text{ ms}$, Drop/journey $0.013$.
+>     - **R1b (Progress $\times$ LQ):** PDR $18.85\% \pm 1.87\%$, DER $17.69\% \pm 2.58\%$, BAR $100.0\%$, Hops $2.61 \pm 0.10$, Delay $1.57\text{ ms}$, Drop/journey $0.088$.
+>     - **R2 (Trust-greedy):** PDR $7.97\% \pm 1.14\%$, DER $10.17\% \pm 2.25\%$, BAR $100.0\%$, Hops $2.10 \pm 0.05$, Delay $1.26\text{ ms}$, Drop/journey $0.021$.
+>     - **R2b (Trust $\ge 0.5$ + Progress $\times$ LQ):** PDR $18.98\% \pm 1.86\%$, DER $16.37\% \pm 3.07\%$, BAR $100.0\%$, Hops $2.62 \pm 0.11$, Delay $1.57\text{ ms}$, Drop/journey $0.074$.
+>     - **R3_Base_NoBH (Sybil-only BL):** PDR $26.67\% \pm 2.34\%$, DER $27.60\% \pm 4.29\%$, BAR $99.72\% \pm 0.25\%$, Hops $5.68 \pm 0.19$, Delay $3.41\text{ ms}$, Drop/journey $0.153$.
+>     - **R3_D12_1_Filter (D12.1 BL):** PDR $25.95\% \pm 2.16\%$, DER $27.83\% \pm 3.48\%$, BAR $100.0\%$, Hops $5.22 \pm 0.14$, Delay $3.13\text{ ms}$, Drop/journey $0.149$.
+>     - **R4_ProposedDQN (11 inputs):** PDR $27.04\% \pm 2.27\%$, DER $27.78\% \pm 3.40\%$, BAR $100.0\%$, Hops $5.68 \pm 0.17$, Delay $3.41\text{ ms}$, Drop/journey $0.152$.
+>     - **R5_Liu2023 (DRL baseline):** PDR $9.90\% \pm 0.91\%$, DER $5.93\% \pm 1.29\%$, BAR $100.0\%$, Hops $2.14 \pm 0.06$, Delay $1.28\text{ ms}$, Drop/journey $0.011$.
+>   - **Decision-Level Security & Channel Loss Analysis (Item 3 & Item 5):**
+>     - Security dilemma choice rate (fraction choosing BH when $\ge 1$ unblacklisted BH is in candidate pool): R4 achieves lowest rate ($11.55\%$), outperforming R3_D12_1 ($12.11\%$), R1b ($12.73\%$), and R2b ($12.50\%$).
+>     - Empirical channel loss by 50 m bins: $[0,50)\text{ m}$ (0.3%–0.8%), $[50,100)\text{ m}$ (3.0%–4.1%), $[100,150)\text{ m}$ (11.7%–13.6%), $[150,200)\text{ m}$ (24.7%–29.4%), $[200,250)\text{ m}$ (45.4%–52.2%), $[250,300)\text{ m}$ (63.7%–87.9%). Confirmed that R1/R2/R5 failure is driven by taking ~280 m hops (losing 88% to channel loss).
+>     - Candidate feature informativeness at decision time:
+>       - `bh_score`: Honest $0.153 \pm 0.184$, Black-hole $0.276 \pm 0.264$ (1.8x higher).
+>       - `fw_FR`: Honest $0.319 \pm 0.127$, Black-hole $0.263 \pm 0.150$ (lower for BH).
+>       - `trust`: Honest $0.916 \pm 0.153$, Black-hole $0.844 \pm 0.229$ (lower for BH).
+>   - **Validation Risk-Weight Sensitivity (Item 6):** Evaluated $w_{\text{risk}} \in \{0.20, 0.40, 0.60\}$ on validation seeds 1–7. Mean PDR = 23.83% ($w=0.20$), 24.90% ($w=0.40$), 25.80% ($w=0.60$); dilemma choice rate = 12.62% ($w=0.20$), 12.12% ($w=0.40$), 11.80% ($w=0.60$). Higher risk weight slightly suppresses dilemma choice rate with longer routes. Adopted nothing; $w_{\text{risk}} = 0.20$ retained as standard.
+>   - **Test Suite:** 114/114 pytest tests pass.
+> - **Next step: Awaiting User Approval at Step 13 Gate** (Do NOT start Step 14).
 >   - Decision **D11.1** adopted: Standardized `vdf_q` (col 23) and `fw_n_obs` (col 24) on training windows ($\mu_{23}=1.3973, \sigma_{23}=0.9497; \mu_{24}=14.9322, \sigma_{24}=12.6507$) and updated `data/scaler.pkl`.
 >   - Built dual-head CNN-LSTM architecture (Conv1D 64 k3, BN, MaxPool 2, Dropout 0.3, LSTM 64, Dropout 0.3, Dense 32 ReLU, Dense 2 Sigmoid); verified exactly **40,930** trainable parameters (`results/step12_model_summary.txt`).
 >   - Trained model on all 2,167,800 training windows using weighted BCE loss (E35, $\omega_S = 1.7689, \omega_B = 2.6112$). Early stopping on validation mean PR-AUC triggered at epoch 11, restoring best weights from epoch 1 (val PR-AUC mean = 0.9101: Sybil 0.9698, BH 0.8505). Model saved to `models/step12_cnn_lstm.keras` (542.6 KB). History and curves saved to `results/step12_training_history.csv` and `results/step12_training_curves.png`.

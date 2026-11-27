@@ -1,17 +1,20 @@
 """
-Step 13: Routing Environment, DQN Routers, and Baseline Routers (R1-R5).
+Step 13: Routing Environment, DQN Routers, and Baseline Routers (R1, R1b, R2, R2b, R3-base, R3 D12.1, R4, R5).
 
 Implements:
 - Calibrated empirical 512 B data-frame reception model P(rx | true distance) (Decision D13.1)
 - Replay environment with fixed topology per journey (Decision D9)
-- Candidate filtering with active D12.1 blacklist
+- Candidate filtering with active D12.1 blacklist (and Sybil-only for R3-base)
 - Routers:
-  * R1: Greedy geographic forwarding (base paper baseline)
+  * R1: Greedy geographic forwarding (pure progress)
+  * R1b: Greedy with progress x LQ (network simulator rule, Decision D8.6)
   * R2: Trust-greedy forwarding (trust maximization among progress candidates)
-  * R3: Base DQN (9-value state, base reward, Sybil trust only, terminal reward)
-  * R4: Proposed DQN (11-value state, E39 security risk, E40 reward, joint trust, terminal reward)
-  * R5: External DRL secure forwarding baseline (Liu et al., Sensors 2023, 23(3):1204)
-- Metric accounting: PDR, BAR, DER (Equation E44), delay, hops
+  * R2b: Trust filter (trust >= 0.5) + progress x LQ
+  * R3_Base_NoBH: Base DQN (V0 ablation: Sybil-only blacklist and trust, no BH evidence)
+  * R3_D12_1_Filter: Base DQN with D12.1 candidate filtering
+  * R4_ProposedDQN: Proposed DQN (11-value state, E39 risk, E40 reward, joint trust)
+  * R5_Liu2023: External DRL secure forwarding baseline (Liu et al., Sensors 2023, 23(3):1204)
+- Metric accounting: PDR, BAR, DER (Equation E44), delay, hops, relay-only blacklisting, decision-level dilemma choices
 """
 
 from pathlib import Path
@@ -74,7 +77,6 @@ class ReplayRunCache:
         if not pq_path.is_file():
             raise FileNotFoundError(f"Missing dataset parquet: {pq_path}")
 
-        # Columns to load from parquet
         cols = [
             "t",
             "identity_id",
@@ -102,6 +104,8 @@ class ReplayRunCache:
             self.df_pq["y_bh"] = 0
             self.df_pq["p_drop"] = 0.0
             self.df_pq["P_S"] = 0.0
+            self.df_pq["bl_sybil"] = 0
+            self.df_pq["trust_s"] = 1.0
         else:
             self.df_pq["blacklisted"] = self.df_pq["blacklisted"].fillna(0).astype(int)
             self.df_pq["trust"] = self.df_pq["trust"].fillna(1.0).astype(float)
@@ -109,6 +113,22 @@ class ReplayRunCache:
             self.df_pq["y_bh"] = self.df_pq["y_bh"].fillna(0).astype(int)
             self.df_pq["p_drop"] = self.df_pq["p_drop"].fillna(0.0).astype(float)
             self.df_pq["P_S"] = self.df_pq["P_S"].fillna(0.0).astype(float)
+
+            # Ensure chronological order
+            self.df_pq = self.df_pq.sort_values("t").reset_index(drop=True)
+
+            # Persistent Sybil-only blacklist (tau_S = 0.3301 from thresholds.json)
+            s_hit = (self.df_pq["P_S"] >= 0.3301).astype(int)
+            self.df_pq["bl_sybil"] = s_hit.groupby(self.df_pq["identity_id"]).cummax()
+
+            # Sequential Sybil-only trust (Equation E38 with P_S only)
+            trust_s = np.ones(len(self.df_pq), dtype=np.float32)
+            for ident, grp in self.df_pq.groupby("identity_id", sort=False):
+                t_val = 1.0
+                for idx, ps in zip(grp.index, grp["P_S"].values):
+                    t_val = 0.7 * t_val + 0.3 * (1.0 - ps)
+                    trust_s[idx] = t_val
+            self.df_pq["trust_s"] = trust_s
 
         # Load true physical vehicle positions
         tp_path = logs_dir / run_id / "true_positions.csv"
@@ -124,7 +144,6 @@ class ReplayRunCache:
         # Load observable forwarding records for 60s rolling PDR
         hops_path = logs_dir / run_id / "hops.csv"
         df_hops = pd.read_csv(hops_path, usecols=["t_send", "next_hop_identity", "forwarded", "is_dest"])
-        # Non-destination hops with observable outcome
         df_hops_fwd = df_hops[df_hops["is_dest"] == 0].copy()
         df_hops_fwd["fwd"] = pd.to_numeric(df_hops_fwd["forwarded"], errors="coerce").fillna(0).astype(int)
         self.hops_t = df_hops_fwd["t_send"].values
@@ -142,7 +161,6 @@ class TopologySnapshot:
         # Active identities in [t_snap - 2.0, t_snap]
         sub = cache.df_pq[(cache.df_pq["t"] >= t_snap - 2.0) & (cache.df_pq["t"] <= t_snap)]
         if len(sub) == 0:
-            # Fallback to closest beacon
             idx_closest = (cache.df_pq["t"] - t_snap).abs().argsort()[:50]
             sub = cache.df_pq.iloc[idx_closest]
 
@@ -178,7 +196,6 @@ class TopologySnapshot:
         self.adj = (self.true_dist <= 300.0) & ~np.eye(self.n_nodes, dtype=bool)
 
         # Observable delivery ratio PDR_n over [t_snap - 60.0, t_snap - 1.0]
-        # (respecting 1.0 s overhearing reporting delay)
         t_min = t_snap - 60.0
         t_max = t_snap - 1.0
         mask = (cache.hops_t >= t_min) & (cache.hops_t <= t_max)
@@ -192,7 +209,6 @@ class TopologySnapshot:
             if f == 1:
                 fwd_counts[hid] = fwd_counts.get(hid, 0) + 1
 
-        # Compute smoothed PDR_n = (F_n + 1) / (N_n + 1) -> 1.0 when unobserved
         pdr_vals = np.ones(self.n_nodes, dtype=np.float32)
         for i, ident in enumerate(self.active_df["identity_id"].values):
             tot = total_counts.get(ident, 0)
@@ -201,9 +217,8 @@ class TopologySnapshot:
                 pdr_vals[i] = float(fwd + 1) / float(tot + 1)
         self.pdr = pdr_vals
 
-        # Sybil-only trust: Trust_S updated with 1 - P_S
-        ps_vals = self.active_df["P_S"].values.astype(np.float32)
-        self.trust_s = np.clip(1.0 - ps_vals, 0.0, 1.0)
+        # Sybil-only trust from sequential E38 update
+        self.trust_s = self.active_df["trust_s"].values.astype(np.float32)
 
 
 # ============================================================================
@@ -216,58 +231,49 @@ def extract_candidate_states(
     candidates: List[int],
 ) -> Dict[str, np.ndarray]:
     """
-    Extract candidate feature vectors for R3 (9 values), R4 (11 values), and R5 (4 values).
-    All features scaled to [0, 1].
+    Extract candidate feature vectors for:
+    - r3_base: 9 features using bl_sybil and trust_s
+    - r3: 9 features using active blacklisted and trust_s
+    - r4: 11 features using active blacklisted, trust, fw_FR, and bh_score
+    - r5: 4 features (delay, dist_dst, is_dest, active blacklisted)
     """
     k = len(candidates)
     if k == 0:
-        return {"r3": np.zeros((0, 9), dtype=np.float32), "r4": np.zeros((0, 11), dtype=np.float32), "r5": np.zeros((0, 4), dtype=np.float32)}
+        return {
+            "r3_base": np.zeros((0, 9), dtype=np.float32),
+            "r3": np.zeros((0, 9), dtype=np.float32),
+            "r4": np.zeros((0, 11), dtype=np.float32),
+            "r5": np.zeros((0, 4), dtype=np.float32),
+        }
 
     cand_arr = np.array(candidates, dtype=int)
 
-    # 1. Claimed distance to candidate / 300.0 m
     dist_cand_norm = np.clip(snap.claimed_dist[curr_idx, cand_arr] / 300.0, 0.0, 1.0)
-
-    # 2. Claimed distance from candidate to destination / area diagonal
     dist_dst_norm = np.clip(snap.claimed_dist[cand_arr, dst_idx] / snap.area_diag, 0.0, 1.0)
-
-    # 3. Delivery ratio PDR_n of candidate over last 60 s
     pdr_n = np.clip(snap.pdr[cand_arr], 0.0, 1.0)
-
-    # 4. Link quality LQ_n proxy from claimed distance
     lq_n = np.clip(1.0 - (snap.claimed_dist[curr_idx, cand_arr] / 300.0), 0.0, 1.0)
-
-    # 5. Normalized delay: relay delay deviation fw_DD
     delay_norm_n = np.clip(snap.active_df.loc[cand_arr, "fw_DD"].values.astype(np.float32), 0.0, 1.0)
-
-    # 6. Normalized density around candidate
     density_norm = np.clip(snap.active_df.loc[cand_arr, "rsu_density"].values.astype(np.float32), 0.0, 1.0)
-
-    # 7. Claimed speed / 13.9 m/s
     speed_norm = np.clip(snap.active_df.loc[cand_arr, "claimed_speed"].values.astype(np.float32) / 13.9, 0.0, 1.0)
 
-    # 8. Blacklist flag BL_n
+    # Active blacklist vs Sybil-only blacklist
     bl_n = snap.active_df.loc[cand_arr, "blacklisted"].values.astype(np.float32)
+    bl_sybil_n = snap.active_df.loc[cand_arr, "bl_sybil"].values.astype(np.float32)
 
-    # 9. Trust scores: Sybil trust for R3, Joint trust (E38) for R4
     trust_s_n = np.clip(snap.trust_s[cand_arr], 0.0, 1.0)
     trust_mal_n = np.clip(snap.active_df.loc[cand_arr, "trust"].values.astype(np.float32), 0.0, 1.0)
-
-    # 10. Forwarding ratio fw_FR (for R4)
     fr_n = np.clip(snap.active_df.loc[cand_arr, "fw_FR"].values.astype(np.float32), 0.0, 1.0)
-
-    # 11. Black-hole score bh_score (for R4)
     bh_score_n = np.clip(snap.active_df.loc[cand_arr, "bh_score"].values.astype(np.float32), 0.0, 1.0)
-
-    # Destination indicator (for R5)
     is_dest = (cand_arr == dst_idx).astype(np.float32)
 
-    # Build matrix for R3: 9 features
+    r3_base_mat = np.column_stack(
+        [dist_cand_norm, dist_dst_norm, pdr_n, lq_n, delay_norm_n, density_norm, speed_norm, bl_sybil_n, trust_s_n]
+    ).astype(np.float32)
+
     r3_mat = np.column_stack(
         [dist_cand_norm, dist_dst_norm, pdr_n, lq_n, delay_norm_n, density_norm, speed_norm, bl_n, trust_s_n]
     ).astype(np.float32)
 
-    # Build matrix for R4: 11 features
     r4_mat = np.column_stack(
         [
             dist_cand_norm,
@@ -284,10 +290,9 @@ def extract_candidate_states(
         ]
     ).astype(np.float32)
 
-    # Build matrix for R5 (Liu et al. 2023): 4 features
     r5_mat = np.column_stack([delay_norm_n, dist_dst_norm, is_dest, bl_n]).astype(np.float32)
 
-    return {"r3": r3_mat, "r4": r4_mat, "r5": r5_mat}
+    return {"r3_base": r3_base_mat, "r3": r3_mat, "r4": r4_mat, "r5": r5_mat}
 
 
 # ============================================================================
@@ -363,35 +368,38 @@ def simulate_journey(
     q_network: Optional[models.Model] = None,
     epsilon: float = 0.0,
     training_recorder: Optional[List[Any]] = None,
+    risk_weight: float = 0.20,
+    diagnostic_recorder: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Execute a single journey from src_idx to dst_idx across fixed snapshot snap.
     Returns journey trace and outcome metrics.
+    Relay statistics strictly exclude source and destination (Item 1).
     """
     curr = src_idx
     route_indices = [curr]
     route_identities = [snap.active_df.loc[curr, "identity_id"]]
     outcome = "hop_cap"
-    hops = 0
     total_delay = 0.0
+
+    # Relay-only metrics (excluding source and destination)
+    relay_hops = 0
+    relay_blacklisted_hops = 0
     passed_blackhole = 0
     passed_blacklisted = 0
     passed_unblacklisted_bh = 0
-
-    # Initial check on source
-    if snap.active_df.loc[curr, "y_bh"] == 1:
-        passed_blackhole = 1
-        if snap.active_df.loc[curr, "blacklisted"] == 0:
-            passed_unblacklisted_bh = 1
-    if snap.active_df.loc[curr, "blacklisted"] == 1:
-        passed_blacklisted = 1
+    intentional_drops = 0
 
     for hop in range(1, 16):
         # 1. Neighbor set: nodes within 300 m physical distance
         nbrs = [n for n in range(snap.n_nodes) if n != curr and snap.adj[curr, n]]
 
-        # 2. Candidate filtering: non-blacklisted neighbors (D12.1 rule)
-        cands = [n for n in nbrs if snap.active_df.loc[n, "blacklisted"] == 0]
+        # 2. Candidate filtering
+        # R3_Base_NoBH uses Sybil-only blacklist; all other routers use D12.1 blacklist
+        if router_name == "R3_Base_NoBH":
+            cands = [n for n in nbrs if snap.active_df.loc[n, "bl_sybil"] == 0]
+        else:
+            cands = [n for n in nbrs if snap.active_df.loc[n, "blacklisted"] == 0]
 
         # 3. Progress candidates (claimed distance to destination strictly decreases)
         curr_dist_dst = snap.claimed_dist[curr, dst_idx]
@@ -400,33 +408,109 @@ def simulate_journey(
         if len(prog_cands) > 0:
             pool = prog_cands
         elif len(cands) > 0:
-            pool = cands  # Fallback: non-blacklisted without progress
+            pool = cands
         else:
             outcome = "no_route"
-            total_delay += 0.30  # Timeout
+            total_delay += 0.30
             if training_recorder is not None:
                 training_recorder.append(("terminal", -1.0, None, True))
             break
+
+        # Decision-level security dilemma check (Item 3 & Item 5)
+        # Check if candidate pool contains at least one unblacklisted black hole
+        unbl_bh_in_pool = [n for n in pool if (snap.active_df.loc[n, "y_bh"] == 1 and snap.active_df.loc[n, "blacklisted"] == 0)]
+        has_dilemma = len(unbl_bh_in_pool) > 0
+
+        if diagnostic_recorder is not None:
+            if has_dilemma:
+                diagnostic_recorder["dilemma_hops_count"] = diagnostic_recorder.get("dilemma_hops_count", 0) + 1
+            if "feat_stats" in diagnostic_recorder:
+                f_stats = diagnostic_recorder["feat_stats"]
+                for n in pool:
+                    is_bh = bool(snap.active_df.loc[n, "y_bh"] == 1)
+                    is_bl = bool(snap.active_df.loc[n, "blacklisted"] == 1)
+                    bs = float(snap.active_df.loc[n, "bh_score"])
+                    fr = float(snap.active_df.loc[n, "fw_FR"])
+                    tr = float(snap.active_df.loc[n, "trust"])
+                    target = f_stats["bh"] if is_bh else f_stats["honest"]
+                    target["count"] += 1
+                    target["sum_bs"] += bs
+                    target["sum_sq_bs"] += bs * bs
+                    target["sum_fr"] += fr
+                    target["sum_sq_fr"] += fr * fr
+                    target["sum_tr"] += tr
+                    target["sum_sq_tr"] += tr * tr
+                    if is_bh and not is_bl:
+                        u_target = f_stats["unbl_bh"]
+                        u_target["count"] += 1
+                        u_target["sum_bs"] += bs
+                        u_target["sum_sq_bs"] += bs * bs
+                        u_target["sum_fr"] += fr
+                        u_target["sum_sq_fr"] += fr * fr
+                        u_target["sum_tr"] += tr
+                        u_target["sum_sq_tr"] += tr * tr
+            elif "candidate_features" in diagnostic_recorder:
+                for n in pool:
+                    is_bh = int(snap.active_df.loc[n, "y_bh"] == 1)
+                    is_bl = int(snap.active_df.loc[n, "blacklisted"] == 1)
+                    bs = float(snap.active_df.loc[n, "bh_score"])
+                    fr = float(snap.active_df.loc[n, "fw_FR"])
+                    tr = float(snap.active_df.loc[n, "trust"])
+                    diagnostic_recorder["candidate_features"].append((is_bh, is_bl, bs, fr, tr))
 
         # 4. Action Selection according to router policy
         chosen_cand = None
         cand_state_chosen = None
 
         if router_name == "R1_Greedy":
-            # Pick candidate minimizing claimed distance to destination
+            # Pure greedy: minimize claimed distance to destination
             chosen_cand = min(pool, key=lambda n: snap.claimed_dist[n, dst_idx])
 
-        elif router_name == "R2_TrustGreedy":
-            # Pick candidate maximizing sequential trust (tie-break by closest to destination)
-            chosen_cand = max(pool, key=lambda n: (snap.active_df.loc[n, "trust"], -snap.claimed_dist[n, dst_idx]))
+        elif router_name == "R1b_ProgressLQ":
+            # R1b: Greedy with progress x LQ (network simulator rule, Decision D8.6)
+            if dst_idx in pool:
+                chosen_cand = dst_idx
+            elif len(prog_cands) > 0:
+                def score_r1b(n):
+                    p = curr_dist_dst - snap.claimed_dist[n, dst_idx]
+                    lq = max(0.0, 1.0 - (snap.claimed_dist[curr, n] / 300.0))
+                    return p * lq
+                chosen_cand = max(prog_cands, key=score_r1b)
+            else:
+                chosen_cand = min(pool, key=lambda n: snap.claimed_dist[n, dst_idx])
 
-        elif router_name in ["R3_BaseDQN", "R4_ProposedDQN", "R5_Liu2023"]:
-            # Extract state matrix
+        elif router_name == "R2_TrustGreedy":
+            # Pure trust-greedy: maximize sequential trust
+            if dst_idx in pool:
+                chosen_cand = dst_idx
+            else:
+                chosen_cand = max(pool, key=lambda n: (snap.active_df.loc[n, "trust"], -snap.claimed_dist[n, dst_idx]))
+
+        elif router_name == "R2b_TrustProgressLQ":
+            # R2b: Trust filter (trust >= 0.5) + progress x LQ
+            if dst_idx in pool:
+                chosen_cand = dst_idx
+            else:
+                trusted_prog = [n for n in prog_cands if snap.active_df.loc[n, "trust"] >= 0.5]
+                cand_pool_r2b = trusted_prog if len(trusted_prog) > 0 else (prog_cands if len(prog_cands) > 0 else pool)
+                def score_r2b(n):
+                    p = max(0.0, curr_dist_dst - snap.claimed_dist[n, dst_idx])
+                    lq = max(0.0, 1.0 - (snap.claimed_dist[curr, n] / 300.0))
+                    return p * lq
+                chosen_cand = max(cand_pool_r2b, key=score_r2b)
+
+        elif router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R5_Liu2023"]:
             states = extract_candidate_states(snap, curr, dst_idx, pool)
-            key = "r3" if router_name == "R3_BaseDQN" else ("r4" if router_name == "R4_ProposedDQN" else "r5")
+            if router_name == "R3_Base_NoBH":
+                key = "r3_base"
+            elif router_name == "R3_D12_1_Filter":
+                key = "r3"
+            elif router_name == "R4_ProposedDQN":
+                key = "r4"
+            else:
+                key = "r5"
             state_mat = states[key]
 
-            # Epsilon-greedy exploration during training
             if epsilon > 0.0 and rng.random() < epsilon:
                 pick_idx = int(rng.integers(len(pool)))
             else:
@@ -441,67 +525,87 @@ def simulate_journey(
             chosen_cand = pool[pick_idx]
             cand_state_chosen = state_mat[pick_idx]
 
+        # Check if chosen candidate fell into the black hole dilemma
+        if diagnostic_recorder is not None and has_dilemma:
+            if snap.active_df.loc[chosen_cand, "y_bh"] == 1:
+                diagnostic_recorder["dilemma_chose_bh_count"] = diagnostic_recorder.get("dilemma_chose_bh_count", 0) + 1
+
         # 5. Calculate hop reward components
         hop_reward = 0.0
         pdr_v = snap.pdr[chosen_cand]
         delay_v = snap.active_df.loc[chosen_cand, "fw_DD"]
-        bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
 
-        if router_name == "R3_BaseDQN":
+        if router_name == "R3_Base_NoBH":
+            bl_sybil = float(snap.active_df.loc[chosen_cand, "bl_sybil"])
+            trust_s = snap.trust_s[chosen_cand]
+            base_risk = max(bl_sybil, 1.0 - trust_s)
+            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - risk_weight * base_risk
+
+        elif router_name == "R3_D12_1_Filter":
+            bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
             trust_s = snap.trust_s[chosen_cand]
             base_risk = max(bl_v, 1.0 - trust_s)
-            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - 0.20 * base_risk
+            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - risk_weight * base_risk
 
         elif router_name == "R4_ProposedDQN":
+            bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
             trust_mal = snap.active_df.loc[chosen_cand, "trust"]
             bh_score = snap.active_df.loc[chosen_cand, "bh_score"]
             sec_risk = max(bl_v, 1.0 - trust_mal, bh_score)  # Equation E39
-            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - 0.20 * sec_risk  # Equation E40
+            hop_reward = 0.40 * pdr_v - 0.25 * delay_v - 0.15 - risk_weight * sec_risk  # Equation E40
 
         elif router_name == "R5_Liu2023":
+            bl_v = float(snap.active_df.loc[chosen_cand, "blacklisted"])
             adv = (snap.claimed_dist[curr, dst_idx] - snap.claimed_dist[chosen_cand, dst_idx]) / 300.0
-            hop_reward = adv - 0.25 * delay_v - 0.20 * bl_v
+            hop_reward = adv - 0.25 * delay_v - risk_weight * bl_v
 
         # 6. Physical hop transmission attempt (Decision D13.1)
         true_d = snap.true_dist[curr, chosen_cand]
         rx_success = success_model.sample_rx(true_d, rng)
 
-        hops += 1
+        # Track channel loss by distance bin (Item 3)
+        if diagnostic_recorder is not None and "attempts_by_bin" in diagnostic_recorder:
+            bin_idx = min(5, int(true_d // 50.0))
+            diagnostic_recorder["attempts_by_bin"][bin_idx] += 1
+            if not rx_success:
+                diagnostic_recorder["losses_by_bin"][bin_idx] += 1
+
         route_indices.append(chosen_cand)
         route_identities.append(snap.active_df.loc[chosen_cand, "identity_id"])
 
-        # Track black-hole exposure
-        if snap.active_df.loc[chosen_cand, "y_bh"] == 1:
-            passed_blackhole = 1
-            if snap.active_df.loc[chosen_cand, "blacklisted"] == 0:
-                passed_unblacklisted_bh = 1
-        if snap.active_df.loc[chosen_cand, "blacklisted"] == 1:
-            passed_blacklisted = 1
+        # Relay accounting strictly for intermediate forwarders (excluding destination)
+        if chosen_cand != dst_idx:
+            relay_hops += 1
+            if snap.active_df.loc[chosen_cand, "blacklisted"] == 1:
+                relay_blacklisted_hops += 1
+                passed_blacklisted = 1
+            if snap.active_df.loc[chosen_cand, "y_bh"] == 1:
+                passed_blackhole = 1
+                if snap.active_df.loc[chosen_cand, "blacklisted"] == 0:
+                    passed_unblacklisted_bh = 1
 
         if not rx_success:
-            # Channel loss: frame failed over the air
             outcome = "lost_channel"
-            total_delay += 0.30  # Timeout
+            total_delay += 0.30
             if training_recorder is not None and cand_state_chosen is not None:
                 training_recorder.append((cand_state_chosen, hop_reward - 1.0, None, True))
             break
 
-        # Reached chosen candidate: nominal propagation delay
         total_delay += 0.0006
 
-        # Check if delivered to destination
         if chosen_cand == dst_idx:
             outcome = "delivered"
             if training_recorder is not None and cand_state_chosen is not None:
                 training_recorder.append((cand_state_chosen, hop_reward + 1.0, None, True))
             break
 
-        # Check intentional drop by black-hole vehicle
+        # Intentional drop by black-hole vehicle
         if snap.active_df.loc[chosen_cand, "y_bh"] == 1:
             p_drop = float(snap.active_df.loc[chosen_cand, "p_drop"])
             if rng.random() < p_drop:
                 outcome = "dropped_intentional"
-                total_delay += 0.30  # Timeout
+                intentional_drops += 1
+                total_delay += 0.30
                 if training_recorder is not None and cand_state_chosen is not None:
                     training_recorder.append((cand_state_chosen, hop_reward - 1.0, None, True))
                 break
@@ -509,13 +613,24 @@ def simulate_journey(
         # Forwarded by candidate!
         # Next hop candidate set
         next_nbrs = [n for n in range(snap.n_nodes) if n != chosen_cand and snap.adj[chosen_cand, n]]
-        next_cands = [n for n in next_nbrs if snap.active_df.loc[n, "blacklisted"] == 0]
+        if router_name == "R3_Base_NoBH":
+            next_cands = [n for n in next_nbrs if snap.active_df.loc[n, "bl_sybil"] == 0]
+        else:
+            next_cands = [n for n in next_nbrs if snap.active_df.loc[n, "blacklisted"] == 0]
+
         next_prog = [n for n in next_cands if snap.claimed_dist[n, dst_idx] < snap.claimed_dist[chosen_cand, dst_idx]]
         next_pool = next_prog if len(next_prog) > 0 else next_cands
 
-        if len(next_pool) > 0 and router_name in ["R3_BaseDQN", "R4_ProposedDQN", "R5_Liu2023"]:
+        if len(next_pool) > 0 and router_name in ["R3_Base_NoBH", "R3_D12_1_Filter", "R4_ProposedDQN", "R5_Liu2023"]:
             next_states = extract_candidate_states(snap, chosen_cand, dst_idx, next_pool)
-            key = "r3" if router_name == "R3_BaseDQN" else ("r4" if router_name == "R4_ProposedDQN" else "r5")
+            if router_name == "R3_Base_NoBH":
+                key = "r3_base"
+            elif router_name == "R3_D12_1_Filter":
+                key = "r3"
+            elif router_name == "R4_ProposedDQN":
+                key = "r4"
+            else:
+                key = "r5"
             next_state_mat = next_states[key]
         else:
             next_state_mat = None
@@ -528,15 +643,19 @@ def simulate_journey(
     if outcome == "hop_cap":
         total_delay += 0.30
 
+    total_hops = len(route_indices) - 1
+
     return {
         "router": router_name,
         "outcome": outcome,
-        "hops": hops,
+        "hops": total_hops,
+        "relay_hops": relay_hops,
+        "relay_blacklisted_hops": relay_blacklisted_hops,
         "delay_s": total_delay,
         "passed_blackhole": passed_blackhole,
         "passed_blacklisted": passed_blacklisted,
         "passed_unblacklisted_bh": passed_unblacklisted_bh,
+        "intentional_drops": intentional_drops,
         "delivered": 1 if outcome == "delivered" else 0,
         "route": ";".join(route_identities),
     }
-

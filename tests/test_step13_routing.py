@@ -1,5 +1,5 @@
 """
-Unit and integration tests for Step 13: Routing Environment, DQN Routers, and Baseline Routers.
+Unit and integration tests for Step 13: Routing Environment, DQN Routers, and Baseline Routers (R1-R5).
 """
 from pathlib import Path
 import json
@@ -16,6 +16,7 @@ from src.step13_routing import (
     extract_candidate_states,
     TopologySnapshot,
     ReplayRunCache,
+    simulate_journey,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -52,11 +53,13 @@ def test_d13_1_constants():
 
 
 def test_router_network_parameters():
-    """Verify Q-network parameter counts for R3, R4, R5."""
+    """Verify Q-network parameter counts for R3-base, R3, R4, R5."""
+    m_r3_base = build_q_model(9)
     m_r3 = build_q_model(9)
     m_r4 = build_q_model(11)
     m_r5 = build_q_model(4)
 
+    assert m_r3_base.count_params() == 4865, f"R3-base params expected 4865, got {m_r3_base.count_params()}"
     assert m_r3.count_params() == 4865, f"R3 params expected 4865, got {m_r3.count_params()}"
     assert m_r4.count_params() == 4993, f"R4 params expected 4993, got {m_r4.count_params()}"
     assert m_r5.count_params() == 4545, f"R5 params expected 4545, got {m_r5.count_params()}"
@@ -83,13 +86,39 @@ def test_baselines_plan_document():
     content = doc_path.read_text(encoding="utf-8")
     assert "Sensors 2023" in content or "Liu et al." in content
     assert "R5" in content
-    assert "4" in content  # 4-value state
+    assert "4" in content
+
+
+def test_relay_accounting_excludes_endpoints():
+    """Verify relay metrics strictly exclude source and destination."""
+    cache = ReplayRunCache("s08_n150_r20_m1_aMIX_pMIX")
+    snap = TopologySnapshot(cache, 200.0)
+    success_model = DataFrameSuccessModel()
+    rng = np.random.default_rng(42)
+
+    # Pick valid pair
+    valid_pairs = np.argwhere(snap.true_dist > 300.0)
+    src, dst = int(valid_pairs[0][0]), int(valid_pairs[0][1])
+
+    res = simulate_journey(
+        snap=snap,
+        src_idx=src,
+        dst_idx=dst,
+        router_name="R1b_ProgressLQ",
+        success_model=success_model,
+        rng=rng,
+    )
+
+    # Relay hops must be <= total hops, and if delivered, relay_hops == hops - 1
+    if res["delivered"] == 1:
+        assert res["relay_hops"] == res["hops"] - 1, "Relay hops should exclude destination"
+    assert res["relay_blacklisted_hops"] <= res["relay_hops"]
 
 
 def test_step13_artifacts_and_metrics():
     """Verify that Step 13 output files, logs, and models exist and are valid."""
-    # Check models exist
-    for r in ["r3", "r4", "r5"]:
+    # Check all 4 models exist
+    for r in ["r3_base", "r3", "r4", "r5"]:
         mp = MODELS_DIR / f"router_{r}.keras"
         assert mp.is_file(), f"Missing {mp}"
 
@@ -99,14 +128,20 @@ def test_step13_artifacts_and_metrics():
     assert csv_curves.is_file(), f"Missing {csv_curves}"
     assert png_curves.is_file(), f"Missing {png_curves}"
     df_c = pd.read_csv(csv_curves)
-    assert set(df_c["router"].unique()) == {"R3_BaseDQN", "R4_ProposedDQN", "R5_Liu2023"}
+    assert set(df_c["router"].unique()) == {
+        "R3_Base_NoBH",
+        "R3_D12_1_Filter",
+        "R4_ProposedDQN",
+        "R5_Liu2023",
+    }
     assert df_c["episode"].max() == 3000
 
     # Check journeys.csv
     j_csv = RESULTS_DIR / "journeys.csv"
     assert j_csv.is_file(), f"Missing {j_csv}"
     df_j = pd.read_csv(j_csv)
-    assert len(df_j) >= 57500
+    assert len(df_j) >= 92000
+
     expected_cols = {
         "router",
         "run_id",
@@ -118,13 +153,28 @@ def test_step13_artifacts_and_metrics():
         "route",
         "outcome",
         "hops",
+        "relay_hops",
+        "relay_blacklisted_hops",
         "delay_s",
         "passed_blackhole",
         "passed_blacklisted",
         "passed_unblacklisted_bh",
+        "intentional_drops",
         "delivered",
     }
     assert expected_cols.issubset(set(df_j.columns))
+
+    expected_routers = {
+        "R1_Greedy",
+        "R1b_ProgressLQ",
+        "R2_TrustGreedy",
+        "R2b_TrustProgressLQ",
+        "R3_Base_NoBH",
+        "R3_D12_1_Filter",
+        "R4_ProposedDQN",
+        "R5_Liu2023",
+    }
+    assert set(df_j["router"].unique()) == expected_routers
 
     # Check evaluation summary
     eval_csv = RESULTS_DIR / "step13_evaluation.csv"
@@ -133,13 +183,7 @@ def test_step13_artifacts_and_metrics():
     assert eval_json.is_file(), f"Missing {eval_json}"
 
     df_eval = pd.read_csv(eval_csv)
-    assert set(df_eval["router"].unique()) == {
-        "R1_Greedy",
-        "R2_TrustGreedy",
-        "R3_BaseDQN",
-        "R4_ProposedDQN",
-        "R5_Liu2023",
-    }
+    assert set(df_eval["router"].unique()) == expected_routers
     assert set(df_eval["N"].unique()) == {50, 100, 150, 200, 250, 300}
 
     with open(eval_json, "r", encoding="utf-8") as f:
@@ -147,3 +191,18 @@ def test_step13_artifacts_and_metrics():
     assert "clean_runs_sanity" in ej
     assert "r1_attack_effect" in ej
     assert "summary" in ej
+
+    # Check decision-level analysis
+    dec_json = RESULTS_DIR / "step13_decision_analysis.json"
+    assert dec_json.is_file(), f"Missing {dec_json}"
+    with open(dec_json, "r", encoding="utf-8") as f:
+        dj = json.load(f)
+    assert "routers" in dj
+    assert "candidate_feature_informativeness" in dj
+    assert set(dj["routers"].keys()) == expected_routers
+
+    # Check validation risk-weight sensitivity
+    sens_csv = RESULTS_DIR / "step13_risk_weight_sensitivity.csv"
+    assert sens_csv.is_file(), f"Missing {sens_csv}"
+    df_sens = pd.read_csv(sens_csv)
+    assert set(df_sens["w_risk"].unique()) == {0.20, 0.40, 0.60}
