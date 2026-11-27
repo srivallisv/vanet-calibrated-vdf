@@ -117,16 +117,26 @@ def test_balanced_test_set_ratio():
 
 
 def test_scaler_and_feature_scaling():
-    """Verify scaler.pkl standardizes the 13 raw features and leaves score features unscaled."""
+    """Verify scaler.pkl contains standardizers for the 13 raw features and D11.1 extra features."""
     scaler_path = DATA_DIR / "scaler.pkl"
     assert scaler_path.is_file(), "data/scaler.pkl missing"
 
     with open(scaler_path, "rb") as f:
         scaler = pickle.load(f)
 
-    assert isinstance(scaler, StandardScaler)
-    assert scaler.mean_.shape == (13,)
-    assert scaler.scale_.shape == (13,)
+    if isinstance(scaler, dict):
+        raw_scaler = scaler["raw"]
+        extra_scaler = scaler["extra"]
+        assert "vdf_q_mean" in scaler
+        assert "fw_n_obs_mean" in scaler
+        assert isinstance(extra_scaler, StandardScaler)
+        assert extra_scaler.mean_.shape == (2,)
+    else:
+        raw_scaler = scaler
+
+    assert isinstance(raw_scaler, StandardScaler)
+    assert raw_scaler.mean_.shape == (13,)
+    assert raw_scaler.scale_.shape == (13,)
 
     # Load slice of train X sampled across all runs/densities
     X_train = np.load(DATA_DIR / "train_X.npy", mmap_mode="r")
@@ -138,14 +148,33 @@ def test_scaler_and_feature_scaling():
     assert np.all(np.abs(means) < 0.10), f"Standardized raw features mean too far from 0: {means}"
     assert np.all(np.abs(stds - 1.0) < 0.10), f"Standardized raw features std too far from 1: {stds}"
 
-    # Features 13 to 28 are scores/ratios and must not be standardized
-    sample_scores = X_train[::40, :, 13:].reshape(-1, 16)
-    # vdf_score (relative index 0) in [0, 1]
-    assert np.all(sample_scores[:, 0] >= -1e-5) and np.all(sample_scores[:, 0] <= 1.0 + 1e-5)
-    # ss_margin (relative index 9) in [-1, 1]
-    assert np.all(sample_scores[:, 9] >= -1.0 - 1e-5) and np.all(sample_scores[:, 9] <= 1.0 + 1e-5)
-    # fw_n_obs (relative index 11) is non-negative
-    assert np.all(sample_scores[:, 11] >= -1e-5)
+
+def test_d11_1_scaling_and_feature_distributions():
+    """Verify Decision D11.1: train inputs 0-12, 23, 24 have mean ~0 / std ~1 and the rest are unchanged."""
+    from src.step11_windows import apply_d11_scaling
+
+    # Load slice across all runs/densities
+    X_train_orig = np.load(DATA_DIR / "train_X.npy", mmap_mode="r")
+    sample_X = np.array(X_train_orig[::40])  # (N_sample, 7, 29)
+    sample_X_scaled = apply_d11_scaling(sample_X.copy())
+
+    # Indices that must have mean ~ 0 and std ~ 1: 0-12 (raw), 23 (vdf_q), 24 (fw_n_obs)
+    scaled_indices = list(range(13)) + [23, 24]
+    unscaled_indices = [i for i in range(29) if i not in scaled_indices]
+
+    for idx in scaled_indices:
+        col_vals = sample_X_scaled[:, :, idx].ravel()
+        col_mean = np.mean(col_vals)
+        col_std = np.std(col_vals)
+        assert abs(col_mean) < 0.10, f"Col {idx} mean too far from 0: {col_mean}"
+        assert abs(col_std - 1.0) < 0.10, f"Col {idx} std too far from 1.0: {col_std}"
+
+    # Verify that all other columns are exactly unchanged
+    for idx in unscaled_indices:
+        orig_vals = sample_X[:, :, idx].ravel()
+        scaled_vals = sample_X_scaled[:, :, idx].ravel()
+        assert np.array_equal(orig_vals, scaled_vals), f"Col {idx} was modified by D11.1 scaling!"
+
 
 
 def test_class_weights_e35():

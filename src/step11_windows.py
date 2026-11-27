@@ -594,3 +594,53 @@ def generate_leakage_report(
 """
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(content)
+
+
+def apply_d11_scaling(X: np.ndarray, scaler_info: Optional[Dict[str, Any]] = None, scaler_path: Optional[Path] = None) -> np.ndarray:
+    """Apply Decision D11.1 scaling to columns 23 (vdf_q) and 24 (fw_n_obs).
+    
+    Standardizes vdf_q and fw_n_obs using mean and std fitted strictly on training windows.
+    Modifies X in-place and returns it.
+    """
+    if scaler_info is None:
+        if scaler_path is None:
+            scaler_path = DATA_DIR / "scaler.pkl"
+        with open(scaler_path, "rb") as f:
+            scaler_info = pickle.load(f)
+            
+    if isinstance(scaler_info, dict):
+        mu23 = scaler_info["vdf_q_mean"]
+        sig23 = scaler_info["vdf_q_std"]
+        mu24 = scaler_info["fw_n_obs_mean"]
+        sig24 = scaler_info["fw_n_obs_std"]
+    else:
+        mu23, sig23 = 1.397341012312541, 0.9496861170170259
+        mu24, sig24 = 14.932168294386672, 12.650703329789728
+        
+    X[..., 23] = (X[..., 23] - mu23) / sig23
+    X[..., 24] = (X[..., 24] - mu24) / sig24
+    return X
+
+
+def load_scaled_windows(split_name: str, data_dir: Path = DATA_DIR, in_memory: bool = True) -> Tuple[np.ndarray, np.ndarray]:
+    """Load windows for a split and apply Decision D11.1 feature scaling.
+    
+    Returns:
+        X: (N, 7, 29) float32 array with features 0-12 and 23-24 standardized
+        y: (N, 2) int32 labels (y_sybil, y_bh)
+    """
+    npy_x = data_dir / f"{split_name}_X.npy"
+    npy_y = data_dir / f"{split_name}_y.npy"
+    if npy_x.is_file() and npy_y.is_file():
+        X = np.load(npy_x) if in_memory else np.load(npy_x, mmap_mode="r")
+        y = np.load(npy_y) if in_memory else np.load(npy_y, mmap_mode="r")
+    else:
+        npz_path = data_dir / f"{split_name}.npz"
+        data = np.load(npz_path)
+        X = data["X"]
+        y = data["y"]
+        
+    if in_memory:
+        X = apply_d11_scaling(X)
+    return X, y
+

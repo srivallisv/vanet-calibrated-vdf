@@ -1,0 +1,17 @@
+{
+  "beta": 1.5,
+  "sybil": {
+    "tau_S": 0.3301,
+    "val_f_beta": 0.9158,
+    "val_precision": 0.9472,
+    "val_recall": 0.9025,
+    "val_f1": 0.9243
+  },
+  "black_hole": {
+    "tau_B": 0.4237,
+    "val_f_beta": 0.7935,
+    "val_precision": 0.6836,
+    "val_recall": 0.8546,
+    "val_f1": 0.7596
+  }
+}

@@ -1,6 +1,20 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-> **Update 2026-11-27 (Step 11 Completed; Waiting at Step 11 Gate; Do NOT Start Step 12):**
+> **Update 2026-11-27 (Step 12 Completed; Waiting at Step 12 Gate; Do NOT Start Step 13):**
+> - **Step 12 COMPLETED (2026-11-27):**
+>   - Decision **D11.1** adopted: Standardized `vdf_q` (col 23) and `fw_n_obs` (col 24) on training windows ($\mu_{23}=1.3973, \sigma_{23}=0.9497; \mu_{24}=14.9322, \sigma_{24}=12.6507$) and updated `data/scaler.pkl`.
+>   - Built dual-head CNN-LSTM architecture (Conv1D 64 k3, BN, MaxPool 2, Dropout 0.3, LSTM 64, Dropout 0.3, Dense 32 ReLU, Dense 2 Sigmoid); verified exactly **40,930** trainable parameters (`results/step12_model_summary.txt`).
+>   - Trained model on all 2,167,800 training windows using weighted BCE loss (E35, $\omega_S = 1.7689, \omega_B = 2.6112$). Early stopping on validation mean PR-AUC triggered at epoch 11, restoring best weights from epoch 1 (val PR-AUC mean = 0.9101: Sybil 0.9698, BH 0.8505). Model saved to `models/step12_cnn_lstm.keras` (542.6 KB). History and curves saved to `results/step12_training_history.csv` and `results/step12_training_curves.png`.
+>   - Tuned thresholds on validation set maximizing $F_{1.5}$ (Equation E36): $\tau_S = 0.3301$ (Val $F_{1.5} = 0.9158$, Prec = 0.9472, Rec = 0.9025) and $\tau_B = 0.4237$ (Val $F_{1.5} = 0.7935$, Prec = 0.6836, Rec = 0.8546). Saved to `models/thresholds.json` and `results/step12_thresholds.json`.
+>   - Evaluated held-out test set once:
+>     - Natural test standalone: Sybil $F_{1.5}=0.9040$ (AUC-ROC 0.9637, PR-AUC 0.9627), BH $F_{1.5}=0.7690$ (AUC-ROC 0.9110, PR-AUC 0.8199), Malicious $F_{1.5}=0.8743$ (AUC-ROC 0.9513, PR-AUC 0.9531, FPR 6.17%).
+>     - Natural test pipeline (gated via E34): Sybil $F_{1.5}=0.8850$, BH $F_{1.5}=0.7605$, Malicious $F_{1.5}=0.8556$, Prec 91.86%, Rec 83.02%, **FPR = 4.84%** (AUC-ROC 0.9185, PR-AUC 0.9178).
+>     - Balanced test copy (conference comparison): Standalone Malicious F1=91.12%, $F_{1.5}=89.99%$, AUC-ROC 0.9573, PR-AUC 0.9720; Pipeline Malicious F1=89.79%, $F_{1.5}=87.86%$, FPR 4.82%.
+>   - Genuine identity FPR by device class (E43): Class H = 4.78% (9,567 / 200,273), Class M = 4.96% (13,844 / 278,965), Class L = 4.73% (9,812 / 207,254). Classes M and L are not blacklisted more often than Class H.
+>   - Written $P_S, P_B, P_{mal}$ (E37), trust (E38), and blacklisted (D8) back to all 60 Campaign A dataset files (`.parquet` and `.csv`) with 0 NaNs. Updated SHA-256 checksums in `data/manifest.csv`. All 105 tests passing.
+> - **Next step: Step 13** (Routing environment and DQN router — do NOT start until user explicitly approves and directs).
+
+> **Update 2026-11-27 (Step 11 Completed; Approved):**
 > - **Step 11 COMPLETED (2026-11-27):**
 >   - Implemented memory-mapped streaming window extraction pipeline (`src/step11_windows.py`, `scripts/run_step11_windows.py`, `tests/test_step11_windows.py`).
 >   - Scope: Campaign A (60 runs: seeds 1–10 $\times$ 6 densities $N \in \{50, 100, 150, 200, 250, 300\}$, Mix-1, $\rho = 0.20$, mixed attackers S1–S3). Campaign B (30 runs) and 7 earlier reference runs excluded (reserved for Experiment E1).
