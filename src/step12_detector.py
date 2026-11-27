@@ -436,11 +436,12 @@ def update_single_run_dataset(
     raw_scaler: Any,
     tau_s: float,
     tau_b: float,
+    theta: float = 0.2450,
     data_dir: Path = DATA_DIR,
     trust_past_weight: float = 0.7,
     trust_new_weight: float = 0.3,
 ) -> Dict[str, Any]:
-    """Extract windows, run model inference, and write predictions, trust (E38), and blacklist (D8) back to dataset files."""
+    """Extract windows, run model inference, and write predictions, trust (E38), and blacklist (D12.1 and D8) back to dataset files."""
     parquet_path = data_dir / f"{run_id}.parquet"
     csv_path = data_dir / f"{run_id}.csv"
     if not parquet_path.is_file():
@@ -455,6 +456,7 @@ def update_single_run_dataset(
     p_mal_col = np.zeros(len(df), dtype=np.float32)
     trust_col = np.ones(len(df), dtype=np.float32)
     blacklisted_col = np.zeros(len(df), dtype=np.int32)
+    blacklisted_d8_col = np.zeros(len(df), dtype=np.int32)
 
     df_valid = df[df["warmup_flag"] == 0]
     windows = []
@@ -497,31 +499,40 @@ def update_single_run_dataset(
     # Combined malicious probability (Equation E37)
     p_mal_col = 1.0 - ((1.0 - p_s_col) * (1.0 - p_b_col))
 
-    # Sequential Trust (Equation E38) and Blacklisting (Decision D8) per identity
+    # Sequential Trust (Equation E38), Blacklisting under D12.1 (Trust < theta), and D8 (P_S >= tau_S or P_B >= tau_B)
     groups = df.groupby("identity_id", sort=False)
     for ident, grp in groups:
         indices = grp.index.values
         current_trust = 1.0
-        identity_blacklisted = 0
+        bl_d8 = 0
+        bl_d12_1 = 0
 
         for r_idx in indices:
             ps = p_s_col[r_idx]
             pb = p_b_col[r_idx]
             pmal = p_mal_col[r_idx]
 
+            # D8 baseline rule: single window above threshold
             if (ps >= tau_s) or (pb >= tau_b):
-                identity_blacklisted = 1
+                bl_d8 = 1
 
+            # Sequential Trust update (E38)
             current_trust = (trust_past_weight * current_trust) + (trust_new_weight * (1.0 - pmal))
 
+            # D12.1 adopted rule: Trust < theta
+            if current_trust < theta:
+                bl_d12_1 = 1
+
             trust_col[r_idx] = current_trust
-            blacklisted_col[r_idx] = identity_blacklisted
+            blacklisted_d8_col[r_idx] = bl_d8
+            blacklisted_col[r_idx] = bl_d12_1
 
     df["P_S"] = p_s_col
     df["P_B"] = p_b_col
     df["P_mal"] = p_mal_col
     df["trust"] = trust_col
     df["blacklisted"] = blacklisted_col
+    df["blacklisted_d8"] = blacklisted_d8_col
 
     df.to_parquet(parquet_path, index=False)
     df.to_csv(csv_path, index=False)
@@ -530,6 +541,7 @@ def update_single_run_dataset(
         "run_id": run_id,
         "rows": len(df),
         "blacklisted_rows": int(blacklisted_col.sum()),
+        "blacklisted_d8_rows": int(blacklisted_d8_col.sum()),
         "mean_trust": float(np.mean(trust_col)),
     }
 

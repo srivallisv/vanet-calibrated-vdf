@@ -74,4 +74,5 @@ P_S,Predictions,CNN-LSTM predicted probability of being a Sybil attacker,Sigmoid
 P_B,Predictions,CNN-LSTM predicted probability of being a Black-hole attacker,Sigmoid output 2 of CNN-LSTM detector,prediction,probability,"[0.0, 1.0]"
 P_mal,Predictions,Combined malicious probability (Equation E37),1 - (1 - P_S) * (1 - P_B),prediction,probability,"[0.0, 1.0]"
 trust,Predictions,Dynamically updated trust score (Equation E38),Trust(t+1) = 0.7 * Trust(t) + 0.3 * (1 - P_mal),prediction,score,"[0.0, 1.0]"
-blacklisted,Predictions,Blacklist status flag (candidate dropped from routing),1 if Trust < tau_trust or confirmed malicious else 0,prediction,binary,"{0, 1}"
+blacklisted,Predictions,Blacklist status flag under D12.1 (candidate dropped from routing),1 from first beacon where trust < theta (theta=0.2450) else 0,prediction,binary,"{0, 1}"
+blacklisted_d8,Predictions,Guide D8 single-window blacklist flag (evaluation baseline),1 if (P_S >= tau_S or P_B >= tau_B) observed in any previous or current window else 0,evaluation_only,binary,"{0, 1}"

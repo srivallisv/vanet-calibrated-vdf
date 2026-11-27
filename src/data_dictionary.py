@@ -806,9 +806,18 @@ DATA_COLUMNS: List[ColumnDef] = [
     ColumnDef(
         name="blacklisted",
         group="Predictions",
-        meaning="Blacklist status flag (candidate dropped from routing)",
-        formula="1 if Trust < tau_trust or confirmed malicious else 0",
+        meaning="Blacklist status flag under D12.1 (candidate dropped from routing)",
+        formula="1 from first beacon where trust < theta (theta=0.2450) else 0",
         role="prediction",
+        unit="binary",
+        valid_range="{0, 1}",
+    ),
+    ColumnDef(
+        name="blacklisted_d8",
+        group="Predictions",
+        meaning="Guide D8 single-window blacklist flag (evaluation baseline)",
+        formula="1 if (P_S >= tau_S or P_B >= tau_B) observed in any previous or current window else 0",
+        role="evaluation_only",
         unit="binary",
         valid_range="{0, 1}",
     ),
@@ -881,8 +890,9 @@ def generate_data_dictionary(output_csv_path: Optional[Path] = None) -> pd.DataF
     df.to_csv(default_doc_path, index=False)
 
     if output_csv_path is not None:
-        output_csv_path.parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(output_csv_path, index=False)
+        out_p = Path(output_csv_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(out_p, index=False)
 
     return df
 

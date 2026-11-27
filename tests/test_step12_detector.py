@@ -204,3 +204,42 @@ def test_step12_blacklist_analysis_artifacts():
     assert densities == {"N=50", "N=100", "N=150", "N=200", "N=250", "N=300"}
 
 
+def test_step12_d12_1_adopted_artifacts():
+    """Verify artifacts and dataset updates under Decision D12.1 (Trust-Threshold Blacklist)."""
+    th_path = MODELS_DIR / "thresholds.json"
+    with open(th_path, "r", encoding="utf-8") as f:
+        th_data = json.load(f)
+    assert "trust" in th_data, "Missing 'trust' section in models/thresholds.json"
+    assert abs(float(th_data["trust"]["theta"]) - 0.2450) < 1e-4
+
+    final_csv = RESULTS_DIR / "step12_d12_1_final.csv"
+    final_json = RESULTS_DIR / "step12_d12_1_final.json"
+    assert final_csv.exists(), f"Missing {final_csv}"
+    assert final_json.exists(), f"Missing {final_json}"
+
+    import pandas as pd
+    df_final = pd.read_csv(final_csv)
+    d12_row = df_final[(df_final["rule"].str.startswith("D12.1")) & (df_final["category"] == "Overall")].iloc[0]
+    d8_row = df_final[(df_final["rule"].str.startswith("D8")) & (df_final["category"] == "Overall")].iloc[0]
+
+    assert abs(float(d12_row["fpr"]) - 0.0625) < 1e-3, f"Unexpected D12.1 FPR: {d12_row['fpr']}"
+    assert abs(float(d12_row["tpr"]) - 0.7599) < 1e-3, f"Unexpected D12.1 TPR: {d12_row['tpr']}"
+    assert abs(float(d12_row["precision"]) - 0.8926) < 1e-3, f"Unexpected D12.1 precision: {d12_row['precision']}"
+
+    assert abs(float(d8_row["fpr"]) - 0.2836) < 1e-3, f"Unexpected D8 FPR: {d8_row['fpr']}"
+    assert abs(float(d8_row["tpr"]) - 0.8360) < 1e-3, f"Unexpected D8 TPR: {d8_row['tpr']}"
+
+    # Verify sample dataset has both columns
+    pq_sample = DATA_DIR / "s09_n150_r20_m1_aMIX_pMIX.parquet"
+    df_sample = pd.read_parquet(pq_sample)
+    assert "blacklisted" in df_sample.columns
+    assert "blacklisted_d8" in df_sample.columns
+
+    gen_sample = df_sample[df_sample["scenario"] == "S0"]
+    d8_fpr_sample = gen_sample.groupby("identity_id")["blacklisted_d8"].max().mean()
+    d12_fpr_sample = gen_sample.groupby("identity_id")["blacklisted"].max().mean()
+    assert abs(d8_fpr_sample - 0.2632) < 1e-3
+    assert abs(d12_fpr_sample - 0.0602) < 1e-3
+
+
+

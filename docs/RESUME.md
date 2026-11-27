@@ -92,7 +92,8 @@
 | Step 10 Dataset Pipeline | D10.1 – D10.2 | ADOPTED | 76-column dataset schema, fog deduplication (D10.1), warm-up flag exclusion in windowing (D10.2). |
 | Step 11 Normalisation Scaling | D11.1 | ADOPTED | Standardise non-bounded score features `vdf_q` and `fw_n_obs` on training windows only. |
 | Step 12 Training & Sub-Epoch Saturation | F12.1 | RECORDED | Model saturates at Epoch 1 due to dense window stride; sub-epoch curve generated in `results/step12_subepoch_curve.*`. |
-| Step 12 Blacklist Sensitivity Comparison | S12.1 | RECORDED (NO DECISION YET) | Offline comparison of Guide D8, consecutive alarm $m \in \{2, 3, 5\}$, and trust threshold $\theta^* = 0.2450$ in `results/step12_blacklist_rules.csv`. |
+| Step 12 Blacklist Sensitivity Comparison | S12.1 | DECIDED: D12.1 | Offline comparison of Guide D8, consecutive alarm $m \in \{2, 3, 5\}$, and trust threshold $\theta^* = 0.2450$ in `results/step12_blacklist_rules.csv`. |
+| Step 12 Trust-Threshold Blacklist Rule | D12.1 | ADOPTED | Adopted Trust-threshold blacklist rule ($\text{Trust} < \theta$ with $\theta = 0.2450$). Replaces Guide D8 for blacklisting; drops test genuine FPR from 28.36% to 6.25% (4.5-fold reduction) and increases precision from 66.85% to 89.26% ($F_{1.5}=0.7963, F_1=0.8209$). Guide D8 preserved under `blacklisted_d8` for paper comparison. |
 
 ---
 
