@@ -156,3 +156,51 @@ def test_fpr_by_device_class_calculation():
     assert res["L"]["false_positives"] == 0
     assert res["L"]["fpr"] == 0.0
 
+
+def test_step12_subepoch_curve_artifacts():
+    """Verify sub-epoch curve artifacts generated under Finding F12.1."""
+    csv_path = RESULTS_DIR / "step12_subepoch_curve.csv"
+    png_path = RESULTS_DIR / "step12_subepoch_curve.png"
+    assert csv_path.exists(), f"Missing {csv_path}"
+    assert png_path.exists(), f"Missing {png_path}"
+
+    import pandas as pd
+    df = pd.read_csv(csv_path)
+    assert len(df) == 34, f"Expected 34 checkpoints, got {len(df)}"
+    expected_cols = {
+        "global_step", "epoch", "batch", "fractional_epoch",
+        "train_loss_rolling", "val_loss", "val_pr_auc_sybil",
+        "val_pr_auc_bh", "val_pr_auc_mean"
+    }
+    assert expected_cols.issubset(df.columns)
+    assert df["epoch"].max() == 2
+    assert df["fractional_epoch"].iloc[-1] == 2.0
+
+
+def test_step12_blacklist_analysis_artifacts():
+    """Verify identity-level blacklisting analysis artifacts under Sensitivity S12.1."""
+    rules_csv = RESULTS_DIR / "step12_blacklist_rules.csv"
+    breakdown_csv = RESULTS_DIR / "step12_blacklist_breakdown.csv"
+    summary_json = RESULTS_DIR / "step12_blacklist_summary.json"
+
+    assert rules_csv.exists(), f"Missing {rules_csv}"
+    assert breakdown_csv.exists(), f"Missing {breakdown_csv}"
+    assert summary_json.exists(), f"Missing {summary_json}"
+
+    import pandas as pd
+    df_rules = pd.read_csv(rules_csv)
+    assert len(df_rules) == 5
+    expected_rules = ["Guide_D8 (m=1)", "Consecutive_m2", "Consecutive_m3", "Consecutive_m5", "Trust_Threshold"]
+    assert list(df_rules["rule"]) == expected_rules
+
+    # Check Trust threshold achieves lower test FPR than Guide D8
+    d8_fpr = float(df_rules.loc[df_rules["rule"] == "Guide_D8 (m=1)", "test_fpr"].iloc[0])
+    trust_fpr = float(df_rules.loc[df_rules["rule"] == "Trust_Threshold", "test_fpr"].iloc[0])
+    assert trust_fpr < d8_fpr, f"Trust FPR {trust_fpr} not lower than D8 FPR {d8_fpr}"
+
+    # Verify breakdown CSV contains all densities and scenarios
+    df_bd = pd.read_csv(breakdown_csv)
+    densities = set(df_bd[df_bd["category"] == "Density_N"]["subset"])
+    assert densities == {"N=50", "N=100", "N=150", "N=200", "N=250", "N=300"}
+
+

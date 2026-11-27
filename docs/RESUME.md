@@ -57,14 +57,18 @@
 
 
 **Status:** Project paused after **Step 7 Follow-Up (Open Issue F7.4 Investigation & Reconciliation)**.
-**Date of Pause:** 2026-11-07
-**Resume Target:** After 16 November 2026.
+**Date of Pause:** 2026-11-27
+**Resume Target:** Step 12 Analysis Round Complete (Awaiting User Gate Approval for Step 13)
 
 ---
 
-## 1. Last Approved Step
-- **Step 7: Compute other Layer-1 scores and suspicion score (C1 Suspicion Score Level) & Open Issue F7.4 Investigation** — **COMPLETED**.
-- Master git tag: `pause-after-step-7-f74b`.
+## 1. Last Approved & Completed Steps
+- **Step 7: Layer-1 Heuristics & Suspicion Scores (C1)** — **COMPLETED & APPROVED**.
+- **Step 8: Simulate CBR Data Traffic, Geographic Routing & Overhearing** — **COMPLETED & APPROVED**.
+- **Step 9: Forwarding Ratio Calibration & Black-Hole Heuristic** — **COMPLETED & APPROVED** (D9.2 adopted $W_f = 30.0\text{ s}$).
+- **Step 10: Log the Dataset** — **COMPLETED & APPROVED** (60-run Campaign A and 30-run Campaign B, 90 total runs, 0 NaN, full schema compliance).
+- **Step 11: Split, Clean, and Normalise Features** — **COMPLETED & APPROVED** (D11.1 adopted scaling `vdf_q` and `fw_n_obs`, 0 group leakage across train/val/test).
+- **Step 12: Train Dual-Head CNN-LSTM Detector & Post-Processing Analysis** — **COMPLETED** (40,930 trainable params, thresholds $\tau_S=0.3301, \tau_B=0.4237$, Finding F12.1 sub-epoch curve, Sensitivity S12.1 identity blacklisting rules analysis).
 
 ---
 
@@ -77,78 +81,41 @@
 | Issue: Cell-edge radio packet loss | D1.8 | **RESOLVED** | Resolved by unicast ACKs/retries (D4.1) and in-range window filtering (D4.2). |
 | Hardware Benchmark Calibration | D2.1 | ADOPTED | Host laptop class H benchmark $t_{ref} = 7.2635\ \mu\text{s}$, fleet mix ratios verified. |
 | Vehicle Identities & Threat Model | D3.1 – D3.2 | ADOPTED | Pre-run route vehicle attacker sampling, opaque pseudonym hashes. |
-| Deduplication Note for Step 10 | D3.3 | ADOPTED | Pipeline must merge multi-RSU duplicate receptions per `(identity, seq_num)`. |
+| Deduplication Note for Step 10 | D3.3 | ADOPTED | Pipeline merges multi-RSU duplicate receptions per `(identity, seq_num)`. |
 | VDF Mechanics & Contention | D4.1 – D4.9 | ADOPTED | AC_BE unicast with 15 retries, staggered RSU broadcasts, difficulty scale x10 ($T \in [5000, 30000]$), small displacement floor $d_{min}=1.0$ m (D4.9). |
 | Issue: Cell-edge no_response scoring | D4.10 | **RESOLVED** | Resolved by active adoption of Rule R2 (D6.2). |
 | Calibration Protocol & Robust OLS | D5.1 – D5.4 | ADOPTED | 6-puzzle unicast calibration, `busy_calibrating` flag (D5.2), beacon deferral removed (D5.3), robust OLS with $3 \times \text{MAD}$ outlier rejection (D5.4). |
 | Step 6 VDF Scoring & Constants | D6.1 – D6.2 | ADOPTED | Clean-run MAD scale $\sigma_{fleet} = 0.1300$, $\delta_{fleet} = 0.2600$, active Rule R2 adoption. |
 | Step 7 Layer-1 Heuristics & Weights | D7.1 – D7.4 | ADOPTED | Deduplication (D7.1), realistic Sybil walk $\sigma_{step}=1.0\text{ m}$ (D7.2), dynamic shares weighting with $\tau=0.25$, sequence-normalized temporal score, sliding 60 s history window, VDF persistence window $n=3$ (D7.3), detection delay from first beacon & gate report saved file rule (D7.4). |
-| Round Correction | D7.5 | **TESTED & REJECTED** | Common-mode delay correction tested and rejected. Sybils dominate round medians in dense rounds, pulling up $Te'$ and misflagging genuine vehicles as too fast. On Mix-2, class heterogeneity breaks FIX (Class H flag rate jumps to 29.45%). Kept as an inactive option in code; `vdf.round_correction: false` (default off). Step 6 ROC-AUC values with round correction off are the valid ones. |
-| History Independent Scoring | D7.6 | **TESTED** | $h_i$ counting only independent beacons with $SS_{nohist, i} \ge T_{ss}$. Tested and evaluated (`layer1.history_independent_only: false`, default off). |
-| Research Findings | F6.1 – F7.6 | RECORDED | Tight tolerance dynamics (F6.1), clean vs attack delay (F6.2), Mix-0 contention bursts (F6.3), Mix-2 Class H persistence loop (F7.1), $T_{ss}$ 0.20 floor active throughout (F7.2), Sybil spatial score and speed noise confirmation (F7.3), Mix-0 genuine flag rate gap (F7.4, OPEN ISSUE), Byzantine Sybil round inflation and fleet heterogeneity failure under FIX (F7.5), Reconciliation of Sybil $\kappa=1.0$ metrics (F7.6). |
-
-### Open Issues for After the Pause:
-- **Issue 1: Mix-0 Genuine Beacon Flag Rate Gap (Finding F7.4):**
-  - On Mix-0 (`s01_n150_r20_m0_aMIX_pMIX`, 35,584 genuine beacons, `results/step07_f74b_recheck.json`): genuine flag rate under CAL is **22.19%** vs FIX **12.34%** (gap = **+9.84 points**, exceeding the 1.0 point threshold). Mean $|ss\text{ diff}|$ for genuine identities is **0.0727** (median = 0.0086, p95 = 0.4057).
-  - *Cause:* In a fleet with 100% fast Class H vehicles, simultaneous puzzle answers cause persistent multi-round MAC contention bursts (up to ~135 ms). CAL's tight individual tolerance ($\delta_v \approx 0.13$) flags these contention delays, while FIX's broad fleet tolerance ($\delta_{FIX} \approx 0.26$) absorbs them.
-  - Round correction (D7.5) was tested and rejected due to Sybil Byzantine median inflation. History-independent filtering (D7.6) was tested, reducing CAL to 20.16% but failing the 2% target because VDF spikes directly exceed $T_{ss}$.
-  - F7.4 remains an **Open Issue** for future research. In the interim, both `vdf.round_correction` and `layer1.history_independent_only` remain `false` (default off).
+| Step 8 Geographic Routing & LQ | D8.1 – D8.6 | ADOPTED | Time-window LQ (D8.6) over sliding $W=10\text{ s}$ window. |
+| Step 9 Forwarding Calibration & Window | D9.1 – D9.2 | ADOPTED | Calibrated isotonic $FR_{exp}(LQ)$ curve (D9.1), forwarding window $W_f = 30.0\text{ s}$ default (D9.2). |
+| Step 10 Dataset Pipeline | D10.1 – D10.2 | ADOPTED | 76-column dataset schema, fog deduplication (D10.1), warm-up flag exclusion in windowing (D10.2). |
+| Step 11 Normalisation Scaling | D11.1 | ADOPTED | Standardise non-bounded score features `vdf_q` and `fw_n_obs` on training windows only. |
+| Step 12 Training & Sub-Epoch Saturation | F12.1 | RECORDED | Model saturates at Epoch 1 due to dense window stride; sub-epoch curve generated in `results/step12_subepoch_curve.*`. |
+| Step 12 Blacklist Sensitivity Comparison | S12.1 | RECORDED (NO DECISION YET) | Offline comparison of Guide D8, consecutive alarm $m \in \{2, 3, 5\}$, and trust threshold $\theta^* = 0.2450$ in `results/step12_blacklist_rules.csv`. |
 
 ---
 
-## 3. Known Follow-Ups for Upcoming Steps
+## 3. Step 12 Key Metrics Summary
 
-### Step 8 (Black Hole Attacker & CBR Data Traffic):
-1. Implementation of CBR communications between vehicle pairs across RSU hops.
-2. Greedy geographic routing, packet dropping (black-hole / gray-hole), and passive 1-hop overhearing in OMNeT++/Veins.
-3. Puzzle distribution on communication requests (deferred from Step 4 per D4.4).
-4. Prerequisite: Step 7 gate approved by user. Resume execution after 16 November 2026. Do NOT start Step 8 before resuming.
-
-### Step 10 (Dataset Construction & Feature Engineering):
-1. **Multi-RSU Deduplication (Decision D3.3):** Beacons logged at multiple RSUs must be merged by `(identity_id, seq_num)` from the fog view before calculating rolling window features (`beacon_interval`, `neighbor_count`).
-2. **Profile & VDF Joining:** Merge latest profile $err_v, a_v, r_v$ and latest VDF puzzle score within 10 s; mark missing or dropped (`busy_calibrating = 1`) events with $vdf\_missing = 1$ and $vdf\_score = 0$.
-
-### Step 14 (Evaluation E6 - Class Cheating):
-1. **Class-Cheating Test E6 (Finding F6.1):** CLS relies on self-declared hardware class; E6 tests cheating attackers claiming slow class M/L on fast H hardware, where CAL will outperform CLS.
-2. **Sybil Detection Delay (Decision D7.4):** Sybil detection delay must be measured strictly from the identity's first beacon timestamp (`t_first_beacon`), not from its first evaluated beacon.
-
-### Gate Reporting Rule (Decision D7.4):
-- For all future gate reports, every number in a report must come from a saved results file (e.g., `results/stepNN_*.json` or `.csv`) produced by an executable script. List the file names in the report. Do not retype numbers by hand.
+- **Model Architecture:** Exactly 40,930 trainable parameters, 128 non-trainable parameters (41,058 total).
+- **Validation Tuning ($F_{1.5}$):** $\tau_S = 0.3301$ (Sybil $F_{1.5} = 0.9158$), $\tau_B = 0.4237$ (Black-Hole $F_{1.5} = 0.7935$).
+- **Test Set Window PR-AUC (Seeds 8–10, 1,029,910 windows):**
+  - Standalone Natural: Sybil PR-AUC = 0.9702, Black-Hole PR-AUC = 0.8407 (Mean: 0.9055)
+  - Balanced Test: Standalone Mean PR-AUC = 0.9022; Pipeline Mean PR-AUC = 0.9018
+- **Device Class Genuine FPR Equity (Equation E43):**
+  - Class H = 4.78%, Class M = 4.96%, Class L = 4.73% (within $\le 5\%$ target and equitable).
+- **Identity-Level Blacklisting Comparison (Sensitivity S12.1):**
+  - Guide Rule D8 ($m=1$): Test TPR = 83.60%, Test FPR = 28.36%, Precision = 66.85%, $F_{1.5} = 0.7762$, MedDelay = 21.06 s.
+  - Consecutive $m=3$: Test TPR = 80.61%, Test FPR = 23.06%, Precision = 70.51%, $F_{1.5} = 0.7721$, MedDelay = 25.02 s.
+  - Trust $< 0.2450$: Test TPR = 75.99%, Test FPR = 6.25%, Precision = 89.26%, $F_{1.5} = 0.7963$, MedDelay = 26.13 s.
 
 ---
 
-## 4. Commands to Re-run Latest Verified Runs
+## 4. Exact Next Step
 
-All commands assume a PowerShell prompt at repository root `d:\VANET_Journal`:
-
-```powershell
-# 1. Activate environment
-. tools\env.ps1
-
-# 2. Run clean calibration baseline (Mix-0, rho=0, N=150)
-python scripts\run_simulation.py --seed 1 --N 150 --rho 0.00 --mix 0 --scenario aS0 --p-drop p000
-
-# 3. Run verified attack scenarios (Mix-0, Mix-1, Mix-2)
-python scripts\run_simulation.py --seed 1 --N 150 --rho 0.20 --mix 0 --scenario aMIX --p-drop pMIX
-python scripts\run_simulation.py --seed 1 --N 150 --rho 0.20 --mix 1 --scenario aMIX --p-drop pMIX
-python scripts\run_simulation.py --seed 1 --N 150 --rho 0.20 --mix 2 --scenario aMIX --p-drop pMIX
-
-# 4. Evaluate Step 6 VDF scores under Rule R2 and Rule G
-python scripts\run_step06_evaluation.py
-
-# 5. Evaluate Step 7 Layer-1 scores and generate baseline
-python scripts\run_step07_evaluation.py
-
-# 6. Run full test suite
-pytest
-```
-
----
-
-## 5. Exact Next Step
-
-**Step 8: Simulate data packets, geographic routing, packet dropping, and overhearing.**
-- Reference: Guide Step 8 and Section 5A.4.
-- Scope: Implement greedy forwarding, black-hole / gray-hole dropping, and passive overhearing in OMNeT++/Veins.
-- Prerequisite: Step 7 gate approved by user. Resume execution after 16 November 2026. Do NOT start before resuming.
+**Step 13: Comparative Evaluation Against Baselines (B1-B5).**
+- Prerequisite: Step 12 gate approved by user.
+- Scope: Evaluate against Guide baselines B1 (static threshold), B2 (Layer 1 alone), B3 (SVM), B4 (Random Forest), B5 (MLP).
+- **STOP at Step 12 gate. Do NOT start Step 13 without user instruction.**
 
