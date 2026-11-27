@@ -34,6 +34,8 @@ data/*
 !data/data_dictionary.csv
 !data/manifest.csv
 !data/baseline_seed01.csv
+!data/split_manifest.csv
+!data/class_weights.json
 
 # Trained machine learning and RL models
 models/

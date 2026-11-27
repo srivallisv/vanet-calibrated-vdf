@@ -1,6 +1,20 @@
 # Project Resume Guide: VANET Journal (C1/C2)
 
-> **Update 2026-11-27 (Campaigns A & B Completed; Step 10 Approved for Campaign; Step 11 Next):**
+> **Update 2026-11-27 (Step 11 Completed; Waiting at Step 11 Gate; Do NOT Start Step 12):**
+> - **Step 11 COMPLETED (2026-11-27):**
+>   - Implemented memory-mapped streaming window extraction pipeline (`src/step11_windows.py`, `scripts/run_step11_windows.py`, `tests/test_step11_windows.py`).
+>   - Scope: Campaign A (60 runs: seeds 1–10 $\times$ 6 densities $N \in \{50, 100, 150, 200, 250, 300\}$, Mix-1, $\rho = 0.20$, mixed attackers S1–S3). Campaign B (30 runs) and 7 earlier reference runs excluded (reserved for Experiment E1).
+>   - Partition: Grouped by `(seed, phys_id)`. Seeds 1–7 = train + validation (5,178 train groups, 916 val groups held out, 15.0% stratified by scenario S0–S3). Seeds 8–10 = test (2,565 groups, untouched until final evaluation). Zero group or pseudonym overlap across splits.
+>   - Windows: $W = 7$ consecutive beacons per identity, stride 1, never crossing identity or run boundaries; rows with `warmup_flag == 1` excluded (Decision D10.2). Array shapes:
+>     - Train: $2,167,800 \times 7 \times 29$ (`data/train.npz`, 1.7 GB)
+>     - Val: $359,869 \times 7 \times 29$ (`data/val.npz`, 285 MB)
+>     - Test (Natural): $1,138,086 \times 7 \times 29$ (`data/test.npz`, 898 MB)
+>     - Test (Balanced 50/50 Sybil): $813,624 \times 7 \times 29$ (`data/test_balanced.npz`, 642 MB)
+>   - Scaling & Weights: `StandardScaler` fitted strictly on 13 raw features over training windows only (`data/scaler.pkl`). Features 14–29 unscaled in native ranges. Class weights E35 from training set: $\omega_S = 1.7689$, $\omega_B = 2.6112$ (`data/class_weights.json`).
+>   - Audit: `data/split_manifest.csv` cataloged all 97 runs; `docs/leakage_report.md` documents all 5 checklist verification items. All 98 pytest tests passing.
+> - **Next step: Step 12** (Train and tune dual-head CNN-LSTM — do NOT start until user explicitly approves and directs).
+
+> **Update 2026-11-27 (Campaigns A & B Completed; Step 10 Approved for Campaign):**
 > - **Campaigns A and B Completed & Verified (2026-11-27):**
 >   - 90/90 simulation runs executed successfully (`jobs/03_campaign_AB.cmd`, unbuffered logging to `jobs/03_campaign_AB.log`, status `DONE`).
 >   - Campaign A: 60 runs (seeds 1–10 outer, $N \in \{50, 100, 150, 200, 250, 300\}$ inner, Mix-1, $\rho = 0.20$, mixed attackers S1–S3, $p \in \{0.3, 0.5, 0.7, 1.0\}$). Total rows = 4,057,746.

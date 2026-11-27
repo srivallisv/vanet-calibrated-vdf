@@ -1,0 +1,23 @@
+{
+  "n_train_windows": 2167800,
+  "cap": 10.0,
+  "sybil": {
+    "pos": 782922,
+    "neg": 1384878,
+    "pos_ratio": 0.36116,
+    "ratio_neg_to_pos": 1.7689,
+    "omega_S": 1.7689
+  },
+  "black_hole": {
+    "pos": 600297,
+    "neg": 1567503,
+    "pos_ratio": 0.276915,
+    "ratio_neg_to_pos": 2.6112,
+    "omega_B": 2.6112
+  },
+  "malicious_any": {
+    "pos": 869476,
+    "neg": 1298324,
+    "pos_ratio": 0.401087
+  }
+}
