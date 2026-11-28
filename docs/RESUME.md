@@ -119,20 +119,21 @@
 
 ## 3. Step 14 Part B Key Metrics Summary
 
-- **External Baselines Comparison (Campaign A Held-Out Test Set: Seeds 8–10, 18 runs, 16,047 identities):**
-  - **Proposed (CNN-LSTM + D12.1 Rule):** Identity F1 = **0.8685** ($0.8684 \pm 0.0052$, 95% CI: $[0.8554, 0.8814]$), Precision = **87.47%**, TPR = **86.24%**, FPR = **8.46%**, Median Delay = **3.98 s**.
-  - **GBDT (29 Features):** Identity F1 = **0.8608** ($0.8606 \pm 0.0078$, 95% CI: $[0.8413, 0.8799]$), Precision = 85.67%, TPR = 86.49%, FPR = 9.91% (Wilcoxon $p = 0.003365$).
-  - **VeMisNet Bi-LSTM (Youness et al. 2025):** Identity F1 = **0.7043** ($0.7045 \pm 0.0093$, 95% CI: $[0.6814, 0.7275]$), Precision = 76.04%, TPR = 65.59%, FPR = 14.16% (Wilcoxon $p = 8.0 \times 10^{-6}$).
-  - **PoW + Trajectory Clustering (Baza et al. / Khan et al.):** Identity F1 = **0.6284**, Precision = 98.56%, TPR = 46.12%, FPR = 0.46% (Wilcoxon $p = 8.0 \times 10^{-6}$).
-  - **Voiceprint RSSI-DTW (Yao et al. 2018):** Identity F1 = **0.5715**, Precision = 40.73%, TPR = 95.77%, FPR = 95.48% (Wilcoxon $p = 8.0 \times 10^{-6}$).
-  - **Classic Watchdog (Marti et al. 2000):** Identity F1 = **0.5639**, Precision = 46.69%, TPR = 71.17%, FPR = 55.66% (Wilcoxon $p = 8.0 \times 10^{-6}$).
-  - **Classical ML (Forwarding Only, Canh & HoangVan 2024):** Identity F1 = **0.5224**, Precision = 62.49%, TPR = 44.88%, FPR = 18.45% (Wilcoxon $p = 8.0 \times 10^{-6}$).
+- **External Baselines Evaluation on Held-Out Test Set (Seeds 8–10, 18 runs, 16,047 identities):**
+  - **Proposed CNN-LSTM (Shared Evaluator, D12.1 $\theta=0.2450$):** Identity F1 = **0.8209** ($0.8207 \pm 0.0067$, 95% CI: $[0.8041, 0.8373]$, run F1 mean $0.8238 \pm 0.0246$), Precision = **89.26%**, TPR = **75.99%**, FPR = **6.25%**, Median delay = **26.13 s** (p90 62.25 s). Exactly reproduces Step 12 numbers.
+  - **GBDT on 29 flat features ($\theta^* = 0.1786$):** Identity F1 = **0.8215**, Precision = 92.04%, TPR = 74.18%, FPR = 4.39%, run F1 mean = 0.8230 (Wilcoxon $p = 0.6397$, tie on flat features; CNN-LSTM achieves faster median delay of 26.13 s vs 27.95 s and higher recall 75.99% vs 74.18%).
+  - **VeMisNet Bi-LSTM ($\tau_S=0.3268, \tau_B=0.4159, \theta^* = 0.4908$):** Identity F1 = **0.6978**, Precision = 65.91%, TPR = 74.13%, FPR = 26.23%, run F1 mean = 0.7117 (Wilcoxon $p = 7.63 \times 10^{-6}$).
+  - **PoW + Trajectory Clustering ($\theta^* = 0.9500$):** Identity F1 = **0.6575**, Precision = 63.69%, TPR = 67.95%, FPR = 26.50%, run F1 mean = 0.6702 (Wilcoxon $p = 7.63 \times 10^{-6}$).
+  - **Classic Watchdog Fixed $\tau=0.50$ ($\theta^* = 0.4908$):** Identity F1 = **0.6257**, Precision = 50.58%, TPR = 82.02%, FPR = 54.82%, run F1 mean = 0.6445 (Wilcoxon $p = 7.63 \times 10^{-6}$).
+  - **Classic Watchdog Val-Tuned $\tau^*=0.7425$ ($\theta^* = 0.7112$):** Identity F1 = **0.5921**, Precision = 47.86%, TPR = 77.62%, FPR = 57.83%, run F1 mean = 0.6030 (Wilcoxon $p = 7.63 \times 10^{-6}$).
+  - **Classical ML (Forwarding Only, Canh & HoangVan, $\tau_B=0.3763, \theta^* = 0.8765$):** Identity F1 = **0.6326**, Precision = 50.16%, TPR = 85.64%, FPR = 58.21%, run F1 mean = 0.6511 (Wilcoxon $p = 7.63 \times 10^{-6}$).
+  - **Voiceprint RSSI-DTW (Per-RSU pairs, $\tau_{\text{dtw}} = 2.8246, \theta^* = 0.1786$):** Identity F1 = **0.5597**, Precision = 56.73%, TPR = 55.23%, FPR = 28.82%, run F1 mean = 0.5719 (Wilcoxon $p = 7.63 \times 10^{-6}$). On 72,684 evaluated validation pairs: Pair TPR = 75.25%, Pair FPR = 30.39%, Pair Precision = 6.74%, Pair F1 = 0.1237.
 - **Hardware Normalization (Experiment E1, Campaign B: 30 runs, 3 mixes x 10 seeds):**
-  - **Mix-0 (All Class H):** All methods agree (FIX 0.0034, CLS 0.0034, CAL 0.0049, ORC 0.0028 FPR; fairness gap = 0.0000).
-  - **Mix-1 (30% H, 40% M, 30% L):** FIX incurs 92.73% FPR on Class L and 71.60% on Class M (fairness gap = 92.73%). CAL reduces fairness gap to **0.19%** (matching Oracle ORC 0.05%), with F1 = 0.6146.
-  - **Mix-2 (20% H, 30% M, 50% L):** FIX incurs 92.95% FPR on Class L (fairness gap = 92.95%). CAL reduces fairness gap to **0.09%** (matching Oracle ORC 0.00%), with F1 = 0.7392.
-- **Declared-Class Cheating Analysis (Experiment E6, 10 seeds):**
-  - CLS detection under 0%, 50%, and 100% attackers declaring Class L: Sybil TPR shifts from 84.74% to 88.25% and 92.14% while genuine FPR remains high (55.98%), demonstrating certificate spoofing sensitivity.
+  - **Mix-0 (All Class H, 4 cores):** Attacker $\kappa = \max(1, k/4) = 1.0$ for $k \le 4$, so no compute queuing occurs; raw VDF detects only $k=5$ attackers (3.62% TPR). Compute-constrained Sybil TPR ($\kappa \ge 1.5$) is 0.0% by construction.
+  - **Mix-1 (30% H, 40% M, 30% L):** FIX incurs 92.73% FPR on Class L. CAL reduces fairness gap to **0.19%** (matching Oracle ORC 0.05%), with Class L FPR = 0.00%. For compute-constrained attackers ($\kappa \ge 1.5$), CAL catches **72.71%** TPR.
+  - **Mix-2 (20% H, 30% M, 50% L):** FIX incurs 92.95% FPR on Class L. CAL reduces fairness gap to **0.09%** (matching Oracle ORC 0.00%), with Class L FPR = 0.00%. For compute-constrained attackers ($\kappa \ge 1.5$), CAL catches **80.18%** TPR.
+- **Declared-Class Cheating Analysis (Experiment E6, 10 seeds, calibrated constants & identity aggregation):**
+  - CLS detection under 0%, 50%, and 100% attackers declaring Class L: Sybil TPR drops monotonically from **49.14%** ($0\%$) $\to$ **45.22%** ($50\%$) $\to$ **43.54%** ($100\%$), while genuine FPR remains invariant at **0.08%**. Confirms that claiming slower Class L quadruples expected latency $T_e$, widening acceptance tolerance and letting queuing delay escape.
 - **Campaigns E, F, G Implementation (Branch `step14-efg` in `D:\VANET_Journal_EFG`):**
   - All features implemented, FogNode C++ rebuilt, unit tests passing (4/4 EFG, 99 overall), committed on branch `step14-efg` (commit `3a76668`). Runner `scripts/run_campaign_EFG.py` and job script `jobs/05_campaign_EFG.cmd` (50 runs) prepared.
 
@@ -140,8 +141,8 @@
 
 ## 4. Current Status & Next Step
 
-- **Task 1 (Campaigns E, F, G in worktree `step14-efg`): COMPLETED.**
-- **Task 2 (External Baselines & Experiments E1/E6): COMPLETED.**
+- **Task 1 (Campaigns E, F, G in worktree `step14-efg`): COMPLETED & COMMITTED.**
+- **Task 2 (Reconciled External Baselines & Experiments E1/E6): COMPLETED.**
 - **Job 04 (Campaigns C + D): Ready for user to restart `jobs/04_campaign_CDEFG.cmd` (line ending test fix verified).**
 - **Job 05 (Campaigns E, F, G): Ready to run in worktree after Job 04 completes.**
 

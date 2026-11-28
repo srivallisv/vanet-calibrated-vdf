@@ -133,7 +133,7 @@ def test_step14_artifacts_exist_and_valid():
         assert "method" in df_b.columns
         assert "ident_f1" in df_b.columns
         assert "ident_fpr" in df_b.columns
-        assert "seed_ident_f1_ci95_low" in df_b.columns
+        assert "seed_f1_ci95_low" in df_b.columns or "seed_ident_f1_ci95_low" in df_b.columns
 
     # 2. Statistical testing table
     stats_csv = RESULTS_DIR / "step14_statistical_tests.csv"
