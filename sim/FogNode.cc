@@ -65,6 +65,8 @@ void FogNode::initialize()
     driftLimit = par("driftLimit").doubleValue();
     ditherEnabled = hasPar("ditherEnabled") ? par("ditherEnabled").boolValue() : true;
     ditherRange = hasPar("ditherRange") ? par("ditherRange").doubleValue() : 0.20;
+    mCal = hasPar("mCal") ? par("mCal").intValue() : 6;
+    sigmaFleet = hasPar("sigmaFleet") ? par("sigmaFleet").doubleValue() : 0.086202;
 
     // Extract runId from logDir (e.g., "logs/s01_n150_r20_m1_aMIX_pMIX" -> "s01_n150_r20_m1_aMIX_pMIX")
     runId = logDir;
@@ -559,7 +561,16 @@ void FogNode::startCalibrationSession(const std::string& physId, int attempt, bo
     sess.attempt = attempt;
     sess.isRecalibration = isRecalib;
     sess.currentPuzzleIndex = 0;
-    sess.T_cal_values = {1000, 1000, 2000, 2000, 4000, 4000};
+    if (mCal == 2) {
+        sess.T_cal_values = {1000, 4000};
+    } else if (mCal == 4) {
+        sess.T_cal_values = {1000, 4000, 2000, 2000};
+    } else if (mCal == 10) {
+        sess.T_cal_values = {1000, 2000, 4000, 1000, 2000, 4000, 1000, 2000, 4000, 2000};
+    } else {
+        // Default mCal == 6
+        sess.T_cal_values = {1000, 1000, 2000, 2000, 4000, 4000};
+    }
     sess.timeoutTimer = nullptr;
     sess.servingRsu = ci.lastRsu;
     sess.vehicleMacAddress = ci.macAddress;
@@ -647,18 +658,18 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
     double err_v = 0.0;
     int profile_drift = 0;
 
-    if (allAnswersReceived && sess.Ta_received.size() == 6) {
-        // Equation E8:
+    if (allAnswersReceived && sess.Ta_received.size() == sess.T_cal_values.size()) {
+        size_t mCount = sess.Ta_received.size();
         double sumT = 0.0, sumTa = 0.0;
-        for (size_t i = 0; i < 6; ++i) {
+        for (size_t i = 0; i < mCount; ++i) {
             sumT += sess.T_received[i];
             sumTa += sess.Ta_received[i];
         }
-        double meanT = sumT / 6.0;
-        double meanTa = sumTa / 6.0;
+        double meanT = sumT / static_cast<double>(mCount);
+        double meanTa = sumTa / static_cast<double>(mCount);
 
         double num = 0.0, den = 0.0;
-        for (size_t i = 0; i < 6; ++i) {
+        for (size_t i = 0; i < mCount; ++i) {
             double dt = sess.T_received[i] - meanT;
             double dta = sess.Ta_received[i] - meanTa;
             num += dt * dta;
@@ -669,81 +680,98 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
             a_v = num / den;
             r_v = meanTa - a_v * meanT;
 
-            // Robust calibration fit (Item 2): remove points with residual > 3 x MAD
-            std::vector<double> resids(6);
-            std::vector<double> sortedResids(6);
-            for (size_t i = 0; i < 6; ++i) {
-                resids[i] = sess.Ta_received[i] - (a_v * sess.T_received[i] + r_v);
-                sortedResids[i] = resids[i];
-            }
-            std::sort(sortedResids.begin(), sortedResids.end());
-            double medResid = 0.5 * (sortedResids[2] + sortedResids[3]);
+            std::vector<int> keptT = sess.T_received;
+            std::vector<double> keptTa = sess.Ta_received;
 
-            std::vector<double> absDev(6);
-            for (size_t i = 0; i < 6; ++i) {
-                absDev[i] = std::abs(resids[i] - medResid);
-            }
-            std::sort(absDev.begin(), absDev.end());
-            double mad = 0.5 * (absDev[2] + absDev[3]);
-            double thresh = std::max(0.005, 3.0 * mad);
+            // Robust calibration fit (Item 2): remove points with residual > 3 x MAD (only if mCount >= 4)
+            if (mCount >= 4) {
+                std::vector<double> resids(mCount);
+                std::vector<double> sortedResids(mCount);
+                for (size_t i = 0; i < mCount; ++i) {
+                    resids[i] = sess.Ta_received[i] - (a_v * sess.T_received[i] + r_v);
+                    sortedResids[i] = resids[i];
+                }
+                std::sort(sortedResids.begin(), sortedResids.end());
+                double medResid = (mCount % 2 == 1)
+                    ? sortedResids[mCount / 2]
+                    : 0.5 * (sortedResids[mCount / 2 - 1] + sortedResids[mCount / 2]);
 
-            std::vector<int> keptT;
-            std::vector<double> keptTa;
-            for (size_t i = 0; i < 6; ++i) {
-                if (std::abs(resids[i] - medResid) <= thresh) {
-                    keptT.push_back(sess.T_received[i]);
-                    keptTa.push_back(sess.Ta_received[i]);
+                std::vector<double> absDev(mCount);
+                for (size_t i = 0; i < mCount; ++i) {
+                    absDev[i] = std::abs(resids[i] - medResid);
+                }
+                std::sort(absDev.begin(), absDev.end());
+                double mad = (mCount % 2 == 1)
+                    ? absDev[mCount / 2]
+                    : 0.5 * (absDev[mCount / 2 - 1] + absDev[mCount / 2]);
+                double thresh = std::max(0.005, 3.0 * mad);
+
+                std::vector<int> filterT;
+                std::vector<double> filterTa;
+                for (size_t i = 0; i < mCount; ++i) {
+                    if (std::abs(resids[i] - medResid) <= thresh) {
+                        filterT.push_back(sess.T_received[i]);
+                        filterTa.push_back(sess.Ta_received[i]);
+                    }
+                }
+
+                // Minimum points required after outlier rejection
+                size_t minReq = (mCount >= 6) ? 4 : (mCount - 1);
+                if (filterT.size() >= minReq && filterT.size() < mCount) {
+                    double kSumT = 0.0, kSumTa = 0.0;
+                    for (size_t i = 0; i < filterT.size(); ++i) {
+                        kSumT += filterT[i];
+                        kSumTa += filterTa[i];
+                    }
+                    double kMeanT = kSumT / filterT.size();
+                    double kMeanTa = kSumTa / filterT.size();
+                    double kNum = 0.0, kDen = 0.0;
+                    for (size_t i = 0; i < filterT.size(); ++i) {
+                        double dt = filterT[i] - kMeanT;
+                        double dta = filterTa[i] - kMeanTa;
+                        kNum += dt * dta;
+                        kDen += dt * dt;
+                    }
+                    if (kDen > 0.0) {
+                        a_v = kNum / kDen;
+                        r_v = kMeanTa - a_v * kMeanT;
+                        keptT = filterT;
+                        keptTa = filterTa;
+                    }
                 }
             }
 
-            if (keptT.size() >= 4 && keptT.size() < 6) {
-                // Re-fit OLS on uncontaminated kept points
-                double kSumT = 0.0, kSumTa = 0.0;
-                for (size_t i = 0; i < keptT.size(); ++i) {
-                    kSumT += keptT[i];
-                    kSumTa += keptTa[i];
-                }
-                double kMeanT = kSumT / keptT.size();
-                double kMeanTa = kSumTa / keptT.size();
-                double kNum = 0.0, kDen = 0.0;
-                for (size_t i = 0; i < keptT.size(); ++i) {
-                    double dt = keptT[i] - kMeanT;
-                    double dta = keptTa[i] - kMeanTa;
-                    kNum += dt * dta;
-                    kDen += dt * dt;
-                }
-                if (kDen > 0.0) {
-                    a_v = kNum / kDen;
-                    r_v = kMeanTa - a_v * kMeanT;
-                }
-            }
-
-            size_t nPts = (keptT.size() >= 4) ? keptT.size() : 6;
-            const auto& finalT = (keptT.size() >= 4) ? keptT : sess.T_received;
-            const auto& finalTa = (keptT.size() >= 4) ? keptTa : sess.Ta_received;
-
+            size_t nPts = keptT.size();
             double ssResid = 0.0;
             double ssRelResid = 0.0;
             double finalMeanTa = 0.0;
             for (size_t i = 0; i < nPts; ++i) {
-                double pred = a_v * finalT[i] + r_v;
-                double e = finalTa[i] - pred;
+                double pred = a_v * keptT[i] + r_v;
+                double e = keptTa[i] - pred;
                 ssResid += e * e;
                 double rel_e = e / (pred + 1e-9);
                 ssRelResid += rel_e * rel_e;
-                finalMeanTa += finalTa[i];
+                finalMeanTa += keptTa[i];
             }
             finalMeanTa /= nPts;
-            double dof = static_cast<double>(nPts - 2);
 
-            sigma_v = std::sqrt(ssResid / dof);
-            sigma_rel = std::sqrt(ssRelResid / dof);
+            if (nPts <= 2) {
+                // When m_cal == 2 (or nPts <= 2), dof = nPts - 2 = 0.
+                // Per D14.2: use the fleet sigma (sigmaFleet) for this case.
+                sigma_v = sigmaFleet;
+                sigma_rel = sigmaFleet / (finalMeanTa + 1e-9);
+            } else {
+                double dof = static_cast<double>(nPts - 2);
+                sigma_v = std::sqrt(ssResid / dof);
+                sigma_rel = std::sqrt(ssRelResid / dof);
+            }
 
             // Safety rules: clip r_v to [0.0, 0.5 s]
             r_v = std::max(0.0, std::min(0.5, r_v));
 
-            // Valid fit: positive slope, residual spread < 0.5 meanTa, relative residual < 0.25, at least 4 points
-            if (a_v > 0.0 && sigma_v < 0.5 * finalMeanTa && sigma_rel < 0.25 && keptT.size() >= 4) {
+            // Valid fit: positive slope, residual spread < 0.5 meanTa, relative residual < 0.25, at least min valid points
+            size_t minValidPts = (mCount >= 6) ? 4 : mCount;
+            if (a_v > 0.0 && sigma_v < 0.5 * finalMeanTa && sigma_rel < 0.25 && keptT.size() >= minValidPts) {
                 validFit = true;
             }
         }

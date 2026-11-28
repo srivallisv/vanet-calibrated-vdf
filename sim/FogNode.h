@@ -132,6 +132,8 @@ protected:
     double driftLimit;
     bool ditherEnabled;
     double ditherRange;
+    int mCal;
+    double sigmaFleet;
 
     int nextPuzzleId;
     cMessage* rsuPuzzleTimers[3];

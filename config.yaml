@@ -73,6 +73,9 @@ attackers:
   - 0.7
   - 1.0
   p_default: 1.0
+  sandbag_factors:
+  - 1.5
+  - 2.0
   sybil_pos_offset: 30.0
   sybil_speed_noise: 2.0
   sybil_beacon_delay_step: 0.2
@@ -106,6 +109,11 @@ devices:
       L: 50
   sigma_dev: 0.1
   sigma_L: 0.08
+  sigma_L_values:
+  - 0.05
+  - 0.08
+  - 0.12
+  - 0.20
   modulus_bits: 2048
   t_ref: 7.2635e-06
   t_ref_is_provisional: false
@@ -135,6 +143,11 @@ calibration:
   - 4000
   repeats: 2
   m_cal: 6
+  m_cal_values:
+  - 2
+  - 4
+  - 6
+  - 10
   recalibration_period: 300.0
   ewma_weight_gamma_p: 0.3
   drift_limit: 0.5

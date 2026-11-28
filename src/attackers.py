@@ -53,6 +53,7 @@ def create_attackers_roster(
     mix: str = "Mix-1",
     seed: int = 1,
     sigma_dev: float = 0.10,
+    sandbag_factor: float = 1.0,
 ) -> pd.DataFrame:
     """Create the full physical vehicle, pseudonym identity, and attacker roster for a simulation run.
 
@@ -122,6 +123,7 @@ def create_attackers_roster(
             y_sybil = 1 if k >= 2 else 0
             y_bh = 1 if p > 0.0 else 0
             y_mal = max(y_sybil, y_bh)
+            sb = float(sandbag_factor) if (scen == "S1" or scenario_mode == "S1") else 1.0
         else:
             # Genuine vehicle (S0)
             scen = "S0"
@@ -130,6 +132,7 @@ def create_attackers_roster(
             y_sybil = 0
             y_bh = 0
             y_mal = 0
+            sb = 1.0
 
         # Generate k opaque pseudonyms
         identities = [get_unique_pseudonym() for _ in range(k)]
@@ -146,6 +149,7 @@ def create_attackers_roster(
             "y_sybil": y_sybil,
             "y_bh": y_bh,
             "y_mal": y_mal,
+            "sandbag_factor": round(sb, 2),
         })
 
     return pd.DataFrame(records)
@@ -169,6 +173,7 @@ def save_attackers_json(df: pd.DataFrame, output_path: Path) -> None:
             "scenario": str(row["scenario"]),
             "p": float(row["p"]),
             "identities": str(row["identity_ids"]).split(";"),
+            "sandbag_factor": float(row.get("sandbag_factor", 1.0)),
         }
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(lookup, f, indent=2)

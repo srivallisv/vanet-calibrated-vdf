@@ -13,6 +13,8 @@ simple FogNode
         double driftLimit = default(0.5);
         bool ditherEnabled = default(true);
         double ditherRange = default(0.20);
+        int mCal = default(6);
+        double sigmaFleet = default(0.086202);
         @class(FogNode);
         @display("i=device/server");
     gates:

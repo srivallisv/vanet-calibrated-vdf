@@ -57,6 +57,9 @@ def run_sim(
     scenario: str = "mixed",
     mix: str = "Mix-1",
     p: float = 1.0,
+    sigma_l: float = None,
+    m_cal: int = None,
+    sandbag_factor: float = 1.0,
     run_id: str = None,
     fcd_output_path: Path = None,
     port: int = 9999,
@@ -87,6 +90,7 @@ def run_sim(
         p_values=p_vals,
         mix=mix,
         seed=seed,
+        sandbag_factor=sandbag_factor,
     )
     save_attackers_csv(df_attackers, log_dir / "attackers.csv")
     save_attackers_json(df_attackers, log_dir / "attackers.json")
@@ -159,6 +163,13 @@ def run_sim(
         cfg = load_config()
         vdf_cfg = cfg.get("vdf", {})
         bh = cfg.get("black_hole", {})
+        dev_cfg = cfg.get("devices", {})
+        cal_cfg = cfg.get("calibration", {})
+        if sigma_l is None:
+            sigma_l = float(dev_cfg.get("sigma_L", 0.08))
+        if m_cal is None:
+            m_cal = int(cal_cfg.get("m_cal", 6))
+
         dither_enabled = vdf_cfg.get("dither_enabled", True)
         dither_range = float(vdf_cfg.get("dither_range", 0.20))
         # Optional override for sensitivity runs (F7.4c dither sweep); recorded in run_settings.json
@@ -168,12 +179,14 @@ def run_sim(
         import json as _json
         with open(log_dir / "run_settings.json", "w", encoding="utf-8") as _f:
             _json.dump({"run_id": run_id, "seed": seed, "N": n, "rho": rho, "mix": mix, "scenario": scenario, "p": p,
+                        "sigma_L": sigma_l, "m_cal": m_cal, "sandbag_factor": sandbag_factor,
                         "dither_enabled": bool(dither_enabled), "dither_range": dither_range,
                         "started_unix": time.time()}, _f, indent=2)
 
         log_dir_posix = str(log_dir).replace("\\", "/")
+        sim_dir_posix = str(PROJECT_ROOT / "sim").replace("\\", "/")
         opp_cmd = (
-            f"cd /d/VANET_Journal/sim && "
+            f"cd {sim_dir_posix} && "
             f"opp_run -l ../tools/veins-5.3.1/src/veins -l ./out/clang-release/vanet_sim "
             f"-n '../tools/veins-5.3.1/src/veins;.' "
             f"-u Cmdenv -c Default "
@@ -183,9 +196,11 @@ def run_sim(
             f"--*.fog.logDir='\"{log_dir_posix}\"' "
             f"--*.fog.ditherEnabled={dither_str} "
             f"--*.fog.ditherRange={dither_range} "
+            f"--*.fog.mCal={m_cal} "
             f"--*.node[*].appl.logDir='\"{log_dir_posix}\"' "
             f"--*.node[*].appl.ditherEnabled={dither_str} "
             f"--*.node[*].appl.ditherRange={dither_range} "
+            f"--*.node[*].appl.sigmaL={sigma_l} "
             f"--*.node[*].appl.dataEnabled={'true' if bh.get('data_enabled', True) else 'false'} "
             f"--*.node[*].appl.dataInterval={float(bh.get('packet_interval', 2.0))}s "
             f"--*.node[*].appl.dataSizeBytes={int(bh.get('packet_size_bytes', 512))} "
@@ -262,6 +277,9 @@ if __name__ == "__main__":
     parser.add_argument("--scenario", type=str, default="mixed")
     parser.add_argument("--mix", type=str, default="Mix-1")
     parser.add_argument("--p", type=float, default=1.0)
+    parser.add_argument("--sigma-l", type=float, default=None, help="VDF load noise sigma_L (E4)")
+    parser.add_argument("--m-cal", type=int, default=None, help="Calibration puzzle sequence length m_cal (E8)")
+    parser.add_argument("--sandbag-factor", type=float, default=1.0, help="Calibration sandbag slowdown factor (E6)")
     parser.add_argument("--run-id", type=str, default=None)
     parser.add_argument("--enable-fcd", action="store_true", default=False)
     args = parser.parse_args()
@@ -279,6 +297,9 @@ if __name__ == "__main__":
         scenario=args.scenario,
         mix=args.mix,
         p=args.p,
+        sigma_l=args.sigma_l,
+        m_cal=args.m_cal,
+        sandbag_factor=args.sandbag_factor,
         run_id=args.run_id,
         fcd_output_path=fcd_path,
     )

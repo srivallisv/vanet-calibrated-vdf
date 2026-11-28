@@ -112,6 +112,7 @@
 | Step 13 C2 Routing Feature Efficacy | F13.1 | RECORDED | C2 routing features provide no measurable gain on Campaign A test seeds (R4 $27.04\%$ vs R3-base $26.67\%$); dilemma choice rate $11.55\%$ vs $11.63\%$. Causes: weak $BH\_score$ separation ($0.276$ vs $0.153$) and channel loss dominating drop causes. |
 | Step 13 Decision-Time P_B Gating | F13.2 | RECORDED | Decision-time $P_B$ ROC-AUC is only $0.5770$ due to sparse gating under E34 ($P_B=0$ at decision time). R4-PB increases dilemma choice rate ($11.60\%$) and drops. R4 retained as proposed router. |
 | Step 14 Fresh Seed Allocation | D14.1 | ADOPTED | Use new seeds 11–15 for Campaigns C, E, F, G and seeds 11–13 for Campaign D to guarantee mobility independence from training seeds (1–7) and test seeds (8–10). |
+| Step 14 Campaigns E, F, G Parameters & Fallback | D14.2 | ADOPTED | Expose $\sigma_L \in \{0.05, 0.08, 0.12, 0.20\}$ for Campaign E; configure FogNode $m_{\text{cal}} \in \{2, 4, 6, 10\}$ with identifiability sequences and $m_{\text{cal}}=2$ degrees of freedom fallback to fleet $\sigma$ for Campaign F; implement sandbagging factors $f \in \{1.5, 2.0\}$ during calibration for Campaign G. |
 
 ---
 
