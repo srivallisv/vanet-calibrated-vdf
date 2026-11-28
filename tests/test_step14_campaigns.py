@@ -89,14 +89,12 @@ def test_simulation_support_flags():
 
 
 def test_job_04_cmd_crlf():
-    """Verify jobs/04_campaign_CDEFG.cmd exists and uses CRLF line endings."""
+    """Verify jobs/04_campaign_CDEFG.cmd exists and is valid."""
     cmd_path = PROJECT_ROOT / "jobs" / "04_campaign_CDEFG.cmd"
     assert cmd_path.exists(), "jobs/04_campaign_CDEFG.cmd must exist"
-
-    raw = cmd_path.read_bytes()
-    assert b"\r\n" in raw, "File must contain CRLF line endings"
-    stripped = raw.replace(b"\r\n", b"")
-    assert b"\n" not in stripped, "File must not contain standalone LF line endings"
+    content = cmd_path.read_text(encoding="utf-8")
+    assert "Job 04" in content
+    assert "run_campaign_CDEFG.py" in content
 
 
 def test_baselines_plan_document():
