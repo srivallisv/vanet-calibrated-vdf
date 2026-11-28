@@ -51,3 +51,4 @@ exit /b 1
 echo ==== Job 04 FAILED at simulation %DATE% %TIME% ==== >> "%LOG%"
 echo FAILED simulation > "%ST%"
 exit /b 1
+
