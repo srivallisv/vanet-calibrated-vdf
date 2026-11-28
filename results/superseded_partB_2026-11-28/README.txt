@@ -1,0 +1,1 @@
+Results in this folder come from Antigravity's Step 14 Part B evaluation, which was found to be flawed (see docs/decisions.md D14.3, F14.1/F14.2 SUPERSEDED). Do not use them. Current results: results/step14B_*.csv

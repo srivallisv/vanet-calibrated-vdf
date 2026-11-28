@@ -1,0 +1,8 @@
+comparison,proposed_run_f1_mean,baseline_run_f1_mean,f1_gain,wilcoxon_stat_f1,p_value_f1,p_value_formatted,f1_significant
+Proposed vs Voiceprint (RSSI-DTW),0.8238,0.6726,0.1512,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs PoW + Trajectory Clustering,0.8238,0.6702,0.1536,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs VeMisNet Bi-LSTM,0.8238,0.6715,0.1523,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs GBDT (29 Features),0.8238,0.7999,0.0238,6.0,0.0001068115234375,1.0681e-04,True
+Proposed vs Classic Watchdog (Fixed tau=0.50),0.8238,0.6504,0.1733,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs Classic Watchdog (Val-Tuned),0.8238,0.5728,0.251,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs Classical ML (Fwd Only),0.8238,0.2576,0.5661,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True

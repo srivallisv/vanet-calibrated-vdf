@@ -294,6 +294,7 @@ def build_step10_dataset_for_run(
     df_bh["P_mal"] = np.nan
     df_bh["trust"] = np.nan
     df_bh["blacklisted"] = np.nan
+    df_bh["blacklisted_d8"] = np.nan  # D12.1: Guide single-window rule, evaluation only (filled for campaign A in Step 12)
 
     # 9. Filter for post-warmup only: t >= warmup_s
     df_post_warmup = df_bh[df_bh["t"] >= warmup_s].copy().reset_index(drop=True)

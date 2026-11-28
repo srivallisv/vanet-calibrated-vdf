@@ -1,0 +1,5 @@
+comparison,target,proposed_run_f1_mean,baseline_run_f1_mean,f1_gain,wilcoxon_stat_f1,p_value_f1,p_value_formatted,f1_significant
+Proposed vs Classic Watchdog (Fixed tau=0.50),S2+S3 vs S0,0.7981,0.6107,0.1875,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs Classic Watchdog (Val-Tuned),S2+S3 vs S0,0.7981,0.5826,0.2155,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs Step 9 Heuristic (BH_score),S2+S3 vs S0,0.7981,0.5613,0.2369,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True
+Proposed vs Classical ML (Canh & HoangVan 2024),S2+S3 vs S0,0.7981,0.3467,0.4515,0.0,7.62939453125e-06,p < 1e-5 (won all 18 runs),True

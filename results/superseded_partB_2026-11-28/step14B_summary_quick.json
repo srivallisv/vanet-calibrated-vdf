@@ -1,0 +1,34 @@
+{
+  "protocol": "Step 14 Part B (rebuilt by Claude, 2026-11-28): fair comparison with external baselines.\n\nProtocol (documented for the paper, see docs/decisions.md D14.3):\n  * Data: campaign A windows of Step 11 (train = seeds 1-7 train groups, val = seeds 1-7\n    validation groups, test = seeds 8-10). Every method scores EVERY validation and test\n    window on its own; no method borrows the Layer-1 gate or the calibrated VDF score of\n    the proposed pipeline, except the row explicitly labelled \"Proposed (pipeline)\".\n  * Learned baselines are trained on the same 2,167,800 training windows as the proposed\n    CNN-LSTM (GBDT on the flattened 7x29 window; VeMisNet-style Bi-LSTM on the 8 kinematic\n    inputs, 1 epoch like the selected CNN-LSTM epoch; random forest on the forwarding inputs).\n  * Thresholds: window threshold tau (max F-beta, beta 1.5, on validation windows) and the\n    identity blacklist threshold theta of the D12.1 trust rule (max identity F-beta on the\n    validation identities) are tuned per method and per target. Test seeds are used once.\n  * Targets: Sybil table (label y_sybil), black-hole table (label y_bh), full-system table\n    (label y_mal, score 1-(1-P_S)(1-P_B)), so each baseline is judged on what it detects.\n  * Identity level: trust T(0)=1, T <- 0.7 T + 0.3 (1 - p) over every beacon row of the\n    identity after warm-up (rows that are not window anchors have p = 0), blacklisted when\n    T < theta; delay from the identity's first row.\n  * Statistics: identity-level F1 per test run (18 runs), paired two-sided Wilcoxon against\n    \"Proposed (standalone)\", Holm correction within each table; seed mean +- std and 95% CI.\n\nUsage: python scripts/step14_partB_fair.py [--quick] [--skip-tf] [--threads 4]\n",
+  "voiceprint": {
+    "k": 2.4323937435774585,
+    "b": 1.1957372426986694
+  },
+  "trajectory_eps_m": 60,
+  "notes": {},
+  "log": [
+    "[      0s] loading validation and test windows",
+    "[     12s] val windows 28,799 in 4 runs; test windows 111,789 in 3 runs",
+    "[     12s] loaded run tables",
+    "[     13s] mapped windows to beacon rows",
+    "[     13s] GBDT: building flattened training matrix",
+    "[     55s] GBDT Sybil head trained",
+    "[     68s] GBDT black-hole head trained",
+    "[     77s] scored: GBDT (7x29 flattened)",
+    "[     77s] RF on forwarding inputs",
+    "[     79s] scored: Classical ML on forwarding features (RF)",
+    "[     79s] scored: Classic watchdog (1 - FR)",
+    "[     79s] scored: Step 9 BH_score (heuristic)",
+    "[     79s] Voiceprint and trajectory distances",
+    "[     93s] scored: Voiceprint (RSSI-DTW)",
+    "[     93s] scored: Trajectory clustering (PoW+location)",
+    "[     93s] [sybil] GBDT (7x29 flattened): win F1 0.9111 PR-AUC 0.9713 | id F1 0.8577 FPR 0.0811 theta 0.745",
+    "[     94s] [sybil] Voiceprint (RSSI-DTW): win F1 0.5822 PR-AUC 0.3601 | id F1 0.5336 FPR 0.8911 theta 0.870",
+    "[     94s] [sybil] Trajectory clustering (PoW+location): win F1 0.6488 PR-AUC 0.4944 | id F1 0.5988 FPR 0.6057 theta 0.575",
+    "[     95s] [blackhole] GBDT (7x29 flattened): win F1 0.7721 PR-AUC 0.8768 | id F1 0.7185 FPR 0.1728 theta 0.575",
+    "[     95s] [blackhole] Classical ML on forwarding features (RF): win F1 0.6333 PR-AUC 0.7308 | id F1 0.5673 FPR 0.4125 theta 0.700",
+    "[     95s] [blackhole] Classic watchdog (1 - FR): win F1 0.6038 PR-AUC 0.7037 | id F1 0.5687 FPR 0.2788 theta 0.205",
+    "[     96s] [blackhole] Step 9 BH_score (heuristic): win F1 0.6198 PR-AUC 0.6962 | id F1 0.5078 FPR 0.6330 theta 0.975",
+    "[     96s] [full] GBDT (7x29 flattened): win F1 0.9024 PR-AUC 0.9668 | id F1 0.8036 FPR 0.2035 theta 0.705"
+  ]
+}

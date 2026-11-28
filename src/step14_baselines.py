@@ -270,6 +270,69 @@ def compute_confidence_interval(values: List[float], confidence: float = 0.95) -
     return mean_val, mean_val - h, mean_val + h
 
 
+def tune_theta_on_validation_runs(
+    val_runs: List[str],
+    get_pmal_func: Callable[[str, pd.DataFrame], np.ndarray],
+    filter_scenarios: Optional[List[str]] = None,
+    target_positives: Optional[List[str]] = None,
+    beta: float = 1.5,
+    num_points: int = 91,
+) -> Tuple[float, float]:
+    """Tune identity-level trust threshold theta on validation runs to maximize F_beta.
+
+    Iterates over all validation runs, evaluating sequential trust:
+    Trust_t = 0.7 * Trust_{t-1} + 0.3 * (1 - P_mal,t)
+    Flags an identity when min_t Trust_t < theta.
+    Returns (best_theta, best_f_beta).
+    """
+    ident_min_trusts = []
+    ident_is_mal = []
+
+    for rid in val_runs:
+        pq_path = DATA_DIR / f"{rid}.parquet"
+        df = pd.read_parquet(pq_path)
+        p_mal_arr = get_pmal_func(rid, df)
+        df["p_mal_eval"] = p_mal_arr
+
+        for (iid, scen), grp in df.groupby(["identity_id", "scenario"], sort=False):
+            if filter_scenarios is not None and scen not in filter_scenarios:
+                continue
+
+            pm_vals = grp["p_mal_eval"].values.astype(np.float32)
+            trust = 1.0
+            min_t = 1.0
+            for p in pm_vals:
+                trust = 0.7 * trust + 0.3 * (1.0 - p)
+                if trust < min_t:
+                    min_t = trust
+
+            if target_positives is not None:
+                is_pos = int(scen in target_positives)
+            else:
+                is_pos = int(scen != "S0")
+            ident_min_trusts.append(min_t)
+            ident_is_mal.append(is_pos)
+
+    min_trusts = np.array(ident_min_trusts)
+    is_mal = np.array(ident_is_mal)
+
+    best_theta = 0.25
+    best_fb = -1.0
+    for th in np.linspace(0.05, 0.95, num_points):
+        det = (min_trusts < th).astype(int)
+        tp = np.sum((det == 1) & (is_mal == 1))
+        fp = np.sum((det == 1) & (is_mal == 0))
+        fn = np.sum((det == 0) & (is_mal == 1))
+        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        fb = compute_f_beta(prec, rec, beta=beta)
+        if fb > best_fb:
+            best_fb = fb
+            best_theta = float(th)
+
+    return best_theta, best_fb
+
+
 # ==============================================================================
 # Shared Identity-Level Evaluator (Matches Step 12 Exactly)
 # ==============================================================================
@@ -281,6 +344,8 @@ def shared_evaluate_identities(
     trust_past_weight: float = 0.7,
     trust_new_weight: float = 0.3,
     beta: float = 1.5,
+    filter_scenarios: Optional[List[str]] = None,
+    target_positives: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Shared identity-level evaluator across full run beacon sequences.
 
@@ -300,6 +365,9 @@ def shared_evaluate_identities(
         for (ident_id, phys_id, scen, seed_val, n_val), grp in df.groupby(
             ["identity_id", "phys_id", "scenario", "seed", "N"], sort=False
         ):
+            if filter_scenarios is not None and scen not in filter_scenarios:
+                continue
+
             t_vals = grp["t"].values.astype(np.float64)
             pm_vals = grp["p_mal_eval"].values.astype(np.float32)
 
@@ -313,7 +381,10 @@ def shared_evaluate_identities(
                     det = True
                     t_det = float(t_vals[idx])
 
-            is_mal = int(scen != "S0")
+            if target_positives is not None:
+                is_mal = int(scen in target_positives)
+            else:
+                is_mal = int(scen != "S0")
             records.append({
                 "run_id": rid,
                 "seed": int(seed_val),
@@ -698,8 +769,8 @@ class GBDTDetector:
         subsample_size: int = 250000,
         random_state: int = 42,
     ) -> None:
-        train_flat = X_train[:, -1, :]
-        val_flat = X_val[:, -1, :]
+        train_flat = X_train[:, -1, :] if X_train.ndim == 3 else X_train
+        val_flat = X_val[:, -1, :] if X_val.ndim == 3 else X_val
 
         n_train = len(train_flat)
         if n_train > subsample_size:
@@ -730,7 +801,7 @@ class GBDTDetector:
         self.tau_b, _ = tune_threshold_fbeta(y_val[:, 1], val_p_b, beta=1.5)
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        x_flat = X[:, -1, :]
+        x_flat = X[:, -1, :] if X.ndim == 3 else X
         p_s = self.clf_sybil.predict_proba(x_flat)[:, 1]
         p_b = self.clf_bh.predict_proba(x_flat)[:, 1]
         return np.column_stack([p_s, p_b])

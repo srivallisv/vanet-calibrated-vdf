@@ -1,0 +1,4 @@
+method,target,tau,theta_tuned,win_prec,win_rec,win_f1,win_fpr,win_pr_auc,ident_prec,ident_rec_tpr,ident_f1,ident_fb,ident_fpr,ident_med_delay_s,ident_p90_delay_s,run_f1_mean,run_f1_std,seed_f1_mean,seed_f1_std,seed_f1_ci95_low,seed_f1_ci95_high
+VeMisNet Bi-LSTM,S1+S2+S3 vs S0,0.4159,0.05,0.6974,0.8774,0.7771,0.2505,0.8745,0.9991,0.5087,0.6742,0.5992,0.0003,33.65,70.29,0.6715,0.0235,0.6739,0.0097,0.6499,0.6979
+GBDT (29 Features),S1+S2+S3 vs S0,0.4555,0.05,0.8563,0.849,0.8526,0.0937,0.917,0.987,0.6743,0.8012,0.7471,0.0061,33.08,71.16,0.7999,0.0229,0.8009,0.0111,0.7734,0.8284
+Proposed (CNN-LSTM Step 12),S1+S2+S3 vs S0,0.4237,0.245,0.8655,0.8488,0.857,0.0868,0.9178,0.8926,0.7599,0.8209,0.7963,0.0625,26.13,62.25,0.8238,0.0246,0.8207,0.0067,0.8041,0.8373

@@ -107,7 +107,10 @@ def build_detector_model(
 
     model = keras.Model(inputs=inputs, outputs=outputs, name="vanet_dual_head_detector")
     trainable_params = sum(tf.keras.backend.count_params(w) for w in model.trainable_weights)
-    assert trainable_params == 40930, f"Expected 40,930 trainable parameters, got {trainable_params}"
+    if input_shape == (7, 29):
+        assert trainable_params == 40930, f"Expected 40,930 trainable parameters, got {trainable_params}"
+    elif input_shape == (7, 23):
+        assert trainable_params == 39778, f"Expected 39,778 trainable parameters, got {trainable_params}"
     return model
 
 

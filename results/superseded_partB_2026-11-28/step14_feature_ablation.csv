@@ -1,0 +1,5 @@
+model,feature_set,sybil_pr_auc,sybil_f1,blackhole_pr_auc,blackhole_f1,malicious_f1,malicious_fpr,ident_prec,ident_rec_tpr,ident_f1,ident_fpr,ident_med_delay_s
+GBDT,23 Base Features (No C2),0.9261,0.9042,0.5889,0.686,0.8537,0.0165,0.9739,0.6803,0.801,0.0125,25.23
+GBDT,29 Full Features (with C2),0.9302,0.9036,0.7929,0.7278,0.8526,0.0937,0.8717,0.7628,0.8136,0.0768,26.35
+CNN-LSTM,23 Base Features (No C2),0.926,0.9054,0.5971,0.6842,0.8557,0.0065,0.9803,0.672,0.7974,0.0092,25.17
+CNN-LSTM,29 Full Features (with C2),0.9307,0.9038,0.7965,0.7328,0.857,0.0868,0.8926,0.7599,0.8209,0.0625,26.13

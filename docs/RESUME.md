@@ -119,23 +119,71 @@
 
 ## 3. Step 14 Part B Key Metrics Summary
 
-- **External Baselines Evaluation on Held-Out Test Set (Seeds 8–10, 18 runs, 16,047 identities):**
-  - **Proposed CNN-LSTM (Shared Evaluator, D12.1 $\theta=0.2450$):** Identity F1 = **0.8209** ($0.8207 \pm 0.0067$, 95% CI: $[0.8041, 0.8373]$, run F1 mean $0.8238 \pm 0.0246$), Precision = **89.26%**, TPR = **75.99%**, FPR = **6.25%**, Median delay = **26.13 s** (p90 62.25 s). Exactly reproduces Step 12 numbers.
-  - **GBDT on 29 flat features ($\theta^* = 0.1786$):** Identity F1 = **0.8215**, Precision = 92.04%, TPR = 74.18%, FPR = 4.39%, run F1 mean = 0.8230 (Wilcoxon $p = 0.6397$, tie on flat features; CNN-LSTM achieves faster median delay of 26.13 s vs 27.95 s and higher recall 75.99% vs 74.18%).
-  - **VeMisNet Bi-LSTM ($\tau_S=0.3268, \tau_B=0.4159, \theta^* = 0.4908$):** Identity F1 = **0.6978**, Precision = 65.91%, TPR = 74.13%, FPR = 26.23%, run F1 mean = 0.7117 (Wilcoxon $p = 7.63 \times 10^{-6}$).
-  - **PoW + Trajectory Clustering ($\theta^* = 0.9500$):** Identity F1 = **0.6575**, Precision = 63.69%, TPR = 67.95%, FPR = 26.50%, run F1 mean = 0.6702 (Wilcoxon $p = 7.63 \times 10^{-6}$).
-  - **Classic Watchdog Fixed $\tau=0.50$ ($\theta^* = 0.4908$):** Identity F1 = **0.6257**, Precision = 50.58%, TPR = 82.02%, FPR = 54.82%, run F1 mean = 0.6445 (Wilcoxon $p = 7.63 \times 10^{-6}$).
-  - **Classic Watchdog Val-Tuned $\tau^*=0.7425$ ($\theta^* = 0.7112$):** Identity F1 = **0.5921**, Precision = 47.86%, TPR = 77.62%, FPR = 57.83%, run F1 mean = 0.6030 (Wilcoxon $p = 7.63 \times 10^{-6}$).
-  - **Classical ML (Forwarding Only, Canh & HoangVan, $\tau_B=0.3763, \theta^* = 0.8765$):** Identity F1 = **0.6326**, Precision = 50.16%, TPR = 85.64%, FPR = 58.21%, run F1 mean = 0.6511 (Wilcoxon $p = 7.63 \times 10^{-6}$).
-  - **Voiceprint RSSI-DTW (Per-RSU pairs, $\tau_{\text{dtw}} = 2.8246, \theta^* = 0.1786$):** Identity F1 = **0.5597**, Precision = 56.73%, TPR = 55.23%, FPR = 28.82%, run F1 mean = 0.5719 (Wilcoxon $p = 7.63 \times 10^{-6}$). On 72,684 evaluated validation pairs: Pair TPR = 75.25%, Pair FPR = 30.39%, Pair Precision = 6.74%, Pair F1 = 0.1237.
-- **Hardware Normalization (Experiment E1, Campaign B: 30 runs, 3 mixes x 10 seeds):**
-  - **Mix-0 (All Class H, 4 cores):** Attacker $\kappa = \max(1, k/4) = 1.0$ for $k \le 4$, so no compute queuing occurs; raw VDF detects only $k=5$ attackers (3.62% TPR). Compute-constrained Sybil TPR ($\kappa \ge 1.5$) is 0.0% by construction.
-  - **Mix-1 (30% H, 40% M, 30% L):** FIX incurs 92.73% FPR on Class L. CAL reduces fairness gap to **0.19%** (matching Oracle ORC 0.05%), with Class L FPR = 0.00%. For compute-constrained attackers ($\kappa \ge 1.5$), CAL catches **72.71%** TPR.
-  - **Mix-2 (20% H, 30% M, 50% L):** FIX incurs 92.95% FPR on Class L. CAL reduces fairness gap to **0.09%** (matching Oracle ORC 0.00%), with Class L FPR = 0.00%. For compute-constrained attackers ($\kappa \ge 1.5$), CAL catches **80.18%** TPR.
-- **Declared-Class Cheating Analysis (Experiment E6, 10 seeds, calibrated constants & identity aggregation):**
-  - CLS detection under 0%, 50%, and 100% attackers declaring Class L: Sybil TPR drops monotonically from **49.14%** ($0\%$) $\to$ **45.22%** ($50\%$) $\to$ **43.54%** ($100\%$), while genuine FPR remains invariant at **0.08%**. Confirms that claiming slower Class L quadruples expected latency $T_e$, widening acceptance tolerance and letting queuing delay escape.
-- **Campaigns E, F, G Implementation (Branch `step14-efg` in `D:\VANET_Journal_EFG`):**
-  - All features implemented, FogNode C++ rebuilt, unit tests passing (4/4 EFG, 99 overall), committed on branch `step14-efg` (commit `3a76668`). Runner `scripts/run_campaign_EFG.py` and job script `jobs/05_campaign_EFG.cmd` (50 runs) prepared.
+### Table 1: Sybil-Only Baselines on $y_{\text{sybil}}$ (S1 vs Honest S0; S2 and S3 Excluded)
+Evaluated across 18 Campaign A test runs (seeds 8–10, 16,047 identities). $\theta^*$ tuned on validation runs (seeds 6–7) under $y_{\text{sybil}}$:
+- **Voiceprint (RSSI-DTW, $\tau=0.50, \theta^*=0.3800$):**
+  - Window level: Precision = 35.61%, Recall = 57.01%, F1 = 0.4383, FPR = 21.33%, PR-AUC = 0.2216.
+  - Identity level: Precision = 27.58%, Recall/TPR = 73.68%, F1 = 0.4013, FPR = 41.03%, Median delay = 33.10 s, Run F1 mean = 0.4592.
+  - Paired Wilcoxon vs Proposed: Gain = +0.3580, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+  - Physical explanation: `sim/config.xml` specifies `BreakpointPathlossModel` ($\alpha_1=2.1, \alpha_2=6.0$) and `NakagamiFading` ($m=1.5$); there is NO 3D building obstacle or multipath shadowing model. High genuine-pair false alarms ($FPR \approx 27.0\%–30.4\%$) stem strictly from vehicle queuing: vehicles queued at intersections at identical radial distances from the RSU ($\Delta d \le 22.4$ m for 25% of pairs, median $\le 49.3$ m) exhibit virtually identical path loss traces under fast fading, resulting in false DTW matching.
+- **PoW + Trajectory Clustering (Baza / Khan, $\tau=0.50, \theta^*=0.9300$):**
+  - Window level: Precision = 75.28%, Recall = 43.96%, F1 = 0.5551, FPR = 2.99%, PR-AUC = 0.6058.
+  - Identity level: Precision = 36.30%, Recall/TPR = 67.14%, F1 = 0.4713, FPR = 24.99%, Median delay = 26.04 s, Run F1 mean = 0.5225.
+  - Paired Wilcoxon vs Proposed: Gain = +0.2946, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+- **Proposed ($P_S$ Head, CNN-LSTM, $\tau_S=0.3301, \theta^*=0.4000$):**
+  - Window level: Precision = 93.81%, Recall = 82.13%, F1 = **0.8758**, FPR = **1.12%**, PR-AUC = **0.8675**.
+  - Identity level: Precision = **90.84%**, Recall/TPR = **73.58%**, F1 = **0.8130**, FPR = **1.57%**, Median delay = **23.95 s**, Run F1 mean = **0.8172**.
+
+### Table 2: Black-Hole-Only Baselines on $y_{\text{bh}}$ (S2+S3 vs Honest S0; S1 Excluded)
+Evaluated across 18 Campaign A test runs. $\theta^*$ tuned on validation runs under $y_{\text{bh}}$:
+- **Classic Watchdog Fixed ($\tau=0.50, \theta^*=0.0500$):**
+  - Window level: Precision = 59.83%, Recall = 83.42%, F1 = 0.6968, FPR = 25.26%, PR-AUC = 0.5506.
+  - Identity level: Precision = 48.86%, Recall/TPR = 73.38%, F1 = 0.5866, FPR = 36.25%, Median delay = 35.03 s, Run F1 mean = 0.6107.
+  - Paired Wilcoxon vs Proposed: Gain = +0.1875, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+- **Classic Watchdog Val-Tuned ($\tau^*=0.7425, \theta^*=0.0500$):**
+  - Window level: Precision = 57.86%, Recall = 70.35%, F1 = 0.6350, FPR = 23.11%, PR-AUC = 0.4992.
+  - Identity level: Precision = 48.25%, Recall/TPR = 67.62%, F1 = 0.5632, FPR = 34.22%, Median delay = 38.11 s, Run F1 mean = 0.5826.
+  - Paired Wilcoxon vs Proposed: Gain = +0.2155, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+- **Step 9 Heuristic ($BH\_score$, $\tau^*=0.0100, \theta^*=0.9100$):**
+  - Window level: Precision = 58.61%, Recall = 78.58%, F1 = 0.6714, FPR = 25.02%, PR-AUC = 0.6476.
+  - Identity level: Precision = 39.79%, Recall/TPR = 86.01%, F1 = 0.5441, FPR = 61.43%, Median delay = 13.99 s, Run F1 mean = 0.5613.
+  - Paired Wilcoxon vs Proposed: Gain = +0.2369, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+- **Classical ML (Forwarding Only, Canh & HoangVan 2024, $\tau^*=0.3763, \theta^*=0.0500$):**
+  - Window level: Precision = 61.01%, Recall = 75.71%, F1 = 0.6757, FPR = 21.82%, PR-AUC = 0.7196.
+  - Identity level: Precision = 91.82%, Recall/TPR = 22.70%, F1 = 0.3641, FPR = 0.95%, Median delay = 51.32 s, Run F1 mean = 0.3467.
+  - Paired Wilcoxon vs Proposed: Gain = +0.4515, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+  - Note on Watchdog vs Classical ML: Under $y_{\text{bh}}$, unrounded precision/recall/F1 metrics are clearly distinct. Classical ML achieves superior PR-AUC (0.7196 vs 0.5506 / 0.4992) and lower FPR (21.82% vs 25.26% / 23.11%). The earlier coincidence where both showed rounded 0.5983 under $y_{\text{mal}}$ was an artifact of pooling across unrelated Sybil windows with uncalibrated $\max(\tau_S, \tau_B)$.
+- **Proposed ($P_B$ Head, CNN-LSTM, $\tau_B=0.4237, \theta^*=0.3700$):**
+  - Window level: Precision = **88.69%**, Recall = **80.95%**, F1 = **0.8464**, FPR = **4.65%**, PR-AUC = **0.8976**.
+  - Identity level: Precision = **83.96%**, Recall/TPR = **75.87%**, F1 = **0.7971**, FPR = **6.84%**, Median delay = **28.98 s**, Run F1 mean = **0.7981**.
+
+### Table 3: Full-System Detection on $y_{\text{mal}}$ (All Threat Scenarios vs S0)
+Evaluated across all 18 Campaign A test runs (16,047 identities). $\theta^*$ tuned on validation runs:
+- **VeMisNet Bi-LSTM (Youness et al. 2025, $\tau=0.4159, \theta^*=0.0500$):**
+  - Window level: Precision = 69.74%, Recall = 87.74%, F1 = 0.7771, FPR = 25.05%, PR-AUC = 0.8745.
+  - Identity level: Precision = 99.91%, Recall/TPR = 50.87%, F1 = 0.6742, FPR = 0.03%, Median delay = 33.65 s, Run F1 mean = 0.6715.
+  - Paired Wilcoxon vs Proposed: Gain = +0.1523, $W = 0.0$, **$p < 1\times 10^{-5}$ (won all 18 runs)**.
+- **GBDT on 29 Features ($\tau=0.4555, \theta^*=0.0500$):**
+  - Window level: Precision = 85.63%, Recall = 84.90%, F1 = 0.8526, FPR = 9.37%, PR-AUC = 0.9170.
+  - Identity level: Precision = 98.70%, Recall/TPR = 67.43%, F1 = 0.8012, FPR = 0.61%, Median delay = 33.08 s, Run F1 mean = 0.7999.
+  - Paired Wilcoxon vs Proposed: Gain = +0.0238, $W = 6.0$, $p = 1.068 \times 10^{-4}$ (Proposed won 17 of 18 runs).
+- **Proposed (CNN-LSTM Step 12, $\tau=0.4237, \theta=0.2450$):**
+  - Window level: Precision = **86.55%**, Recall = **84.88%**, F1 = **0.8570**, FPR = **8.68%**, PR-AUC = **0.9178**.
+  - Identity level: Precision = **89.26%**, Recall/TPR = **75.99%**, F1 = **0.8209**, FPR = **6.25%**, Median delay = **26.13 s**, Run F1 mean = **0.8238**.
+  - Exactly reproduces Step 12 D12.1 numbers.
+
+### Table 4: Feature Ablation (23 Base Features vs 29 Full Inputs with C2 Forwarding)
+| Model | Feature Set | Sybil PR-AUC | Sybil F1 | Black-Hole PR-AUC | Black-Hole F1 | Malicious F1 | Malicious FPR | Ident Prec | Ident Recall | Ident F1 | Ident FPR | Ident Delay |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **GBDT** | 23 Base (No C2) | 0.9261 | 0.9042 | **0.5889** | 0.6860 | 0.8537 | 0.0165 | 97.39% | 68.03% | 0.8010 | 1.25% | 25.23 s |
+| **GBDT** | 29 Full (with C2) | 0.9302 | 0.9036 | **0.7929** | 0.7278 | 0.8526 | 0.0937 | 87.17% | 76.28% | 0.8136 | 7.68% | 26.35 s |
+| **CNN-LSTM** | 23 Base (No C2) | 0.9260 | 0.9054 | **0.5971** | 0.6842 | 0.8557 | 0.0065 | 98.03% | 67.20% | 0.7974 | 0.92% | 25.17 s |
+| **CNN-LSTM** | 29 Full (with C2) | 0.9307 | 0.9038 | **0.7965** | 0.7328 | 0.8570 | 0.0868 | 89.26% | 75.99% | 0.8209 | 6.25% | 26.13 s |
+
+**Key Takeaways (F14.2 & F14.3):**
+1. **Domain Feature Engineering Dominates Architecture (F14.2):** Removing the 6 C2 forwarding watchdog features collapses Black-Hole PR-AUC by **0.2040** (GBDT: $0.7929 \to 0.5889$) and **0.1994** (CNN-LSTM: $0.7965 \to 0.5971$), and drops identity recall from ~76% to ~67–68%. GBDT on 29 features ties CNN-LSTM ($F_1 = 0.8136$ / $0.8215$ vs $0.8209$), showing that detection gains are driven by domain feature engineering rather than deep neural recurrent architecture.
+2. **Mix-0 Hardware Boundary (F14.3):** In Class H fleets (4 cores), $k \le 4$ Sybils have $\kappa = 1.0$ (no queuing delay). Raw VDF cannot detect them (Mix-0 raw VDF TPR 3.6%); detection relies on Layer-1 spatial kinematics ($S_{\text{spatial}}$).
+3. **Declared-Class Cheating (Experiment E6):** Under certificate spoofing, Sybil TPR falls monotonically from **49.14%** ($0\%$) $\to$ **45.22%** ($50\%$) $\to$ **43.54%** ($100\%$) as attackers declare the slower Class L, while genuine FPR remains invariant at **0.08%**.
 
 ---
 

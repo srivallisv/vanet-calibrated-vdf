@@ -158,4 +158,40 @@ def test_step14_artifacts_exist_and_valid():
         assert set(df_e6["cheating_pct"].unique()) == {0, 50, 100}
         assert "tpr_mean" in df_e6.columns
 
+    # 5. Three fair target baseline tables
+    sybil_csv = RESULTS_DIR / "step14_sybil_baselines.csv"
+    if sybil_csv.is_file():
+        df_syb = pd.read_csv(sybil_csv)
+        assert len(df_syb) == 3
+        assert "Voiceprint (RSSI-DTW)" in df_syb["method"].values
+        assert "Proposed (P_S Head)" in df_syb["method"].values
+
+    bh_csv = RESULTS_DIR / "step14_blackhole_baselines.csv"
+    if bh_csv.is_file():
+        df_bh = pd.read_csv(bh_csv)
+        assert len(df_bh) == 5
+        assert "Classic Watchdog (Fixed tau=0.50)" in df_bh["method"].values
+        assert "Classical ML (Canh & HoangVan 2024)" in df_bh["method"].values
+        assert "Step 9 Heuristic (BH_score)" in df_bh["method"].values
+        assert "Proposed (P_B Head)" in df_bh["method"].values
+
+    full_csv = RESULTS_DIR / "step14_full_baselines.csv"
+    if full_csv.is_file():
+        df_full = pd.read_csv(full_csv)
+        assert len(df_full) == 3
+        assert "VeMisNet Bi-LSTM" in df_full["method"].values
+        assert "GBDT (29 Features)" in df_full["method"].values
+        assert "Proposed (CNN-LSTM Step 12)" in df_full["method"].values
+
+    # 6. Feature ablation table
+    abl_csv = RESULTS_DIR / "step14_feature_ablation.csv"
+    if abl_csv.is_file():
+        df_abl = pd.read_csv(abl_csv)
+        assert len(df_abl) == 4
+        assert "blackhole_pr_auc" in df_abl.columns
+        assert set(df_abl["feature_set"].unique()) == {
+            "23 Base Features (No C2)",
+            "29 Full Features (with C2)",
+        }
+
 

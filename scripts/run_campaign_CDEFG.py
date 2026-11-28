@@ -276,22 +276,16 @@ def build_step10_for_completed_run(
         except Exception:
             pass
 
-    # Build dataset from raw logs
+    # Build dataset from raw logs (same calls as the verified job-03 runner, scripts/run_campaign_AB.py)
+    from scripts.run_campaign_AB import update_manifest_entry as _ab_update_manifest_entry
     df = build_step10_dataset_for_run(
-        run_id=run_id,
+        run_dir=LOGS_DIR / run_id,
         cfg=cfg,
-        calib_constants=calib_constants,
+        calibration_constants=calib_constants,
         frexp_evaluator=frexp_evaluator,
     )
-
-    save_dataset_artifacts(df, run_id)
-    sha_p = sha256_file(parquet_path)
-    sha_c = sha256_file(csv_path)
-
-    # Append to manifest
-    from src.step10_dataset import update_manifest_file
-    update_manifest_file(
-        manifest_path=manifest_path,
+    p_path, c_path, sha_p, sha_c = save_dataset_artifacts(df, run_id, DATA_DIR)
+    _ab_update_manifest_entry(
         run_id=run_id,
         df=df,
         sha256_parquet=sha_p,

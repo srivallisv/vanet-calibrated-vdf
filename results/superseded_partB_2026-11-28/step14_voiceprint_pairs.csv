@@ -1,0 +1,2 @@
+total_pairs_evaluated,sybil_pairs,genuine_pairs,pair_tpr,pair_fpr,pair_precision,pair_f1,dtw_threshold_b
+72827,2064,70763,0.750484496124031,0.2703107556208753,0.07491415582531315,0.13622971725078054,2.9972924322027232
