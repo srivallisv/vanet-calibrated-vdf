@@ -760,8 +760,10 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
             if (nPts <= 2) {
                 // When m_cal == 2 (or nPts <= 2), dof = nPts - 2 = 0.
                 // Per D14.2: use the fleet sigma (sigmaFleet) for this case.
-                sigma_v = sigmaFleet;
-                sigma_rel = sigmaFleet / (finalMeanTa + 1e-9);
+                // sigma_fleet is a RELATIVE spread (calibration_constants.json, E8): sigma_rel = sigma_fleet,
+                // sigma_v = sigma_fleet * mean Ta (fix 2026-11-29, D14.7; the first version used it as an absolute spread).
+                sigma_rel = sigmaFleet;
+                sigma_v = sigmaFleet * finalMeanTa;
             } else {
                 double dof = static_cast<double>(nPts - 2);
                 sigma_v = std::sqrt(ssResid / dof);
@@ -774,7 +776,7 @@ void FogNode::finishCalibrationSession(const std::string& physId, bool allAnswer
             // Valid fit: positive slope, residual spread < 0.5 meanTa, relative residual < 0.25, at least min valid points
             // m_cal >= 6: identical to the rule used for campaigns A-D (fit invalid if fewer than 4 points survive the filter).
             // m_cal < 6 (campaign F only, D14.2): all m_cal points must be kept.
-            bool enoughPts = (mCount >= 6) ? (filteredCount >= 4) : (keptT.size() >= mCount);
+            bool enoughPts = (mCount >= 6) ? (filteredCount >= 4) : (filteredCount >= ((mCount >= 4) ? mCount - 1 : mCount));   // m_cal 4: one outlier may be dropped (same minReq as the refit)
             if (a_v > 0.0 && sigma_v < 0.5 * finalMeanTa && sigma_rel < 0.25 && enoughPts) {
                 validFit = true;
             }

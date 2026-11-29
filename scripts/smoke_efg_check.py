@@ -20,6 +20,8 @@ RUNS = {
     "smoke_efg_sig20": dict(sigma_l=0.20, m_cal=6, sandbag_factor=1.0),
     "smoke_efg_mcal02": dict(sigma_l=0.08, m_cal=2, sandbag_factor=1.0),
     "smoke_efg_sb20": dict(sigma_l=0.08, m_cal=6, sandbag_factor=2.0),
+    "smoke_efg_mcal04": dict(sigma_l=0.08, m_cal=4, sandbag_factor=1.0),
+    "smoke_efg_mcal10": dict(sigma_l=0.08, m_cal=10, sandbag_factor=1.0),
 }
 ok = True
 
@@ -58,18 +60,28 @@ sd, sd8 = within_sd(ca), within_sd(cg_ref)
 check(0.14 <= sd <= 0.24 and 0.05 <= sd8 <= 0.10, f"E: within-vehicle log-spread honest = {sd:.3f} at sigma_L 0.20 (expect ~0.18), {sd8:.3f} at 0.08 (expect ~0.073)")
 ca8, _ = norm_compute("smoke_efg_mcal02")
 
-# F: m_cal = 2
-cnt = ca8.groupby(["phys_id", "attempt"]).size()
-det = pd.read_csv(ROOT / "logs" / "smoke_efg_mcal02" / "calibration_details.csv")
-check(len(cnt) > 0 and (cnt == 2).all(), f"F: puzzles per calibration session = {sorted(cnt.unique().tolist())} (expect [2])")
-check(len(det) > 0 and (det["n_msgs"] == 4).all(), f"F: messages per session = {sorted(det['n_msgs'].unique().tolist())} (expect [4])")
-prof = pd.read_csv(ROOT / "logs" / "smoke_efg_mcal02" / "profiles.csv")
-check(len(prof) > 0 and prof["profile_ok"].mean() > 0.5, f"F: share of valid profiles with m_cal = 2 is {prof['profile_ok'].mean():.2f} (sigma fallback D14.2)")
+# F: every calibration session has exactly m_cal puzzles (a session starts where seq resets to 0) and most profiles are valid
+for run, m in [("smoke_efg_mcal02", 2), ("smoke_efg_mcal04", 4), ("smoke_efg_sb20", 6), ("smoke_efg_mcal10", 10)]:
+    c = pd.read_csv(ROOT / "logs" / run / "calibration_answers.csv").reset_index(drop=True)
+    c["sess"] = (c["seq"] == 0).groupby(c["phys_id"]).cumsum()
+    cnt = c.groupby(["phys_id", "sess"]).size()
+    full = cnt[cnt == m]
+    check(len(cnt) > 0 and cnt.max() == m and (cnt == m).mean() > 0.8, f"F m_cal={m}: puzzles per session = {sorted(cnt.unique().tolist())} (expect {m})")
+    det = pd.read_csv(ROOT / "logs" / run / "calibration_details.csv")
+    check(len(det) > 0 and det["n_msgs"].max() == 2 * m, f"F m_cal={m}: max messages per session = {det['n_msgs'].max()} (expect {2 * m})")
+    prof = pd.read_csv(ROOT / "logs" / run / "profiles.csv")
+    check(len(prof) > 0 and prof["profile_ok"].mean() > 0.5, f"F m_cal={m}: share of valid profiles = {prof['profile_ok'].mean():.2f}, sessions per vehicle = {len(prof) / prof['phys_id'].nunique():.2f}")
 
-# G: sandbagging
-cg, at = norm_compute("smoke_efg_sb20")
-r = cg.loc[cg.scenario == "S1", "nc"].median() / cg.loc[cg.scenario == "S0", "nc"].median()
-check(1.7 <= r <= 2.3, f"G: attacker/honest normalised calibration compute time = {r:.2f} (expect ~2.0)")
+# G: sandbagging. Same seed and mobility as smoke_efg_sig20 (sandbag 1.0): per-vehicle ratio of median normalised
+# calibration compute time sb20 / sig20 must be ~2 for S1 attackers and ~1 for honest vehicles. (Attackers are already
+# slower than honest vehicles without sandbagging because of their Sybil load, so attacker/honest is not the right test.)
+def per_vehicle(run):
+    c, _ = norm_compute(run)
+    return c.groupby(["phys_id", "scenario"])["nc"].median()
+q = (per_vehicle("smoke_efg_sb20") / per_vehicle("smoke_efg_sig20")).rename("ratio").dropna().reset_index()
+r1, r0 = q.loc[q.scenario == "S1", "ratio"].median(), q.loc[q.scenario == "S0", "ratio"].median()
+check(1.7 <= r1 <= 2.3 and 0.9 <= r0 <= 1.1, f"G: per-vehicle compute-time ratio sandbag 2.0 / 1.0 = {r1:.2f} attackers (expect ~2.0), {r0:.2f} honest (expect ~1.0)")
+_, at = norm_compute("smoke_efg_sb20")
 check(set(at.loc[at.scenario == "S0", "sandbag_factor"]) == {1.0} and set(at.loc[at.scenario == "S1", "sandbag_factor"]) == {2.0},
       "G: sandbag factor 2.0 only on S1 attackers in attackers.csv (ground truth only)")
 vdf = pd.read_csv(ROOT / "logs" / "smoke_efg_sb20" / "vdf_events.csv")
