@@ -36,6 +36,7 @@ struct VehicleAttackConfig {
     std::string deviceClass = "H";
     double trueSpeedFactor = 1.0;
     int cores = 4;
+    double sandbagFactor = 1.0;
 };
 
 // Step 8: global registry used only as an ideal location service (destination choice and

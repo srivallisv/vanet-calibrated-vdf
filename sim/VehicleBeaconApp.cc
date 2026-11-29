@@ -177,6 +177,20 @@ void VehicleBeaconApp::initLogger()
                     std::getline(ss, pStr, ',');
                     std::getline(ss, devClass, ',');
                     std::getline(ss, speedStr, ',');
+                    std::string ySybilStr, yBhStr, yMalStr, sandbagStr;
+                    std::getline(ss, ySybilStr, ',');
+                    std::getline(ss, yBhStr, ',');
+                    std::getline(ss, yMalStr, ',');
+                    double sbFactor = 1.0;
+                    if (std::getline(ss, sandbagStr, ',')) {
+                        if (!sandbagStr.empty()) {
+                            try {
+                                sbFactor = std::stod(sandbagStr);
+                            } catch (...) {
+                                sbFactor = 1.0;
+                            }
+                        }
+                    }
 
                     VehicleAttackConfig cfg;
                     cfg.k = std::stoi(kStr);
@@ -184,6 +198,7 @@ void VehicleBeaconApp::initLogger()
                     cfg.p = std::stod(pStr);
                     cfg.deviceClass = devClass.empty() ? "H" : devClass;
                     cfg.trueSpeedFactor = speedStr.empty() ? 1.0 : std::stod(speedStr);
+                    cfg.sandbagFactor = sbFactor;
                     if (cfg.deviceClass == "H") cfg.cores = 4;
                     else if (cfg.deviceClass == "M") cfg.cores = 2;
                     else if (cfg.deviceClass == "L") cfg.cores = 1;
@@ -624,8 +639,9 @@ void VehicleBeaconApp::solveVdfCalibPuzzle(VdfPuzzleMessage* pmsg)
     double Z = normal(0.0, sigmaL);
     double u = std::exp(Z);
 
-    // Equation E6: C = 1.0 * u * (t_ref / s_v) * T
-    double C = 1.0 * u * (tRef / s_v) * static_cast<double>(T);
+    // Equation E6: C = 1.0 * u * (t_ref / s_v) * T (with sandbag slowdown factor during calibration if attacker)
+    double sb = attackConfig.sandbagFactor > 0.0 ? attackConfig.sandbagFactor : 1.0;
+    double C = 1.0 * u * (tRef / s_v) * static_cast<double>(T) * sb;
 
     VdfAnswerMessage* ans = new VdfAnswerMessage("VDF_CALIB_ANSWER");
     ans->setPuzzleId(pmsg->getPuzzleId());
