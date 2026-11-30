@@ -72,6 +72,11 @@ for run, m in [("smoke_efg_mcal02", 2), ("smoke_efg_mcal04", 4), ("smoke_efg_sb2
     prof = pd.read_csv(ROOT / "logs" / run / "profiles.csv")
     check(len(prof) > 0 and prof["profile_ok"].mean() > 0.5, f"F m_cal={m}: share of valid profiles = {prof['profile_ok'].mean():.2f}, sessions per vehicle = {len(prof) / prof['phys_id'].nunique():.2f}")
 
+# All runs: after calibration, vehicles must answer the regular VDF puzzles (valid share as in campaigns A-D, ~0.9)
+for run in RUNS:
+    ev = pd.read_csv(ROOT / "logs" / run / "vdf_events.csv")
+    check(len(ev) > 0 and ev["valid"].mean() > 0.8, f"{run}: share of valid regular VDF answers = {ev['valid'].mean():.3f} (expect > 0.8)")
+
 # G: sandbagging. Same seed and mobility as smoke_efg_sig20 (sandbag 1.0): per-vehicle ratio of median normalised
 # calibration compute time sb20 / sig20 must be ~2 for S1 attackers and ~1 for honest vehicles. (Attackers are already
 # slower than honest vehicles without sandbagging because of their Sybil load, so attacker/honest is not the right test.)

@@ -201,6 +201,7 @@ def run_sim(
             f"--*.node[*].appl.ditherEnabled={dither_str} "
             f"--*.node[*].appl.ditherRange={dither_range} "
             f"--*.node[*].appl.sigmaL={sigma_l} "
+            f"--*.node[*].appl.mCal={m_cal} "
             f"--*.node[*].appl.dataEnabled={'true' if bh.get('data_enabled', True) else 'false'} "
             f"--*.node[*].appl.dataInterval={float(bh.get('packet_interval', 2.0))}s "
             f"--*.node[*].appl.dataSizeBytes={int(bh.get('packet_size_bytes', 512))} "

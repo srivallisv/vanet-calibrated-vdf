@@ -41,6 +41,7 @@ VehicleBeaconApp::VehicleBeaconApp()
     , wsmSerial(0)
     , tRef(0.0000072635)
     , sigmaL(0.08)
+    , mCal(6)
     , hasPosition(false)
     , lastPosTime(0.0)
     , lastSpeed(0.0)
@@ -83,6 +84,7 @@ void VehicleBeaconApp::initialize(int stage)
         logDir = par("logDir").stdstringValue();
         tRef = par("tRef").doubleValue();
         sigmaL = par("sigmaL").doubleValue();
+        mCal = par("mCal").intValue();   // calibration puzzles per session, must equal fog.mCal (D14.8)
         sigmaStep = hasPar("sybilStepSigma") ? par("sybilStepSigma").doubleValue() : 1.0;
         ditherEnabled = hasPar("ditherEnabled") ? par("ditherEnabled").boolValue() : true;
         ditherRange = hasPar("ditherRange") ? par("ditherRange").doubleValue() : 0.20;
@@ -678,8 +680,8 @@ void VehicleBeaconApp::transmitVdfAnswer(VdfAnswerMessage* ans)
     frame->setUserPriority(3);
     sendDown(frame);
 
-    if (ans->isCalibration() && ans->getCalibSeq() == 5) {
-        // Finished all 6 calibration puzzles of this session
+    if (ans->isCalibration() && ans->getCalibSeq() == mCal - 1) {
+        // Finished all m_cal calibration puzzles of this session (was hard-coded to 6 before D14.8)
         isCalibrating = false;
         isCalibrated = true;
         if (calibSafetyTimer) {

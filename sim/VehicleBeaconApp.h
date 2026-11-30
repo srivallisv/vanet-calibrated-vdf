@@ -85,6 +85,7 @@ protected:
     std::string logDir;
     double tRef;
     double sigmaL;
+    int mCal;
     bool ditherEnabled;
     double ditherRange;
 
