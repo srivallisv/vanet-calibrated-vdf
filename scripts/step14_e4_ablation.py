@@ -544,6 +544,14 @@ def stage_route():
     import importlib
     import src.step13_routing as sr
     rr = importlib.import_module("scripts.run_step13_routing")
+    # evaluate_all_routers has a hard-coded list of all 8 routers (it needs a Q-network for every DQN router); E4
+    # evaluates only the router of each system, so the list is taken from models_dict (code otherwise unchanged).
+    import inspect, re
+    src_f = inspect.getsource(rr.evaluate_all_routers)
+    new_f, k = re.subn(r"routers = \[[^\]]*\]", "routers = list(models_dict.keys())", src_f, count=1)
+    if k != 1:
+        raise SystemExit("could not adapt evaluate_all_routers")
+    exec(compile(new_f, "evaluate_all_routers_e4", "exec"), rr.__dict__)
     thr = json.load(open(OUT / "E4_thresholds.json"))
     orig_init = sr.ReplayRunCache.__init__
     STATE = {"dir": DATA, "tau": 0.3301}
