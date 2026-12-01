@@ -1,0 +1,92 @@
+{
+  "routers": {
+    "R3_Base_NoBH": {
+      "dilemma_hops_count": 4878,
+      "dilemma_chose_bh_count": 562,
+      "dilemma_choice_rate": 0.11521115211152111,
+      "total_hops": 7780,
+      "intentional_drops": 248,
+      "drops_per_hop": 0.031876606683804626,
+      "drops_per_journey": 0.16533333333333333,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 2601,
+          "losses": 20,
+          "loss_rate": 0.007689350249903883
+        },
+        "[50, 100)": {
+          "attempts": 1968,
+          "losses": 65,
+          "loss_rate": 0.033028455284552845
+        },
+        "[100, 150)": {
+          "attempts": 1953,
+          "losses": 220,
+          "loss_rate": 0.11264720942140297
+        },
+        "[150, 200)": {
+          "attempts": 954,
+          "losses": 247,
+          "loss_rate": 0.2589098532494759
+        },
+        "[200, 250)": {
+          "attempts": 238,
+          "losses": 112,
+          "loss_rate": 0.47058823529411764
+        },
+        "[250, 300)": {
+          "attempts": 66,
+          "losses": 40,
+          "loss_rate": 0.6060606060606061
+        }
+      }
+    }
+  },
+  "candidate_feature_informativeness": {
+    "honest": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "bh": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "unbl_bh": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    }
+  }
+}

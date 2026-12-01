@@ -1,0 +1,13 @@
+{
+  "w_star": 0.2,
+  "criterion": "max mean validation PDR over 3 training seeds",
+  "grid": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0,
+    1.5
+  ]
+}
