@@ -1,0 +1,4 @@
+table,reference,method,n_runs,ref_run_f1_mean,method_run_f1_mean,diff,ref_wins,wilcoxon_W,p_value,p_holm,significant_0.05_holm
+full,Proposed (standalone),Proposed (pipeline),18,0.8336764972096008,0.8237591955840583,0.009917301625542496,15,8.0,0.00019073486328125,0.00019073486328125,True
+full,Proposed (standalone),GBDT (7x29 flattened),18,0.8336764972096008,0.8436591775834089,-0.009982680373808117,2,5.0,7.62939453125e-05,0.000152587890625,True
+full,Proposed (standalone),VeMisNet-style Bi-LSTM,18,0.8336764972096008,0.6878686158460456,0.14580788136355516,18,0.0,7.62939453125e-06,2.288818359375e-05,True

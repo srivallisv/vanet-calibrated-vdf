@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering
+\caption{The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new).}
+\label{tab:table3_inputs}
+\begin{tabular}{llll}
+\toprule
+No. & Input & Group & Meaning \\
+\midrule
+1 & claimed\_x & Base raw features & x coordinate of claimed position in beacon (SUMO frame) \\
+2 & claimed\_y & Base raw features & y coordinate of claimed position in beacon (SUMO frame) \\
+3 & claimed\_speed & Base raw features & Speed claimed in the beacon \\
+4 & claimed\_accel & Base raw features & Estimated acceleration from consecutive claimed speeds \\
+5 & claimed\_heading & Base raw features & Heading claimed in the beacon \\
+6 & dist\_to\_rsu & Base raw features & Euclidean distance from claimed position to nearest RSU in SUMO frame (Defect X1) \\
+7 & rssi\_dbm & Base raw features & Received signal strength of beacon at best receiving RSU (Veins PHY) \\
+8 & beacon\_interval & Base raw features & Time elapsed since this identity's previous beacon was received \\
+9 & pos\_jump & Base raw features & Euclidean distance between this and previous claimed position \\
+10 & heading\_change & Base raw features & Absolute change of claimed heading since previous beacon wrapped to [0, 180] \\
+11 & neighbor\_count & Base raw features & Distinct identities heard in RSU area in last 1 s within 300 m of claimed position \\
+12 & rsu\_density & Base raw features & Normalized identity count heard in serving RSU area in last 1 s (D\_n of E3) \\
+13 & mean\_area\_speed & Base raw features & Mean claimed speed in serving RSU area in last 1 s normalized by v\_max (S\_n of E3) \\
+14 & vdf\_score & Base Layer-1 columns & VDF category suspicion score under active method (E15, Defect X3) \\
+15 & spatial\_score & Base Layer-1 columns & Kinematic consistency suspicion score (Equation E18) \\
+16 & temporal\_score & Base Layer-1 columns & Temporal beacon interval jitter score (Equation E19) \\
+17 & history\_score & Base Layer-1 columns & Cumulative alarm history score (Equation E20) \\
+18 & w\_vdf & Base Layer-1 columns & Softmax fusion weight for VDF category at time t (Equation E22) \\
+19 & w\_spatial & Base Layer-1 columns & Softmax fusion weight for Spatial category at time t (Equation E22) \\
+20 & w\_temporal & Base Layer-1 columns & Softmax fusion weight for Temporal category at time t (Equation E22) \\
+21 & w\_history & Base Layer-1 columns & Softmax fusion weight for History category at time t (Equation E22) \\
+22 & ss & Base Layer-1 columns & Multi-factor fused suspicion score (Equation E23) \\
+23 & ss\_margin & Base Layer-1 columns & Margin of suspicion score relative to moving threshold (Equation E24) \\
+24 & vdf\_q & New inputs (6) & VDF solve slowdown ratio relative to expected time (Equation E16) \\
+25 & fw\_n\_obs & New inputs (6) & Forwarding observation count handed to identity in window W\_f (Equation E25) \\
+26 & fw\_FR & New inputs (6) & Bayesian empirical packet forwarding ratio (Equation E26) \\
+27 & fw\_phat & New inputs (6) & Link-quality adjusted estimated packet drop probability (Equation E28) \\
+28 & fw\_BR & New inputs (6) & Burst drop ratio of consecutive unforwarded packets (Equation E31) \\
+29 & fw\_DD & New inputs (6) & Relay delay deviation relative to area median delay (Equation E32) \\
+\bottomrule
+\end{tabular}
+\end{table}

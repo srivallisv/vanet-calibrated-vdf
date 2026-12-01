@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{E2, black-hole detection (campaign C: N 150, S2 and S3, rho 0.05-0.30, p 0.3-1.0, seeds 11-15). Identity metrics pooled per seed, mean [95\% CI over 5 seeds]; S2 = black holes without Sybil identities.}
+\label{tab:table5_E2}
+\begin{tabular}{llllllllll}
+\toprule
+Detector & Identity F1 & Identity TPR & Identity FPR & Window PR-AUC & S2 F1, p=0.3 & S2 F1, p=0.5 & S2 F1, p=0.7 & S2 F1, p=1.0 & Median delay (s) \\
+\midrule
+D1 fixed BH score & 0.567 [0.542, 0.591] & 0.603 [0.579, 0.628] & 0.220 [0.170, 0.271] & 0.625 [0.619, 0.630] & 0.340 & 0.463 & 0.526 & 0.572 & 35.4 \\
+D2 Layer 1 only & 0.709 [0.693, 0.725] & 0.601 [0.588, 0.614] & 0.039 [0.027, 0.052] & 0.552 [0.544, 0.559] & 0.071 & 0.071 & 0.071 & 0.067 & 23.1 \\
+D3 CNN-LSTM, 23 inputs & 0.716 [0.703, 0.728] & 0.568 [0.555, 0.582] & 0.008 [0.005, 0.011] & 0.522 [0.513, 0.531] & 0.018 & 0.011 & 0.015 & 0.018 & 20.9 \\
+D4 proposed & 0.791 [0.783, 0.800] & 0.723 [0.710, 0.735] & 0.043 [0.035, 0.051] & 0.760 [0.755, 0.765] & 0.233 & 0.482 & 0.687 & 0.794 & 30.9 \\
+\bottomrule
+\end{tabular}
+\end{table}

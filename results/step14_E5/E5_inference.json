@@ -3,11 +3,11 @@
   "threads": 4,
   "tf": "2.21.0",
   "peak_identities_per_second_N300": 476,
-  "latency_single_window_ms_median": 0.9668499988038093,
-  "latency_single_window_ms_p95": 2.4399650021223356,
-  "batch_peak_ms_median": 3.224249987397343,
-  "per_identity_in_batch_us": 6.773634427305343,
-  "throughput_windows_per_s": 147631.23264652115,
-  "realtime_margin": 310.1496484170612,
+  "latency_single_window_ms_median": 2.1602500055450946,
+  "latency_single_window_ms_p95": 3.2271599804516895,
+  "batch_peak_ms_median": 9.448700002394617,
+  "per_identity_in_batch_us": 19.85021008906432,
+  "throughput_windows_per_s": 50377.30056826502,
+  "realtime_margin": 105.83466505938028,
   "note": "one window per identity per beacon (1 Hz); margin = how many times faster than real time the peak second is processed"
 }

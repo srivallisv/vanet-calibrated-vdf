@@ -1,0 +1,13 @@
+Fleet,Metric,Median diff (CAL-FIX),CAL higher,CAL lower,n,p,"p (Holm, per fleet)"
+Mix-0,roc_auc,-0.0096,3,7,10,0.1055,0.2109
+Mix-0,tpr_at_fpr5,-0.025,3,6,10,0.1641,0.2109
+Mix-0,fpr_L,,0,0,0,,
+Mix-0,fairness_gap,0.0,0,0,10,,
+Mix-1,roc_auc,0.2626,10,0,10,0.002,0.0078
+Mix-1,tpr_at_fpr5,0.599,10,0,10,0.002,0.0078
+Mix-1,fpr_L,-0.936,0,10,10,0.002,0.0078
+Mix-1,fairness_gap,-0.936,0,10,10,0.002,0.0078
+Mix-2,roc_auc,0.3142,10,0,10,0.002,0.0078
+Mix-2,tpr_at_fpr5,0.7073,10,0,10,0.002,0.0078
+Mix-2,fpr_L,-0.9303,0,10,10,0.002,0.0078
+Mix-2,fairness_gap,-0.9256,0,10,10,0.002,0.0078
