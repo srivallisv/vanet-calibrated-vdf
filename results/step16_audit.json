@@ -32,7 +32,7 @@
     "detail": "versions.txt names OMNeT++, Veins and SUMO"
   },
   "git_clean": {
-    "status": "FAIL",
-    "detail": "HEAD a57d548; modified tracked files: [' M paper_artifacts/figures/figure1_pipeline.pdf', ' M paper_artifacts/figures/figure2_threat_model.pdf', ' M paper_artifacts/figures/figure3_fixed_te.pdf', ' M paper_artifacts/figures/figure4_E1_fpr_by_class.pdf', ' M paper_artifacts/figures/figure5_E2.pdf', ' M paper_artifacts/figures/figure6_E3.pdf', ' M paper_artifacts/figures/figure7_E5.pdf', ' M paper_artifacts/figures/figure8_E4.pdf', ' M paper_artifacts/figures/figure9_E6.pdf']"
+    "status": "PASS",
+    "detail": "HEAD 1bcca01; modified tracked files: []"
   }
 }
