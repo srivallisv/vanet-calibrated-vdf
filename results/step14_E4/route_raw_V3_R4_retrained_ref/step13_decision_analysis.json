@@ -1,0 +1,92 @@
+{
+  "routers": {
+    "R4_ProposedDQN": {
+      "dilemma_hops_count": 4885,
+      "dilemma_chose_bh_count": 532,
+      "dilemma_choice_rate": 0.10890481064483111,
+      "total_hops": 7338,
+      "intentional_drops": 225,
+      "drops_per_hop": 0.030662305805396566,
+      "drops_per_journey": 0.15,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 2500,
+          "losses": 17,
+          "loss_rate": 0.0068
+        },
+        "[50, 100)": {
+          "attempts": 1572,
+          "losses": 54,
+          "loss_rate": 0.03435114503816794
+        },
+        "[100, 150)": {
+          "attempts": 1812,
+          "losses": 204,
+          "loss_rate": 0.11258278145695365
+        },
+        "[150, 200)": {
+          "attempts": 1034,
+          "losses": 271,
+          "loss_rate": 0.2620889748549323
+        },
+        "[200, 250)": {
+          "attempts": 334,
+          "losses": 166,
+          "loss_rate": 0.49700598802395207
+        },
+        "[250, 300)": {
+          "attempts": 86,
+          "losses": 54,
+          "loss_rate": 0.627906976744186
+        }
+      }
+    }
+  },
+  "candidate_feature_informativeness": {
+    "honest": {
+      "candidate_count": 142650,
+      "bh_score": {
+        "mean": 0.12341176155287097,
+        "std": 0.16657732176658524
+      },
+      "fw_FR": {
+        "mean": 0.3386934136603561,
+        "std": 0.1262771687549606
+      },
+      "trust": {
+        "mean": 0.9181234695765496,
+        "std": 0.15450831588309352
+      }
+    },
+    "bh": {
+      "candidate_count": 15318,
+      "bh_score": {
+        "mean": 0.2823696862898963,
+        "std": 0.2676679832661191
+      },
+      "fw_FR": {
+        "mean": 0.26123828424533185,
+        "std": 0.15423044897954383
+      },
+      "trust": {
+        "mean": 0.8478244670059157,
+        "std": 0.22961466047701876
+      }
+    },
+    "unbl_bh": {
+      "candidate_count": 15318,
+      "bh_score": {
+        "mean": 0.2823696862898963,
+        "std": 0.2676679832661191
+      },
+      "fw_FR": {
+        "mean": 0.26123828424533185,
+        "std": 0.15423044897954383
+      },
+      "trust": {
+        "mean": 0.8478244670059157,
+        "std": 0.22961466047701876
+      }
+    }
+  }
+}

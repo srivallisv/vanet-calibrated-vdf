@@ -1,0 +1,14 @@
+{
+  "run": "s08_n150_r20_m1_aMIX_pMIX",
+  "max_abs_diff": {
+    "ss": 0.0,
+    "t_ss": 0.0,
+    "vdf_q": 0.0,
+    "bh_score": 0.0,
+    "t_bh": 0.0,
+    "fw_phat": 0.0,
+    "spatial_score": 0.0,
+    "vdf_score": 0.0,
+    "temporal_score": 0.0
+  }
+}

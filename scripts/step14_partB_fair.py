@@ -388,7 +388,7 @@ def vp_score(dm, den):
 add("Voiceprint (RSSI-DTW)", vp_score(vp_v, den_v), None, vp_score(vp_t, den_t), None,
     f"DTW on z-normalised 7-beacon RSSI series per (second, RSU); tau = {VK:.4f}*density + {VB:.4f} fitted on validation; score exp(-d/tau)")
 # Trajectory clustering (Baza et al. / Khan et al.): identities whose claimed trajectories overlap within eps
-EPS = [5, 10, 15, 20, 30, 40, 60]
+EPS = [5, 10, 15, 20, 30, 40, 60, 80, 100, 150]   # extended 2026-12-01 (D14.11): eps* hit the old 60 m edge
 best = (-1, 20)
 for e in EPS:
     pred = np.isfinite(tr_v) & (tr_v <= e)

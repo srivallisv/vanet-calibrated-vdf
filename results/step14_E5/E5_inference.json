@@ -1,0 +1,13 @@
+{
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "threads": 4,
+  "tf": "2.21.0",
+  "peak_identities_per_second_N300": 476,
+  "latency_single_window_ms_median": 0.9668499988038093,
+  "latency_single_window_ms_p95": 2.4399650021223356,
+  "batch_peak_ms_median": 3.224249987397343,
+  "per_identity_in_batch_us": 6.773634427305343,
+  "throughput_windows_per_s": 147631.23264652115,
+  "realtime_margin": 310.1496484170612,
+  "note": "one window per identity per beacon (1 Hz); margin = how many times faster than real time the peak second is processed"
+}

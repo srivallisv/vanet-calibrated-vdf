@@ -1,0 +1,92 @@
+{
+  "routers": {
+    "R3_Base_NoBH": {
+      "dilemma_hops_count": 5625,
+      "dilemma_chose_bh_count": 659,
+      "dilemma_choice_rate": 0.11715555555555555,
+      "total_hops": 6858,
+      "intentional_drops": 264,
+      "drops_per_hop": 0.03849518810148731,
+      "drops_per_journey": 0.176,
+      "channel_loss_by_distance_bin": {
+        "[0, 50)": {
+          "attempts": 2068,
+          "losses": 11,
+          "loss_rate": 0.005319148936170213
+        },
+        "[50, 100)": {
+          "attempts": 1556,
+          "losses": 48,
+          "loss_rate": 0.030848329048843187
+        },
+        "[100, 150)": {
+          "attempts": 1767,
+          "losses": 215,
+          "loss_rate": 0.12167515563101301
+        },
+        "[150, 200)": {
+          "attempts": 1128,
+          "losses": 277,
+          "loss_rate": 0.24556737588652483
+        },
+        "[200, 250)": {
+          "attempts": 273,
+          "losses": 129,
+          "loss_rate": 0.4725274725274725
+        },
+        "[250, 300)": {
+          "attempts": 66,
+          "losses": 35,
+          "loss_rate": 0.5303030303030303
+        }
+      }
+    }
+  },
+  "candidate_feature_informativeness": {
+    "honest": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "bh": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "unbl_bh": {
+      "candidate_count": 0,
+      "bh_score": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "fw_FR": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "trust": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    }
+  }
+}
