@@ -1,7 +1,7 @@
 {
   "manifest": {
     "status": "PASS",
-    "detail": "344 datasets; missing 0; hash mismatches 0 []; row mismatches 0 (hashes skipped)"
+    "detail": "344 datasets; missing 0; hash mismatches 0 []; row mismatches 0"
   },
   "manifest_complete": {
     "status": "PASS",
@@ -14,6 +14,10 @@
   "run_naming_logs_info": {
     "status": "INFO",
     "detail": "early test/pilot log folders outside the convention (no dataset, not used in any result): ['s01_n150_r20_mMix-1_amixed_p100', 's01_n300_step1', 's01_n300_step1_4x4']"
+  },
+  "step15_reproducible": {
+    "status": "PASS",
+    "detail": "regeneration exit 0; files that changed: []"
   },
   "tables_trace_to_results": {
     "status": "PASS",
@@ -29,6 +33,6 @@
   },
   "git_clean": {
     "status": "FAIL",
-    "detail": "HEAD d424d08; modified tracked files: [' M data/manifest.csv', ' M docs/decisions.md', ' M paper_artifacts/MANIFEST.md', ' M paper_artifacts/numbers.json', ' M paper_artifacts/tables/table10_baselines.csv', ' M paper_artifacts/tables/table10_baselines.tex', ' M paper_artifacts/tables/table10b_baselines_wilcoxon.csv', ' M paper_artifacts/tables/table10b_baselines_wilcoxon.tex', ' M scripts/step15_paper_artifacts.py', ' M sim/routes.rou.xml']"
+    "detail": "HEAD a57d548; modified tracked files: [' M paper_artifacts/figures/figure1_pipeline.pdf', ' M paper_artifacts/figures/figure2_threat_model.pdf', ' M paper_artifacts/figures/figure3_fixed_te.pdf', ' M paper_artifacts/figures/figure4_E1_fpr_by_class.pdf', ' M paper_artifacts/figures/figure5_E2.pdf', ' M paper_artifacts/figures/figure6_E3.pdf', ' M paper_artifacts/figures/figure7_E5.pdf', ' M paper_artifacts/figures/figure8_E4.pdf', ' M paper_artifacts/figures/figure9_E6.pdf']"
   }
 }
