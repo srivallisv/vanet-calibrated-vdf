@@ -4,12 +4,12 @@ Table 1 (comparison with related work) is written with the paper text.
 
 | Kind | No. | File | Caption |
 |---|---|---|---|
-| Figure | 1 | figure1_pipeline | The pipeline: calibrated VDF (C1) and forwarding monitor (C2) feed the Layer-1 gate and the CNN-LSTM; its outputs drive the trust blacklist and the risk-aware router. |
-| Figure | 2 | figure2_threat_model | Threat model: the three attack scenarios S1 to S3. |
+| Figure | 1 | figure1_pipeline | The pipeline at the fog node: the calibrated VDF score (C1) enters Layer 1, the forwarding monitor (C2) adds black-hole evidence; the gate passes identities to the CNN-LSTM, whose outputs drive the trust blacklist and the router. |
+| Figure | 2 | figure2_threat_model | Threat model: (a) Sybil identities, (b) black and gray holes, (c) Sybil-assisted black holes. |
 | Table | 2 | table2_parameters | Simulation and system parameters. |
 | Table | 3 | table3_inputs | The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new). |
 | Figure | 3 | figure3_fixed_te | Answer times of honest vehicles in a Mix-2 fleet (campaign B, seed 1) against puzzle difficulty. A single fixed expected time fits only the fastest class; slower honest devices exceed it. |
-| Table | 4 | table4_E1 | E1, hardware normalisation (campaign B: N 150, S1, rho 0.20, 10 seeds per fleet). Mean [95% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL). |
+| Table | 4 | table4_E1 | E1, hardware normalisation (campaign B: N 150, S1, rho 0.20, 10 seeds per fleet). Mean [95% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL). n/a: Mix-0 has no class-L devices. |
 | Table | supp. | table4b_E1_wilcoxon | E1, paired Wilcoxon signed-rank tests CAL vs FIX over 10 seeds. |
 | Figure | 4 | figure4_E1_fpr_by_class | E1: false-positive rate of the VDF score (threshold 0.5) by device class and method for three fleet mixes (mean and 95% CI over 10 seeds). Mix-0 has only class H devices. |
 | Table | 5 | table5_E2 | E2, black-hole detection (campaign C: N 150, S2 and S3, rho 0.05-0.30, p 0.3-1.0, seeds 11-15). Identity metrics pooled per seed, mean [95% CI over 5 seeds]; S2 = black holes without Sybil identities. |
@@ -18,7 +18,7 @@ Table 1 (comparison with related work) is written with the paper text.
 | Table | 6 | table6_E3 | E3, routing under attack (campaign C grid: S2/S3, rho 0.10-0.30, p 0.5/1.0, 500 journeys per run). Mean over the grid per seed, mean [95% CI over 5 seeds]. |
 | Table | supp. | table6b_E3_wilcoxon | E3, paired Wilcoxon tests on per-run PDR (campaign C). |
 | Figure | 6 | figure6_E3 | E3: delivery ratio and black-hole drops under attack against the attacker ratio, and delivery against density (mean and 95% CI over seeds; 500 identical journeys per run for every router). |
-| Table | 7 | table7_E4 | E4, ablation (N 150, mixed attackers, rho 0.20, 10 test seeds 8-10 and 16-22). Mean [95% CI over seeds]; window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; paired Wilcoxon vs V3 with Holm over the 8 comparisons. |
+| Table | 7 | table7_E4 | E4, ablation (N 150, mixed attackers, rho 0.20, 10 test seeds 8-10 and 16-22). Mean [95% CI over seeds]; window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; paired Wilcoxon vs V3 with Holm over the 8 comparisons. A dash marks a metric that does not apply (V0 and V1 have no black-hole output). |
 | Table | supp. | table7b_E4_routing | E4, routing of the ablation systems, including R4 retrained with and without the terminal reward. |
 | Figure | 8 | figure8_E4 | E4 ablation: identity-level F1 of the four systems and the drop-one variants of V3, and the delivery ratio of the four systems (mean and 95% CI over 10 seeds). |
 | Table | 9 | table9_E5_calibration | E5, calibration overhead per vehicle over 600 s (m_cal 6) and channel share, mean [95% CI over 10 seeds]. |
@@ -26,7 +26,7 @@ Table 1 (comparison with related work) is written with the paper text.
 | Figure | 7 | figure7_E5 | E5: calibration airtime and share of MAC frames against density (m_cal 6, mean and 95% CI over 10 seeds). |
 | Table | 8 | table8_E6 | E6, robustness of C1 (N 150, S1, rho 0.20, seeds 11-15): device noise, calibration length and calibration sandbagging; the two-sided VDF check (D14.9) with its threshold re-calibrated on honest vehicles of the other seeds. Mean [95% CI over 5 seeds]. |
 | Figure | 9 | figure9_E6 | E6: Sybil detection F1 against device noise, calibration length and calibration sandbagging, without and with the two-sided VDF check (mean and 95% CI over 5 seeds). |
-| Table | supp. | table11a_E7_validation | E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100/250; mean over 3 training seeds). |
+| Table | supp. | table11a_E7_validation | E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100 and 250; mean over 3 training seeds); * marks the selected weight. |
 | Table | 11 | table11_E7 | E7, routers on the test runs after tuning (w* = 0.2 selected on validation); each value is first averaged over 3 training seeds per run, then mean [95% CI over runs]. |
 | Table | supp. | table11b_E7_wilcoxon | E7, paired Wilcoxon tests per test run. |
 | Table | 10 | table10_baselines | Comparison with re-implemented baselines on the campaign A test seeds (Part B protocol D14.3, trajectory eps grid to 150 m). |

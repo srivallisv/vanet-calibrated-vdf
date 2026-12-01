@@ -1,20 +1,21 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{E7, R4 risk weight w\_risk on validation (campaign A seeds 5-7, N 100/250; mean over 3 training seeds).}
+\caption{E7, R4 risk weight $w_{\mathrm{risk}}$ on validation (campaign A seeds 5--7, N 100 and 250; mean over 3 training seeds); * marks the selected weight.}
 \label{tab:table11a_E7_validation}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lllllll}
 \toprule
-Selected & w & pdr & drops & der & lost & pdr\_sd\_over\_seeds \\
+Selected & $w_{\mathrm{risk}}$ & PDR & Black-hole drops / journey & DER & Channel-loss share & PDR s.d. over training seeds \\
 \midrule
- & 0.0 & 0.2652 & 0.1587 & 0.2789 & 0.4957 & 0.0078 \\
-* & 0.2 & 0.275 & 0.1494 & 0.2769 & 0.5004 & 0.0071 \\
- & 0.4 & 0.2691 & 0.1413 & 0.2574 & 0.512 & 0.004 \\
- & 0.6 & 0.2654 & 0.1448 & 0.2644 & 0.5131 & 0.0109 \\
- & 0.8 & 0.268 & 0.1398 & 0.2598 & 0.5181 & 0.0076 \\
- & 1.0 & 0.2548 & 0.1372 & 0.255 & 0.5409 & 0.0032 \\
- & 1.5 & 0.2444 & 0.1341 & 0.257 & 0.555 & 0.0175 \\
+ & 0.0 & 0.265 & 0.159 & 0.279 & 0.496 & 0.008 \\
+* & 0.2 & 0.275 & 0.149 & 0.277 & 0.5 & 0.007 \\
+ & 0.4 & 0.269 & 0.141 & 0.257 & 0.512 & 0.004 \\
+ & 0.6 & 0.265 & 0.145 & 0.264 & 0.513 & 0.011 \\
+ & 0.8 & 0.268 & 0.14 & 0.26 & 0.518 & 0.008 \\
+ & 1.0 & 0.255 & 0.137 & 0.255 & 0.541 & 0.003 \\
+ & 1.5 & 0.244 & 0.134 & 0.257 & 0.555 & 0.018 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
+\end{adjustbox}
 \end{table}

@@ -1,9 +1,9 @@
-\begin{table}[t]
+\begin{sidewaystable}
 \centering
-\caption{E4, ablation (N 150, mixed attackers, rho 0.20, 10 test seeds 8-10 and 16-22). Mean [95\% CI over seeds]; window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; paired Wilcoxon vs V3 with Holm over the 8 comparisons.}
+\caption{E4, ablation (N 150, mixed attackers, $\rho$ 0.20, 10 test seeds 8--10 and 16--22). Mean [95\% CI over seeds]; window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; paired Wilcoxon vs V3 with Holm over the 8 comparisons. A dash marks a metric that does not apply (V0 and V1 have no black-hole output).}
 \label{tab:table7_E4}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lllllllllll}
 \toprule
 System & F1 (malicious) & F1 (Sybil) & Black-hole TPR & FPR (honest) & FPR class L & Window PR-AUC Sybil & Window PR-AUC BH & PDR & BH drops / journey & dF1 vs V3 (median), Holm p \\
@@ -16,7 +16,8 @@ V3 without burst ratio & 0.824 [0.806, 0.842] & 0.840 [0.820, 0.860] & 0.753 [0.
 V3 without delay deviation & 0.825 [0.809, 0.842] & 0.840 [0.821, 0.859] & 0.771 [0.745, 0.796] & 0.057 [0.050, 0.064] & 0.061 [0.045, 0.078] & - & - & - & - & -0.003, p=0.902 \\
 V3 without confidence weight & 0.827 [0.810, 0.845] & 0.842 [0.822, 0.863] & 0.772 [0.747, 0.797] & 0.055 [0.050, 0.061] & 0.061 [0.044, 0.078] & - & - & - & - & +0.000, p=1.000 \\
 V3 without black-hole gate & 0.802 [0.786, 0.818] & 0.847 [0.832, 0.862] & 0.651 [0.624, 0.678] & 0.007 [0.005, 0.008] & 0.003 [0.000, 0.007] & - & - & - & - & -0.025, p=0.016 \\
-V3 without P\_B in trust & 0.825 [0.809, 0.842] & 0.837 [0.819, 0.856] & 0.799 [0.769, 0.829] & 0.087 [0.076, 0.098] & 0.086 [0.064, 0.108] & - & - & - & - & -0.004, p=1.000 \\
+V3 without \$$P_B$\$ in trust & 0.825 [0.809, 0.842] & 0.837 [0.819, 0.856] & 0.799 [0.769, 0.829] & 0.087 [0.076, 0.098] & 0.086 [0.064, 0.108] & - & - & - & - & -0.004, p=1.000 \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}

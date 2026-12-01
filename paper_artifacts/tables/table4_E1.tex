@@ -1,9 +1,9 @@
-\begin{table}[t]
+\begin{sidewaystable}
 \centering
-\caption{E1, hardware normalisation (campaign B: N 150, S1, rho 0.20, 10 seeds per fleet). Mean [95\% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL).}
+\caption{E1, hardware normalisation (campaign B: N 150, S1, $\rho$ 0.20, 10 seeds per fleet). Mean [95\% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL). n/a: Mix-0 has no class-L devices.}
 \label{tab:table4_E1}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lllllllll}
 \toprule
 Fleet & Method & ROC-AUC [95\% bootstrap] & TPR at 5\% FPR & FPR (score $\geq$ 0.5) & FPR class L & Fairness gap & Pipeline F1 (Sybil) & Pipeline FPR \\
@@ -21,5 +21,6 @@ Mix-2 & CLS & 0.892 [0.882, 0.904] & 0.783 [0.758, 0.808] & 0.000 [0.000, 0.000]
 Mix-2 & CAL & 0.883 [0.871, 0.896] & 0.776 [0.749, 0.804] & 0.000 [0.000, 0.001] & 0.000 [0.000, 0.000] & 0.001 [0.000, 0.003] & 0.848 [0.840, 0.856] & 0.043 [0.033, 0.053] \\
 Mix-2 & ORC & 0.908 [0.899, 0.917] & 0.825 [0.810, 0.840] & 0.000 [0.000, 0.000] & 0.000 [0.000, 0.000] & 0.000 [0.000, 0.000] & - & - \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}

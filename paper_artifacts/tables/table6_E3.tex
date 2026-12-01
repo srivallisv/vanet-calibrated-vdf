@@ -1,9 +1,9 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{E3, routing under attack (campaign C grid: S2/S3, rho 0.10-0.30, p 0.5/1.0, 500 journeys per run). Mean over the grid per seed, mean [95\% CI over 5 seeds].}
+\caption{E3, routing under attack (campaign C grid: S2/S3, $\rho$ 0.10--0.30, p 0.5/1.0, 500 journeys per run). Mean over the grid per seed, mean [95\% CI over 5 seeds].}
 \label{tab:table6_E3}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lllllll}
 \toprule
 Router & PDR & Black-hole drops / journey & DER & Channel-loss share & Hops (delivered) & Delay (ms) \\
@@ -17,5 +17,6 @@ R3 DQN + blacklist & 0.275 [0.250, 0.299] & 0.183 [0.173, 0.193] & 0.284 [0.269,
 R4 proposed DQN & 0.285 [0.259, 0.311] & 0.189 [0.177, 0.201] & 0.282 [0.264, 0.300] & 0.483 [0.457, 0.509] & 5.488 [5.429, 5.546] & 3.29 \\
 R5 Liu et al. 2023 & 0.109 [0.098, 0.119] & 0.014 [0.011, 0.017] & 0.067 [0.059, 0.076] & 0.871 [0.861, 0.880] & 2.125 [2.108, 2.142] & 1.27 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
+\end{adjustbox}
 \end{table}

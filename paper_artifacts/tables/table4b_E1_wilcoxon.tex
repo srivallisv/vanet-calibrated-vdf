@@ -1,9 +1,9 @@
-\begin{table}[t]
+\begin{sidewaystable}
 \centering
 \caption{E1, paired Wilcoxon signed-rank tests CAL vs FIX over 10 seeds.}
 \label{tab:table4b_E1_wilcoxon}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llllllll}
 \toprule
 Fleet & Metric & Median diff (CAL-FIX) & CAL higher & CAL lower & n & p & p (Holm, per fleet) \\
@@ -21,5 +21,6 @@ Mix-2 & tpr\_at\_fpr5 & 0.7073 & 10 & 0 & 10 & 0.002 & 0.0078 \\
 Mix-2 & fpr\_L & -0.9303 & 0 & 10 & 10 & 0.002 & 0.0078 \\
 Mix-2 & fairness\_gap & -0.9256 & 0 & 10 & 10 & 0.002 & 0.0078 \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}

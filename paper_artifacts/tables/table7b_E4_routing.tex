@@ -1,9 +1,9 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
 \caption{E4, routing of the ablation systems, including R4 retrained with and without the terminal reward.}
 \label{tab:table7b_E4_routing}
 \footnotesize
-\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lllll}
 \toprule
 System & Router & PDR & DER & DROPS \\
@@ -15,5 +15,6 @@ V3 C1+C2 (proposed) & R4\_ProposedDQN & 0.263 [0.246, 0.280] & 0.273 [0.249, 0.2
 V3 C1+C2 (proposed) & R4\_retrained\_noTerm & 0.080 [0.072, 0.088] & 0.295 [0.261, 0.328] & 0.120 [0.102, 0.137] \\
 V3 C1+C2 (proposed) & R4\_retrained\_ref & 0.260 [0.242, 0.278] & 0.288 [0.266, 0.310] & 0.154 [0.135, 0.172] \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
+\end{adjustbox}
 \end{table}

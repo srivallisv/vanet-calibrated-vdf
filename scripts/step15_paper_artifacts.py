@@ -81,25 +81,55 @@ def paired(a, b):
     return float(np.median(d)) if len(d) else np.nan, int((d > 0).sum()), int((d < 0).sum()), len(d), p
 
 
-def save_table(df, name, caption, number=None):
+# Symbols written as LaTeX math in the .tex tables (the CSV keeps plain text) (D16.3)
+SYM = [(r"\bsigma_fleet\b", r"$\sigma_{\mathrm{fleet}}$"), (r"\bsigma_L\b", r"$\sigma_L$"), (r"\bm_cal\b", r"$m_{\mathrm{cal}}$"),
+       (r"\bw_risk\b", r"$w_{\mathrm{risk}}$"), (r"\bw\*", r"$w^*$"), (r"\bt_ref\b", r"$t_{\mathrm{ref}}$"), (r"\br_ref\b", r"$r_{\mathrm{ref}}$"),
+       (r"\blambda_hist\b", r"$\lambda_{\mathrm{hist}}$"), (r"\btau\b", r"$\tau$"), (r"\btau_fw\b", r"$\tau_{fw}$"), (r"\bW_f\b", r"$W_f$"),
+       (r"\bn_0\b", r"$n_0$"), (r"\bP_B\b", r"$P_B$"), (r"\bP_S\b", r"$P_S$"), (r"\brho\b", r"$\rho$"), (r"(?<=\d) x (?=\d)", r"$\times$"),
+       (r"(?<=\d)-(?=\d)", "--"), (r">=", r"$\geq$")]
+CAPCLEAN = [(r" ?\(D1\d\.\d+\)", ""), (r"Part B protocol D14\.3", "same protocol"), (r" ?\(Defect [A-Z]\d+\)", ""),
+            (r" ?\(Equation E\d+\)", ""), (r",? ?Defect [A-Z]\d+", ""), (r" ?\(E\d+\)", "")]
+
+
+def tex(x, math=True):
+    import re
+    t = str(x)
+    for a, b in CAPCLEAN:
+        t = re.sub(a, b, t)
+    keep = []
+    if math:
+        for a, b in SYM:
+            t = re.sub(a, lambda m, b=b: (keep.append(b), f"\x00{len(keep) - 1}\x00")[1], t)
+    t = (t.replace("\\", "\\textbackslash{}").replace("&", "\\&").replace("%", "\\%").replace("_", "\\_")
+         .replace("#", "\\#").replace("$", "\\$").replace("{", "\\{").replace("}", "\\}"))
+    return re.sub("\x00(\\d+)\x00", lambda m: keep[int(m.group(1))], t)
+
+
+def save_table(df, name, caption, number=None, code_cols=()):
     df.to_csv(TAB / f"{name}.csv", index=False)
-    esc = lambda x: (str(x).replace("\\", "\\textbackslash{}").replace("&", "\\&").replace("%", "\\%").replace("_", "\\_")
-                     .replace("#", "\\#").replace("$", "\\$").replace("{", "\\{").replace("}", "\\}").replace(">=", "$\\geq$"))
+    wide = len(df.columns) >= 8                      # wide tables go on a landscape page instead of being shrunk
+    env = "sidewaystable" if wide else "table"
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
-        f.write("\\begin{table}[t]\n\\centering\n\\caption{" + esc(caption) + "}\n\\label{tab:" + name + "}\n")
-        # long-text columns wrap (p-column), the whole table is scaled to the text width
+        f.write(f"\\begin{{{env}}}" + ("" if wide else "[tbp]") + "\n\\centering\n\\caption{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
-        spec = "".join("p{0.42\\linewidth}" if longest[c] > 45 else "l" for c in df.columns)
-        f.write("\\footnotesize\n\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(esc(c) for c in df.columns) + " \\\\\n\\midrule\n")
+        nlong = sum(longest[c] > 45 for c in df.columns)
+        spec = "".join(f"p{{{0.5 / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
+        f.write("\\footnotesize\n\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
-            f.write(" & ".join(esc(v) for v in row) + " \\\\\n")
-        f.write("\\bottomrule\n\\end{tabular}}\n\\end{table}\n")
+            f.write(" & ".join(f"\\texttt{{{tex(v, False)}}}" if c in code_cols else tex(v) for c, v in zip(df.columns, row)) + " \\\\\n")
+        f.write(f"\\bottomrule\n\\end{{tabular}}\n\\end{{adjustbox}}\n\\end{{{env}}}\n")
     MANIFEST.append(("Table", number, name, caption))
 
 
 def save_fig(fig, name, caption, number=None):
-    fig.savefig(FIG / f"{name}.png", dpi=300, bbox_inches="tight"); fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
+    fig.savefig(FIG / f"{name}.png", dpi=300, bbox_inches="tight"); fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight", metadata={"CreationDate": None})  # deterministic PDF (D16.2)
     plt.close(fig); MANIFEST.append(("Figure", number, name, caption))
+
+
+def panels(axs, titles):
+    """Panel letters (a), (b), ... with a short title above each subplot (D16.3)."""
+    for i, (ax, t) in enumerate(zip(axs, titles)):
+        ax.set_title(f"({chr(97 + i)}) {t}", fontsize=10, loc="left")
 
 
 def boot_auc(y, s, groups, n, fn=roc_auc_score, key="auc"):
@@ -158,7 +188,7 @@ def table_inputs():
     d = d[d.role == "model_input"].reset_index(drop=True)
     d.insert(0, "No.", range(1, len(d) + 1))
     save_table(d[["No.", "name", "group", "meaning"]].rename(columns={"name": "Input", "group": "Group", "meaning": "Meaning"}),
-               "table3_inputs", "The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new).", 3)
+               "table3_inputs", "The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new).", 3, code_cols=("Input",))
 
 
 # ================================================================== Figure 3: why a fixed expected time fails
@@ -175,8 +205,8 @@ def figure_fixed_te():
     T = np.linspace(ev["T"].min(), ev["T"].max(), 50)
     te = cc["t_ref"] * T + cc["r_ref"]
     ax.plot(T / 1000, te, color="#191919", lw=2, label="fixed expected time (FIX)")
-    ax.fill_between(T / 1000, te, te * (1 + 2 * cc["sigma_fleet"]), color="#191919", alpha=0.12, lw=0, label="FIX tolerance (+2 sigma_fleet)")
-    ax.set_xlabel("puzzle difficulty T (thousand squarings)"); ax.set_ylabel("answer time Ta (s)")
+    ax.fill_between(T / 1000, te, te * (1 + 2 * cc["sigma_fleet"]), color="#191919", alpha=0.12, lw=0, label=r"FIX tolerance ($+2\sigma_{\mathrm{fleet}}$)")
+    ax.set_xlabel(r"puzzle difficulty $T$ (thousand squarings)"); ax.set_ylabel(r"answer time $T_a$ (s)")
     ax.legend(frameon=False, loc="upper left")
     NUM["fig3_ratio_L_over_FIX_median"] = float((ev[ev.device_class == "L"].Ta / (cc["t_ref"] * ev[ev.device_class == "L"]["T"] + cc["r_ref"])).median())
     save_fig(fig, "figure3_fixed_te", "Answer times of honest vehicles in a Mix-2 fleet (campaign B, seed 1) against puzzle difficulty. "
@@ -214,7 +244,7 @@ def e1():
             r["Pipeline F1 (Sybil)"] = r["Pipeline FPR"] = "-"
         rows.append(r)
     save_table(pd.DataFrame(rows), "table4_E1", "E1, hardware normalisation (campaign B: N 150, S1, rho 0.20, 10 seeds per fleet). "
-               "Mean [95% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL).", 4)
+               "Mean [95% CI over seeds]; ROC-AUC with a bootstrap interval over vehicles. Pipeline = E4 systems V2 (FIX) and V3 (CAL). n/a: Mix-0 has no class-L devices.", 4)
     # significance CAL vs FIX
     t = []
     for mix in sc.mix.unique():
@@ -240,9 +270,12 @@ def e1():
                 ax.bar(i + (j - 1.5) * 0.2, mu, 0.18, color=C[j], hatch=HT[j], edgecolor="white", linewidth=0.5, label=m if (i == 0 and mix == "Mix-1") else None)
                 if np.isfinite(l):
                     ax.errorbar(i + (j - 1.5) * 0.2, mu, yerr=[[mu - max(l, 0)], [h - mu]], color="#444444", lw=1, capsize=2)
-        ax.set_xticks(range(3)); ax.set_xticklabels(["class H", "class M", "class L"]); ax.set_xlabel(mix)
-    axs[0].set_ylabel("false-positive rate on honest identities")
-    fig.legend(*axs[1].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.06))
+        ax.set_xticks(range(3)); ax.set_xticklabels(["class H", "class M", "class L"])
+        if mix == "Mix-0":
+            ax.text(1.5, 0.45, "no class-M or class-L\ndevices in Mix-0", ha="center", va="center", fontsize=9, color="#555555")
+    axs[0].set_ylabel("false-positive rate on honest identities"); axs[0].set_ylim(0, 1)
+    panels(axs, ("Mix-0 (100 % class H)", "Mix-1", "Mix-2"))
+    fig.legend(*axs[1].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.12))
     save_fig(fig, "figure4_E1_fpr_by_class", "E1: false-positive rate of the VDF score (threshold 0.5) by device class and method "
              "for three fleet mixes (mean and 95% CI over 10 seeds). Mix-0 has only class H devices.", 4)
 
@@ -285,7 +318,7 @@ def e2():
         t.append(dict(Comparison=f"D4 vs {DLAB[det]}", **{"Median diff (per run)": md, "D4 higher": pos, "D4 lower": neg, "n runs": n, "p": p}))
     T = pd.DataFrame(t); T["p (Holm)"] = holm(T.p.values); save_table(T.round(4), "table5b_E2_wilcoxon", "E2, paired Wilcoxon tests on per-run identity F1.", None)
     fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.2), sharey=True)
-    for ax, (scen, var, xl) in zip(axs, (("S2", "p", "drop probability p (S2)"), ("S3", "p", "drop probability p (S3)"), (None, "rho", "attacker ratio rho (S2+S3)"))):
+    for ax, (scen, var, xl) in zip(axs, (("S2", "p", r"drop probability $p$"), ("S3", "p", r"drop probability $p$"), (None, "rho", r"attacker ratio $\rho$"))):
         for j, det in enumerate(DET):
             g = R[(R.detector == det) & ((R.scenario == scen) if scen else True)]
             xs = sorted(g[var].unique()); mu, lo, hi = [], [], []
@@ -295,7 +328,8 @@ def e2():
             ax.plot(xs, mu, marker=MK[j], color=C[j], label=DLAB[det]); ax.fill_between(xs, lo, hi, color=C[j], alpha=0.15, lw=0)
         ax.set_xlabel(xl)
     axs[0].set_ylabel("identity-level F1"); axs[0].set_ylim(0, 1)
-    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.07))
+    panels(axs, ("S2: black/gray hole", "S3: Sybil-assisted", "S2 and S3, all p"))
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.13))
     save_fig(fig, "figure5_E2", "E2: identity-level F1 of the four black-hole detectors against the drop probability p and the attacker ratio "
              "(mean and 95% CI over 5 seeds).", 5)
 
@@ -340,17 +374,18 @@ def e3():
             for x in xs:
                 m_, s_, l_, h_, n_ = ci(g[g[var] == x][k]); mu.append(m_); lo.append(l_); hi.append(h_)
             ax.plot(xs, mu, marker=MK[j], color=C[j], label=RLAB[r]); ax.fill_between(xs, lo, hi, color=C[j], alpha=0.12, lw=0)
-    axs[0].set_xlabel("attacker ratio rho (S3, p = 1)"); axs[0].set_ylabel("packet delivery ratio")
-    axs[1].set_xlabel("attacker ratio rho (S3, p = 1)"); axs[1].set_ylabel("black-hole drops per journey")
-    axs[2].set_xlabel("vehicles N (S3, rho 0.20, p = 1)"); axs[2].set_ylabel("packet delivery ratio")
-    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.12))
+    axs[0].set_xlabel(r"attacker ratio $\rho$ (S3, $p=1$)"); axs[0].set_ylabel("packet delivery ratio")
+    axs[1].set_xlabel(r"attacker ratio $\rho$ (S3, $p=1$)"); axs[1].set_ylabel("black-hole drops per journey")
+    axs[2].set_xlabel(r"vehicles $N$ (S3, $\rho=0.2$, $p=1$)"); axs[2].set_ylabel("packet delivery ratio")
+    panels(axs, ("delivery", "black-hole drops", "delivery vs density"))
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.17))
     fig.tight_layout(); save_fig(fig, "figure6_E3", "E3: delivery ratio and black-hole drops under attack against the attacker ratio, and delivery "
                                  "against density (mean and 95% CI over seeds; 500 identical journeys per run for every router).", 6)
 
 
 # ================================================================== E4: Table 7 + Figure (ablation)
 VLAB = {"V0": "V0 base (FIX, no C2)", "V1": "V1 +C1 (CAL)", "V2": "V2 +C2 (FIX)", "V3": "V3 C1+C2 (proposed)", "V3-noBR": "V3 without burst ratio",
-        "V3-noDD": "V3 without delay deviation", "V3-noW": "V3 without confidence weight", "V3-noGate": "V3 without black-hole gate", "V3-noPB": "V3 without P_B in trust"}
+        "V3-noDD": "V3 without delay deviation", "V3-noW": "V3 without confidence weight", "V3-noGate": "V3 without black-hole gate", "V3-noPB": r"V3 without $P_B$ in trust"}
 
 
 def e4():
@@ -388,7 +423,7 @@ def e4():
     T["dF1 vs V3 (median), Holm p"] = [("-" if v == "V3" else f"{pv[v][0]:+.3f}, p={hmap[v]:.3f}") for v in VLAB]
     save_table(T, "table7_E4", "E4, ablation (N 150, mixed attackers, rho 0.20, 10 test seeds 8-10 and 16-22). Mean [95% CI over seeds]; "
                "window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; "
-               "paired Wilcoxon vs V3 with Holm over the 8 comparisons.", 7)
+               "paired Wilcoxon vs V3 with Holm over the 8 comparisons. A dash marks a metric that does not apply (V0 and V1 have no black-hole output).", 7)
     rt = Rt.copy(); rows = []
     for (v, r), g in rt.groupby(["variant", "router_used"], sort=False):
         row = dict(System=VLAB.get(v, v), Router=r)
@@ -410,6 +445,7 @@ def e4():
         mu, s, l, h, n = ci(rr.pdr); axs[1].bar(i, mu, color=C[i], hatch=HT[i], edgecolor="white", width=0.7)
         axs[1].errorbar(i, mu, yerr=[[mu - l], [h - mu]], color="#444444", lw=1, capsize=2)
     axs[1].set_xticks(range(4)); axs[1].set_xticklabels(["V0\n(R3)", "V1\n(R3)", "V2\n(R4)", "V3\n(R4)"]); axs[1].set_ylabel("packet delivery ratio")
+    panels(axs, ("detection", "routing (single trained router)"))
     fig.tight_layout(); save_fig(fig, "figure8_E4", "E4 ablation: identity-level F1 of the four systems and the drop-one variants of V3, and the "
                                  "delivery ratio of the four systems (mean and 95% CI over 10 seeds).", 8)
 
@@ -442,7 +478,8 @@ def e5():
         for n in xs:
             m_, s_, l_, h_, n_ = ci(R[R.N == n][k] * sc); mu.append(m_); lo.append(l_); hi.append(h_)
         ax.plot(xs, mu, marker="o", color=C[0]); ax.fill_between(xs, lo, hi, color=C[0], alpha=0.15, lw=0)
-        ax.set_xlabel("vehicles N"); ax.set_ylabel(lab); ax.set_ylim(bottom=0)
+        ax.set_xlabel(r"vehicles $N$"); ax.set_ylabel(lab); ax.set_ylim(bottom=0)
+    panels(axs, ("airtime", "share of frames"))
     fig.tight_layout(); save_fig(fig, "figure7_E5", "E5: calibration airtime and share of MAC frames against density (m_cal 6, mean and 95% CI over 10 seeds).", 7)
 
 
@@ -468,9 +505,9 @@ def e6():
                "calibration sandbagging; the two-sided VDF check (D14.9) with its threshold re-calibrated on honest vehicles of the other seeds. "
                "Mean [95% CI over 5 seeds].", 8)
     fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.2), sharey=True)
-    for ax, (st, xl) in zip(axs, (("sigma_L", "device noise sigma_L"), ("m_cal", "calibration puzzles m_cal"), ("sandbag", "sandbagging factor"))):
+    for ax, (st, xl) in zip(axs, (("sigma_L", r"device noise $\sigma_L$"), ("m_cal", r"calibration puzzles $m_{\mathrm{cal}}$"), ("sandbag", r"sandbagging factor $\eta$"))):
         g = R[R.setting == st]; xs = sorted(g.value.unique())
-        for j, (lab, getter) in enumerate((("pipeline (D12.1)", lambda x, s=st: R[(R.setting == s) & (R.value == x)].id_f1),
+        for j, (lab, getter) in enumerate((("pipeline (trust blacklist only)", lambda x, s=st: R[(R.setting == s) & (R.value == x)].id_f1),
                                            ("with two-sided VDF check", lambda x, s=st: B[B.set == key[(s, R[(R.setting == s) & (R.value == x)].suffix.iloc[0])] + "_recal"].f1_u))):
             mu, lo, hi = [], [], []
             for x in xs:
@@ -478,7 +515,8 @@ def e6():
             ax.plot(xs, mu, marker=MK[j], color=C[j], label=lab); ax.fill_between(xs, lo, hi, color=C[j], alpha=0.15, lw=0)
         ax.set_xlabel(xl)
     axs[0].set_ylabel("identity-level F1 (Sybil)")
-    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.07))
+    panels(axs, ("device noise", "calibration length", "sandbagging"))
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.13))
     save_fig(fig, "figure9_E6", "E6: Sybil detection F1 against device noise, calibration length and calibration sandbagging, without and "
              "with the two-sided VDF check (mean and 95% CI over 5 seeds).", 9)
 
@@ -501,39 +539,80 @@ def baselines():
 
 
 # ================================================================== Figures 1 and 2: schematics
-def box(ax, x, y, w, h, text, fc):
+def box(ax, x, y, w, h, text, fc, fs=8.5):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.04", fc=fc, ec="#555555", lw=1))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=8.5)
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs)
 
 
-def arrow(ax, x1, y1, x2, y2):
-    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", color="#444444", lw=1.2))
+def arrow(ax, x1, y1, x2, y2, col="#444444", ls="-"):
+    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2, linestyle=ls))
 
 
 def schematics():
-    fig, ax = plt.subplots(figsize=(10, 3.4)); ax.set_xlim(0, 10); ax.set_ylim(0, 3.4); ax.axis("off")
+    # Figure 1: processing pipeline at the fog node (D16.3: no internal step codes, symbols as in the text)
+    fig, ax = plt.subplots(figsize=(10, 3.7)); ax.set_xlim(0, 10); ax.set_ylim(-0.25, 3.45); ax.axis("off")
     L, M, R_ = "#dbe9fa", "#fde3d4", "#d5f3ec"
-    box(ax, 0.1, 1.9, 1.5, 1.3, "Vehicles:\nbeacons,\nVDF answers,\nforwarded\npackets", "#eeeeee")
-    box(ax, 2.1, 2.45, 1.9, 0.75, "C1: per-vehicle\nVDF calibration\n(m_cal puzzles)", L)
-    box(ax, 2.1, 1.45, 1.9, 0.75, "Layer 1: VDF, spatial,\ntemporal, history\nscores -> SS", L)
-    box(ax, 2.1, 0.3, 1.9, 0.85, "C2: forwarding\nmonitor: FR, p_hat,\nBR, DD, BH score", M)
-    box(ax, 4.5, 1.25, 1.8, 1.2, "Gate (E34)\nSS > T_ss or\nBH > T_bh", "#f4ecd6")
-    box(ax, 6.7, 1.25, 1.5, 1.2, "CNN-LSTM\n29 inputs, W = 7\nP_S, P_B", R_)
-    box(ax, 8.5, 2.0, 1.4, 0.9, "Trust and\nblacklist (D12.1)", R_)
-    box(ax, 8.5, 0.5, 1.4, 0.9, "R4 DQN router\n(risk-aware)", R_)
-    arrow(ax, 1.7, 2.65, 2.1, 2.8); arrow(ax, 1.7, 2.5, 2.1, 1.85); arrow(ax, 1.7, 2.3, 2.1, 0.8)
-    arrow(ax, 3.05, 2.45, 3.05, 2.2); arrow(ax, 4.0, 1.85, 4.5, 1.95); arrow(ax, 4.0, 0.75, 4.5, 1.5)
-    arrow(ax, 6.3, 1.85, 6.7, 1.85); arrow(ax, 8.2, 2.0, 8.5, 2.4); arrow(ax, 9.2, 2.0, 9.2, 1.4)
-    save_fig(fig, "figure1_pipeline", "The pipeline: calibrated VDF (C1) and forwarding monitor (C2) feed the Layer-1 gate and the CNN-LSTM; "
-             "its outputs drive the trust blacklist and the risk-aware router.", 1)
-    fig, axs = plt.subplots(1, 3, figsize=(10, 2.8))
-    for ax, (t, txt, col) in zip(axs, (("S1 Sybil", "one device claims k identities\nat fake positions; it must solve\nVDF puzzles for all of them", C[0]),
-                                        ("S2 black / gray hole", "one identity drops forwarded\npackets with probability p\n(p = 1 black hole, p < 1 gray hole)", C[1]),
-                                        ("S3 Sybil-assisted\nblack hole", "Sybil identities attract routes;\nthe device drops the packets\nthey receive with probability p", C[2]))):
-        ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-        ax.add_patch(FancyBboxPatch((0.03, 0.05), 0.94, 0.9, boxstyle="round,pad=0.01,rounding_size=0.05", fc="white", ec=col, lw=2))
-        ax.text(0.5, 0.78, t, ha="center", va="center", fontsize=10.5, weight="bold"); ax.text(0.5, 0.38, txt, ha="center", va="center", fontsize=9)
-    save_fig(fig, "figure2_threat_model", "Threat model: the three attack scenarios S1 to S3.", 2)
+    ax.add_patch(FancyBboxPatch((1.95, -0.15), 8.0, 3.5, boxstyle="round,pad=0.02,rounding_size=0.06", fc="none", ec="#999999", lw=1, ls="--"))
+    ax.text(9.9, 3.22, "fog node", ha="right", va="center", fontsize=9, style="italic", color="#666666")
+    box(ax, 0.05, 1.0, 1.55, 1.9, "Vehicles\n(via RSUs):\nbeacons,\nVDF answers,\noverheard\nforwarding\nreports", "#eeeeee")
+    box(ax, 2.15, 2.35, 2.0, 0.8, "C1: per-vehicle\ncalibration $(a_v, r_v, \sigma_{\mathrm{rel},v})$", L)
+    box(ax, 2.15, 1.25, 2.0, 0.8, "Layer 1: calibrated VDF,\nspatial, temporal and\nhistory scores $\\to SS_i$", L)
+    box(ax, 2.15, 0.05, 2.0, 0.9, "C2: forwarding monitor\n$FR_j,\\ \\hat p_j,\\ BR_j,\\ DD_j$\n$\\to \mathrm{BH}_j$", M)
+    box(ax, 4.55, 1.0, 1.55, 1.2, "Gate\n$SS_i > T_{ss}$\nor\n$\mathrm{BH}_i > T_{bh}$", "#f4ecd6")
+    box(ax, 6.45, 1.0, 1.55, 1.2, "CNN-LSTM\n29 inputs, $W=7$\n$\\to P_S,\\ P_B$", R_)
+    box(ax, 8.35, 1.85, 1.5, 1.0, "Trust and\nblacklist\n($\\theta = 0.245$)", R_)
+    box(ax, 8.35, 0.2, 1.5, 1.0, "R4 risk-aware\nDQN router", R_)
+    arrow(ax, 1.65, 2.5, 2.15, 2.75); arrow(ax, 1.65, 1.95, 2.15, 1.65); arrow(ax, 1.65, 1.3, 2.15, 0.5)
+    arrow(ax, 3.15, 2.35, 3.15, 2.05); arrow(ax, 4.15, 1.65, 4.55, 1.65); arrow(ax, 4.15, 0.5, 4.55, 1.2)
+    arrow(ax, 6.1, 1.6, 6.45, 1.6); arrow(ax, 8.0, 1.8, 8.35, 2.3); arrow(ax, 9.1, 1.85, 9.1, 1.2)
+    arrow(ax, 4.15, 0.3, 8.35, 0.45, col="#c0602a", ls="--")
+    ax.text(6.2, 0.18, "$FR_n$, $\mathrm{BH}_n$ (router state)", ha="center", fontsize=7.5, color="#c0602a")
+    save_fig(fig, "figure1_pipeline", "The pipeline at the fog node: the calibrated VDF score (C1) enters Layer 1, the forwarding monitor (C2) "
+             "adds black-hole evidence; the gate passes identities to the CNN-LSTM, whose outputs drive the trust blacklist and the router.", 1)
+
+    # Figure 2: threat model sketches
+    HON, ATT, GH, RSU = "#257de0", "#d63a3a", "#f3b0b0", "#555555"
+    fig, axs = plt.subplots(1, 3, figsize=(10.5, 2.9))
+    def road(ax):
+        ax.set_xlim(0, 10); ax.set_ylim(0.4, 5.8); ax.axis("off"); ax.set_aspect("equal")
+        ax.add_patch(plt.Rectangle((0, 2.2), 10, 1.6, fc="#f0f0f0", ec="none")); ax.plot([0, 10], [3, 3], color="#bbbbbb", lw=1, ls=(0, (4, 3)))
+        ax.plot([5], [5.2], marker="^", ms=11, color=RSU); ax.text(5.45, 5.2, "RSU + fog", fontsize=7.5, va="center")
+    def car(ax, x, y, col, hollow=False, lab=None):
+        ax.add_patch(FancyBboxPatch((x - 0.45, y - 0.25), 0.9, 0.5, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                    fc="white" if hollow else col, ec=col, lw=1.4, ls="--" if hollow else "-"))
+        if lab: ax.text(x, y - 0.6, lab, ha="center", va="top", fontsize=7.5)
+    def pkt(ax, x1, y1, x2, y2, col="#333333", ls="-"):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.1, linestyle=ls, shrinkA=8, shrinkB=8))
+    # S1
+    ax = axs[0]; road(ax)
+    car(ax, 1.2, 2.6, HON); car(ax, 8.6, 3.4, HON); car(ax, 3.0, 2.6, ATT, lab="attacker")
+    for x, y in ((5.2, 3.4), (6.6, 2.6), (7.6, 3.4)):
+        car(ax, x, y, ATT, hollow=True); ax.plot([3.45, x - 0.45], [2.6, y], color=ATT, lw=0.8, ls=":")
+    ax.text(6.4, 1.6, "fake identities at\nfake positions", ha="center", fontsize=7.5, color=ATT)
+    pkt(ax, 3.0, 2.9, 4.9, 5.0, col=RSU, ls="--"); ax.text(1.6, 4.55, "VDF answers for\nall $k$ identities", fontsize=7.5)
+    ax.set_title("(a) S1: Sybil", fontsize=10, loc="left")
+    # S2
+    ax = axs[1]; road(ax)
+    car(ax, 1.2, 2.6, HON, lab="source"); car(ax, 5.0, 2.6, ATT, lab="relay"); car(ax, 8.8, 2.6, HON, lab="destination")
+    pkt(ax, 1.2, 2.6, 5.0, 2.6); ax.plot([6.0, 7.6], [2.6, 2.6], color="#999999", lw=1.1, ls=":")
+    ax.text(6.8, 2.6, "$\\times$", ha="center", va="center", fontsize=16, color=ATT)
+    ax.text(5.0, 0.95, "drops each forwarded packet with\nprobability $p$ ($p=1$ black hole, $p<1$ gray hole)", ha="center", fontsize=7.5, color=ATT)
+    ax.set_title("(b) S2: black / gray hole", fontsize=10, loc="left")
+    # S3
+    ax = axs[2]; road(ax)
+    car(ax, 1.0, 2.6, HON, lab="source"); car(ax, 3.8, 2.6, ATT, lab="attacker"); car(ax, 9.0, 2.6, HON, lab="destination")
+    for x, y in ((6.0, 3.4), (7.2, 2.6)):
+        car(ax, x, y, ATT, hollow=True); ax.plot([4.25, x - 0.45], [2.6, y], color=ATT, lw=0.8, ls=":")
+    pkt(ax, 1.0, 2.6, 6.0, 3.4, col="#333333")
+    ax.text(6.0, 4.3, "fake identity near the\ndestination attracts routes", ha="center", fontsize=7.5, color=ATT)
+    ax.text(5.0, 0.95, "the attacker drops the packets its\nidentities receive with probability $p$", ha="center", fontsize=7.5, color=ATT)
+    ax.set_title("(c) S3: Sybil-assisted black hole", fontsize=10, loc="left")
+    from matplotlib.patches import Patch
+    hs = [Patch(fc=HON, ec=HON, label="honest vehicle"), Patch(fc=ATT, ec=ATT, label="malicious device"),
+          Patch(fc="white", ec=ATT, ls="--", label="Sybil (fake) identity")]
+    fig.legend(handles=hs, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.03), fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    save_fig(fig, "figure2_threat_model", "Threat model: (a) Sybil identities, (b) black and gray holes, (c) Sybil-assisted black holes.", 2)
 
 
 # ================================================================== E7: router risk-weight tuning
@@ -543,10 +622,14 @@ def e7():
         log("E7 results not available yet - skipped"); return
     V = pd.read_csv(d / "E7_validation_summary.csv"); sel = json.load(open(d / "E7_selection.json"))
     V.insert(0, "Selected", ["*" if abs(w - sel["w_star"]) < 1e-9 else "" for w in V.w])
-    save_table(V.round(4), "table11a_E7_validation", "E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100/250; mean over 3 training seeds).", None)
+    V = V.rename(columns={"w": "w_risk", "pdr": "PDR", "drops": "Black-hole drops / journey", "der": "DER", "lost": "Channel-loss share",
+                          "pdr_sd_over_seeds": "PDR s.d. over training seeds"})
+    save_table(V.round(3), "table11a_E7_validation", "E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100 and 250; mean over 3 "
+               "training seeds); * marks the selected weight.", None)
     P = pd.read_csv(d / "E7_test_per_run_mean_over_training_seeds.csv"); rows = []
     for (st, sy), g in P.groupby(["set", "system"]):
-        row = {"Test set": {"E4": "E4 seeds (mixed attackers)", "C": "Campaign C (p 1.0)"}[st], "Router": sy}
+        row = {"Test set": {"E4": "E4 test seeds (mixed attackers)", "C": "Campaign C (S3, p = 1)"}[st],
+               "Router": {"R3_Base": "R3 (Sybil-only)"}.get(sy, f"R4 (w* = {sy.split('_w')[-1]})" if "_w" in sy else sy)}
         for k, lab in (("pdr", "PDR"), ("drops", "Black-hole drops / journey"), ("der", "DER"), ("lost", "Channel-loss share")):
             mu, s_, l, h, n = ci(g[k]); row[lab] = fmt(mu, l, h)
         rows.append(row); NUM[f"E7_{st}_{sy}_PDR"] = float(g.pdr.mean())
