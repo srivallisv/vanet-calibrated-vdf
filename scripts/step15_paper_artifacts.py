@@ -87,10 +87,13 @@ def save_table(df, name, caption, number=None):
                      .replace("#", "\\#").replace("$", "\\$").replace("{", "\\{").replace("}", "\\}").replace(">=", "$\\geq$"))
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
         f.write("\\begin{table}[t]\n\\centering\n\\caption{" + esc(caption) + "}\n\\label{tab:" + name + "}\n")
-        f.write("\\begin{tabular}{" + "l" * len(df.columns) + "}\n\\toprule\n" + " & ".join(esc(c) for c in df.columns) + " \\\\\n\\midrule\n")
+        # long-text columns wrap (p-column), the whole table is scaled to the text width
+        longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
+        spec = "".join("p{0.42\\linewidth}" if longest[c] > 45 else "l" for c in df.columns)
+        f.write("\\footnotesize\n\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(esc(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
             f.write(" & ".join(esc(v) for v in row) + " \\\\\n")
-        f.write("\\bottomrule\n\\end{tabular}\n\\end{table}\n")
+        f.write("\\bottomrule\n\\end{tabular}}\n\\end{table}\n")
     MANIFEST.append(("Table", number, name, caption))
 
 
@@ -99,8 +102,11 @@ def save_fig(fig, name, caption, number=None):
     plt.close(fig); MANIFEST.append(("Figure", number, name, caption))
 
 
-def boot_auc(y, s, groups, n, fn=roc_auc_score):
-    """Bootstrap interval of an AUC, resampling groups (physical vehicles) with replacement."""
+def boot_auc(y, s, groups, n, fn=roc_auc_score, key="auc"):
+    """Bootstrap interval of an AUC, resampling groups (physical vehicles) with replacement. The generator is seeded
+    from `key`, so every interval is identical whatever subset or order of steps is run (D16.1)."""
+    import zlib
+    RNG = np.random.default_rng(zlib.crc32(key.encode()))
     y, s, groups = np.asarray(y), np.asarray(s), np.asarray(groups)
     ug, inv = np.unique(groups, return_inverse=True)
     idx_by_g = np.split(np.argsort(inv, kind="stable"), np.cumsum(np.bincount(inv))[:-1])
@@ -193,7 +199,7 @@ def e1():
             frames.append(x)
         x = pd.concat(frames)
         for m in ("FIX", "CLS", "CAL", "ORC"):
-            boot[(mix, m)] = boot_auc(x.y_sybil.values, x[f"vdf_score_{m}"].values, x.grp.values, A.boot)
+            boot[(mix, m)] = boot_auc(x.y_sybil.values, x[f"vdf_score_{m}"].values, x.grp.values, A.boot, key=f"E1|{mix}|{m}")
     rows = []
     for (mix, m), g in sc.groupby(["mix", "method"], sort=False):
         r = dict(Fleet=mix, Method=m)
@@ -358,8 +364,8 @@ def e4():
             d = d[d.warmup_flag == 0]; d = d[d.groupby("identity_id").cumcount() >= 6]
             d["grp"] = f.stem + "|" + d.phys_id.astype(str); fr.append(d)
         x = pd.concat(fr)
-        boot[(v, "S")] = boot_auc(x.y_sybil.values, x.P_S.values, x.grp.values, A.boot, average_precision_score)
-        boot[(v, "B")] = boot_auc(x.y_bh.values, x.P_B.values, x.grp.values, A.boot, average_precision_score) if v in ("V2", "V3") else (np.nan,) * 3
+        boot[(v, "S")] = boot_auc(x.y_sybil.values, x.P_S.values, x.grp.values, A.boot, average_precision_score, key=f"E4|{v}|S")
+        boot[(v, "B")] = boot_auc(x.y_bh.values, x.P_B.values, x.grp.values, A.boot, average_precision_score, key=f"E4|{v}|B") if v in ("V2", "V3") else (np.nan,) * 3
     rows = []; ref = D[D.variant == "V3"].set_index("run_id")
     pv = {}
     for v in VLAB:
@@ -530,9 +536,29 @@ def schematics():
     save_fig(fig, "figure2_threat_model", "Threat model: the three attack scenarios S1 to S3.", 2)
 
 
+# ================================================================== E7: router risk-weight tuning
+def e7():
+    d = RES / "step14_E7"
+    if not (d / "E7_test_wilcoxon.csv").is_file():
+        log("E7 results not available yet - skipped"); return
+    V = pd.read_csv(d / "E7_validation_summary.csv"); sel = json.load(open(d / "E7_selection.json"))
+    V.insert(0, "Selected", ["*" if abs(w - sel["w_star"]) < 1e-9 else "" for w in V.w])
+    save_table(V.round(4), "table11a_E7_validation", "E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100/250; mean over 3 training seeds).", None)
+    P = pd.read_csv(d / "E7_test_per_run_mean_over_training_seeds.csv"); rows = []
+    for (st, sy), g in P.groupby(["set", "system"]):
+        row = {"Test set": {"E4": "E4 seeds (mixed attackers)", "C": "Campaign C (p 1.0)"}[st], "Router": sy}
+        for k, lab in (("pdr", "PDR"), ("drops", "Black-hole drops / journey"), ("der", "DER"), ("lost", "Channel-loss share")):
+            mu, s_, l, h, n = ci(g[k]); row[lab] = fmt(mu, l, h)
+        rows.append(row); NUM[f"E7_{st}_{sy}_PDR"] = float(g.pdr.mean())
+    save_table(pd.DataFrame(rows), "table11_E7", f"E7, routers on the test runs after tuning (w* = {sel['w_star']} selected on validation); "
+               "each value is first averaged over 3 training seeds per run, then mean [95% CI over runs].", 11)
+    W = pd.read_csv(d / "E7_test_wilcoxon.csv"); W["p (Holm, per set)"] = np.concatenate([holm(g.p.values) for _, g in W.groupby("set", sort=False)])
+    save_table(W.round(4), "table11b_E7_wilcoxon", "E7, paired Wilcoxon tests per test run.", None)
+
+
 if __name__ == "__main__":
     steps = [("Figures 1-2", schematics), ("Table 2", table_parameters), ("Table 3", table_inputs), ("Figure 3", figure_fixed_te), ("E1", e1),
-             ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6), ("baselines", baselines)]
+             ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6), ("E7", e7), ("baselines", baselines)]
     only = [x for x in A.only.split(",") if x]
     for name, fn in steps:
         if only and name not in only:

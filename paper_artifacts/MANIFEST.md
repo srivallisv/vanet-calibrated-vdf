@@ -26,5 +26,8 @@ Table 1 (comparison with related work) is written with the paper text.
 | Figure | 7 | figure7_E5 | E5: calibration airtime and share of MAC frames against density (m_cal 6, mean and 95% CI over 10 seeds). |
 | Table | 8 | table8_E6 | E6, robustness of C1 (N 150, S1, rho 0.20, seeds 11-15): device noise, calibration length and calibration sandbagging; the two-sided VDF check (D14.9) with its threshold re-calibrated on honest vehicles of the other seeds. Mean [95% CI over 5 seeds]. |
 | Figure | 9 | figure9_E6 | E6: Sybil detection F1 against device noise, calibration length and calibration sandbagging, without and with the two-sided VDF check (mean and 95% CI over 5 seeds). |
+| Table | supp. | table11a_E7_validation | E7, R4 risk weight w_risk on validation (campaign A seeds 5-7, N 100/250; mean over 3 training seeds). |
+| Table | 11 | table11_E7 | E7, routers on the test runs after tuning (w* = 0.2 selected on validation); each value is first averaged over 3 training seeds per run, then mean [95% CI over runs]. |
+| Table | supp. | table11b_E7_wilcoxon | E7, paired Wilcoxon tests per test run. |
 | Table | 10 | table10_baselines | Comparison with re-implemented baselines on the campaign A test seeds (Part B protocol D14.3, trajectory eps grid to 150 m). |
 | Table | supp. | table10b_baselines_wilcoxon | Baselines, paired Wilcoxon tests on per-run identity F1 against the proposed detector (Holm). |

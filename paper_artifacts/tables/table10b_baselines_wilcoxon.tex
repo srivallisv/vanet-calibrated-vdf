@@ -2,6 +2,8 @@
 \centering
 \caption{Baselines, paired Wilcoxon tests on per-run identity F1 against the proposed detector (Holm).}
 \label{tab:table10b_baselines_wilcoxon}
+\footnotesize
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lllllllllllll}
 \toprule
 Target & table & reference & method & n\_runs & ref\_run\_f1\_mean & method\_run\_f1\_mean & diff & ref\_wins & wilcoxon\_W & p\_value & p\_holm & significant\_0.05\_holm \\
@@ -21,5 +23,5 @@ full & full & Proposed (standalone) & Proposed (pipeline) & 18 & 0.8336764972096
 full & full & Proposed (standalone) & GBDT (7x29 flattened) & 18 & 0.8336764972096008 & 0.8436591775834089 & -0.009982680373808117 & 2 & 5.0 & 7.62939453125e-05 & 0.000152587890625 & True \\
 full & full & Proposed (standalone) & VeMisNet-style Bi-LSTM & 18 & 0.8336764972096008 & 0.6878686158460456 & 0.14580788136355516 & 18 & 0.0 & 7.62939453125e-06 & 2.288818359375e-05 & True \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

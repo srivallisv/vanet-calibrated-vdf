@@ -2,7 +2,9 @@
 \centering
 \caption{The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new).}
 \label{tab:table3_inputs}
-\begin{tabular}{llll}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllp{0.42\linewidth}}
 \toprule
 No. & Input & Group & Meaning \\
 \midrule
@@ -36,5 +38,5 @@ No. & Input & Group & Meaning \\
 28 & fw\_BR & New inputs (6) & Burst drop ratio of consecutive unforwarded packets (Equation E31) \\
 29 & fw\_DD & New inputs (6) & Relay delay deviation relative to area median delay (Equation E32) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

@@ -1,0 +1,34 @@
+{
+  "manifest": {
+    "status": "PASS",
+    "detail": "344 datasets; missing 0; hash mismatches 0 []; row mismatches 0 (hashes skipped)"
+  },
+  "manifest_complete": {
+    "status": "PASS",
+    "detail": "datasets in data/ not listed in manifest: []"
+  },
+  "run_naming_datasets": {
+    "status": "PASS",
+    "detail": "datasets not following the convention: []"
+  },
+  "run_naming_logs_info": {
+    "status": "INFO",
+    "detail": "early test/pilot log folders outside the convention (no dataset, not used in any result): ['s01_n150_r20_mMix-1_amixed_p100', 's01_n300_step1', 's01_n300_step1_4x4']"
+  },
+  "tables_trace_to_results": {
+    "status": "PASS",
+    "detail": "10 headline numbers recomputed from per-run files; mismatches []"
+  },
+  "seeds_fixed": {
+    "status": "PASS",
+    "detail": "reproducibility block: {'numpy_seed': 42, 'tensorflow_seed': 42, 'pythonhashseed': 42, 'run_id_format': 's{seed:02d}_n{N:03d}_r{rho_percent:02d}_m{mix}_a{scenario}_p{p_percent:03d}'}; simulation seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+  },
+  "versions_recorded": {
+    "status": "PASS",
+    "detail": "versions.txt names OMNeT++, Veins and SUMO"
+  },
+  "git_clean": {
+    "status": "FAIL",
+    "detail": "HEAD d424d08; modified tracked files: [' M data/manifest.csv', ' M docs/decisions.md', ' M paper_artifacts/MANIFEST.md', ' M paper_artifacts/numbers.json', ' M paper_artifacts/tables/table10_baselines.csv', ' M paper_artifacts/tables/table10_baselines.tex', ' M paper_artifacts/tables/table10b_baselines_wilcoxon.csv', ' M paper_artifacts/tables/table10b_baselines_wilcoxon.tex', ' M scripts/step15_paper_artifacts.py', ' M sim/routes.rou.xml']"
+  }
+}

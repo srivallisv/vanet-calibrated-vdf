@@ -2,7 +2,9 @@
 \centering
 \caption{Simulation and system parameters.}
 \label{tab:table2_parameters}
-\begin{tabular}{ll}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lp{0.42\linewidth}}
 \toprule
 Parameter & Value \\
 \midrule
@@ -27,5 +29,5 @@ Data traffic & 512 B every 2 s, hop cap 15 \\
 Forwarding monitor & W\_f = 30 s, n\_0 = 5, overhearing timeout 0.3 s \\
 Seeds & 1-7 training/validation, 8-10 test; 11-15 campaigns C-G; 16-22 extra test seeds (E4) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
