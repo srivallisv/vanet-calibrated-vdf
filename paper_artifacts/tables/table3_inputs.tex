@@ -19,8 +19,8 @@ No. & Input & Group & Meaning \\
 9 & \texttt{pos\_jump} & Base raw features & Euclidean distance between this and previous claimed position \\
 10 & \texttt{heading\_change} & Base raw features & Absolute change of claimed heading since previous beacon wrapped to [0, 180] \\
 11 & \texttt{neighbor\_count} & Base raw features & Distinct identities heard in RSU area in last 1 s within 300 m of claimed position \\
-12 & \texttt{rsu\_density} & Base raw features & Normalized identity count heard in serving RSU area in last 1 s (D\_n of E3) \\
-13 & \texttt{mean\_area\_speed} & Base raw features & Mean claimed speed in serving RSU area in last 1 s normalized by v\_max (S\_n of E3) \\
+12 & \texttt{rsu\_density} & Base raw features & Normalized identity count heard in serving RSU area in last 1 s \\
+13 & \texttt{mean\_area\_speed} & Base raw features & Mean claimed speed in serving RSU area in last 1 s normalized by v\_max \\
 14 & \texttt{vdf\_score} & Base Layer-1 columns & VDF category suspicion score under active method \\
 15 & \texttt{spatial\_score} & Base Layer-1 columns & Kinematic consistency suspicion score \\
 16 & \texttt{temporal\_score} & Base Layer-1 columns & Temporal beacon interval jitter score \\

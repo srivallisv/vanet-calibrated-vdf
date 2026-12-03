@@ -11,7 +11,7 @@ Black hole (y_bh),GBDT (7x29 flattened),0.816,0.692,0.197,"0.692 [0.666, 0.719]"
 Black hole (y_bh),VeMisNet-style Bi-LSTM,0.540,0.569,0.160,"0.569 [0.562, 0.575]",23.4
 Black hole (y_bh),Classical ML on forwarding features (RF),0.660,0.521,0.463,"0.521 [0.467, 0.575]",34.1
 Black hole (y_bh),Classic watchdog (1 - FR),0.619,0.488,0.474,"0.488 [0.432, 0.545]",36.1
-Black hole (y_bh),Step 9 BH_score (heuristic),0.607,0.470,0.627,"0.470 [0.423, 0.517]",26.1
+Black hole (y_bh),Heuristic BH_j score,0.607,0.470,0.627,"0.470 [0.423, 0.517]",26.1
 All malicious (y_mal),Proposed (standalone),0.951,0.823,0.092,"0.823 [0.798, 0.848]",25.8
 All malicious (y_mal),Proposed (pipeline),0.915,0.815,0.074,"0.815 [0.794, 0.836]",26.2
 All malicious (y_mal),GBDT (7x29 flattened),0.953,0.811,0.140,"0.811 [0.780, 0.842]",22.1

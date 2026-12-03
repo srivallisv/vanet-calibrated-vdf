@@ -12,7 +12,8 @@ Fig.~\ref{fig:pipeline} shows the complete pipeline at the fog node, and Table~\
 \centering
 \caption{Nomenclature of key variables used across C1 and C2.}\label{tab:nomenclature}
 \footnotesize
-\begin{tabular}{ll}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lp{0.58\linewidth}}
 \toprule
 Symbol & Meaning \\
 \midrule
@@ -28,6 +29,7 @@ $P_S,\ P_B,\ P_{\mathrm{mal}}$ & CNN-LSTM Sybil, black-hole, and combined malici
 $\mathrm{Trust}_i,\ \theta,\ D_{\mathrm{rev}}$ & Exponentially smoothed identity trust, blacklist threshold ($\theta=0.255$), CA revocation delay \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \subsection{Layer 1: suspicion score}
@@ -38,9 +40,7 @@ score, the coefficient of variation of the last $W=7$ beacon intervals divided b
 all identities in the last \SI{100}{s}; and a history score $1-e^{-0.3h_i}$, where $h_i$ counts the identity's flags
 in the last \SI{60}{s}. The four scores are fused with weights that follow the share of identities each category
 currently flags (a softmax with temperature 0.25 over the shares above a median-plus-$1.5\,$MAD threshold), giving the
-suspicion score $SS_i = \sum_g w_g S_{g,i}$. A moving threshold $T_{ss} = \mathrm{clip}(\mathrm{median}+\mathrm{MAD},
-0.2, 0.8)$ over the last 200 values marks Layer-1 alarms. The Layer-1 design is that of the base system, with the
-VDF score replaced by the unlinkable token score.
+suspicion score $SS_i = \sum_g w_g S_{g,i}$. A moving threshold $T_{ss} = \mathrm{clip}(\mathrm{median}+\mathrm{MAD}, 0.2, 0.8)$ over the trailing buffer of the last $B=200$ chronologically observed scores (across all active identities, initialised to the lower bound $0.20$ when empty and updated sequentially at each beacon) marks Layer-1 alarms. Because all computations use only prior timestamps, the adaptive threshold tracks congestion and fleet-level score shifts at inference time without future information; however, under extreme malicious majorities ($\rho \to 0.5$) an elevated median can raise $T_{ss}$ towards $0.80$, which is mitigated downstream by forwarding-gate OR logic and sequential trust. The Layer-1 design is that of the base system, with the VDF score replaced by the coarse-token score.
 
 \subsection{Forwarding monitor}
 Data packets are sent as 802.11p broadcast frames that name the next hop, so the sender can overhear whether the next
@@ -65,9 +65,22 @@ median $\tilde d$. A moving threshold $T_{bh}$, computed like $T_{ss}$, marks bl
 
 \subsection{Gate and CNN-LSTM detector}
 An identity is passed to the detector when $SS_i > T_{ss}$ \emph{or} $\mathrm{BH}_i > T_{bh}$; otherwise its
-probabilities are zero. The detector reads a window of the last $W=7$ beacons of the identity with 29 inputs per beacon
-(Table~\ref{tab:table3_inputs}): 13 raw beacon and context features, the 10 Layer-1 columns, and six new inputs (the
-signed VDF ratio $q_i$ of Eq.~\eqref{eq:score}, $n_j$, $FR_j$, $\hat p_j$, $BR_j$, $DD_j$). Window labels $(y_{\mathrm{sybil}}, y_{\mathrm{bh}}) \in \{0,1\}^2$ take the scenario label of the identity at the last beacon of the window (after excluding the 60\,s warm-up). The architecture widens the base Sybil detector to 29 inputs and two outputs: Conv1D (64 filters, kernel 3), batch normalisation, max pooling, dropout 0.3, LSTM (64), dropout 0.3, Dense (32, ReLU) and Dense (2, sigmoid), 40,930 trainable parameters. The outputs $P_S$ (Sybil) and $P_B$ (black hole) are trained jointly using the sum of two class-weighted binary cross-entropy losses ($\omega_S = 1.77$ and $\omega_B = 2.61$, the negative-to-positive ratios of the training windows), Adam ($\mathrm{lr}=10^{-3}$), batch size 256, and early stopping on mean validation PR-AUC.
+probabilities are zero. The detector reads a strictly causal sliding window of the last $W=7$ received beacons of the
+identity with 29 inputs per beacon (Table~\ref{tab:table3_inputs}): 13 raw beacon and context features, the 10 Layer-1
+columns, and six C1/C2 inputs (the signed VDF ratio $q_i$ of Eq.~\eqref{eq:score}, $n_j$, $FR_j$, $\hat p_j$, $BR_j$,
+$DD_j$). Every input at beacon time $t$ uses exclusively observations received at or before $t$ (trailing 1\,s
+neighbourhood counts, 10\,s LQ, 30\,s forwarding counts, 60\,s alarm history, 100\,s jitter normalisation, and tokens
+issued at $t_{\mathrm{cal}} \le t_{\mathrm{send}}$), and all scalers (standardised raw features plus training mean/std
+for $q_i$ and $n_j$) are fit solely on training windows of seeds 1--7. Window labels $(y_{\mathrm{sybil}}, y_{\mathrm{bh}})
+\in \{0,1\}^2$ take the identity's ground-truth label at the last beacon of the window (after excluding the 60\,s warm-up;
+identities with $<7$ post-warm-up beacons receive zero detector scores). The architecture widens the base Sybil detector
+to 29 inputs and two outputs: Conv1D (64 filters, kernel 3, valid padding reducing sequence length $7 \to 5$), batch
+normalisation, MaxPooling1D (pool size 2, stride 2, reducing $5 \to 2$), dropout 0.3, single-vector LSTM (64 units,
+returning only the final hidden state), dropout 0.3, Dense (32, ReLU) and Dense (2, sigmoid), totalling 40,930
+trainable parameters (41,058 total with 128 BatchNorm non-trainable parameters). Outputs $P_S$ (Sybil) and $P_B$
+(black hole) are trained jointly with fixed random seed 42 using class-weighted BCE ($\omega_S = 1.77$, $\omega_B = 2.61$),
+Adam ($\mathrm{lr}=10^{-3}$, no LR decay), batch size 256, and early stopping on mean validation PR-AUC (patience 3,
+max 15 epochs, restoring best weights; epoch 1 selected on mean PR-AUC $0.9080$).
 
 \input{tables/table3_inputs}
 
@@ -88,18 +101,16 @@ is reported to the CA, which resolves the underlying certificate and broadcasts 
 belonging to that physical vehicle after delay $D_{\mathrm{rev}} \in \{1, 5, 30\}\,\mathrm{s}$. Section~\ref{sec:res-rev}
 quantifies the resulting gain over per-pseudonym blacklisting alone.
 
-\subsection{Risk-aware next-hop selection (trace replay)}
-We evaluate next-hop selection using a deep Q-network (DQN) \citep{mnih2015} that scores every candidate next hop $n$
-among fresh, non-blacklisted neighbours making forward progress towards the destination. Its 11-element state comprises
+\subsection{Risk-aware next-hop selection (trace-driven evaluation)}
+We evaluate next-hop selection via trace-driven replay using a deep Q-network (DQN) \citep{mnih2015} that scores every candidate next hop $n$
+among fresh, non-blacklisted neighbours making forward progress towards the destination. Its 11-element state uses strictly decision-time observations:
 normalised claimed distances (to $n$ and from $n$ to destination), $n$'s 60\,s observed forwarding ratio, distance-based
 link-quality proxy, delay deviation, local density and speed, blacklist flag $BL_n$, $\mathrm{Trust}_n$, $FR_n$ and
 $\mathrm{BH}_n$. The per-hop reward is
 \begin{equation}\label{eq:reward}
 r = \bigl(0.40\,\mathrm{PDR}_n - 0.25\,DD_n - 0.15\bigr) - w_{\mathrm{risk}}\,\max\bigl(BL_n,\ 1-\mathrm{Trust}_n,\ \mathrm{BH}_n\bigr),
 \end{equation}
-normalised via the candidate's observed forwarding share $\mathrm{PDR}_n \in [0,1]$, delay deviation $DD_n \in [0,1]$,
-fixed hop penalty $-0.15$, and risk penalty weighted by $w_{\mathrm{risk}}$, plus a terminal reward of $+1$ upon delivery
-and $-1$ upon packet drop or channel loss. The network (two hidden layers of 64 units) is trained for 3,000 episodes
+using bounded inputs ($\mathrm{PDR}_n \in [0,1]$, $DD_n \in [0,1]$) with design coefficients $(0.40, -0.25)$ balancing reliable throughput against relay delay jitter, a fixed $-0.15$ hop penalty discouraging meandering multi-hop paths, and risk penalty weighted by $w_{\mathrm{risk}}$, combined with a $+1$ terminal delivery bonus and $-1$ packet-drop/channel-loss penalty that anchor multi-hop return over per-hop costs. The network (two hidden layers of 64 units) is trained for 3,000 episodes
 ($\gamma = 0.95$, $\epsilon$ decaying $0.1 \to 0.01$, replay buffer 20,000, batch 64, target update every 200 steps).
 The Sybil-only base router (R3) uses 9 inputs with Sybil-only trust and blacklist; R4 adds the black-hole inputs and
 $w_{\mathrm{risk}}$ tuned on validation runs (Section~\ref{sec:res-e7}).

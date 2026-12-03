@@ -26,6 +26,38 @@ $m_{\mathrm{cal}}\in\{2,4,6,10\}$ and constant calibration sandbagging $\eta\in\
 \item \textbf{E4 test set}: the campaign-A setting at $N=150$ with seeds 8--10 and seven fresh unseen seeds 16--22,
 which are used for nothing else.
 \end{itemize}
+Table~\ref{tab:runs_reconciliation} reconciles all 344 unique simulated runs across training/validation (42 runs),
+clean/calibration reference runs (7 runs), and held-out test/sweep campaigns (295 runs). Likewise, the isotonic
+expected-forwarding fit $FR_{\exp}(LQ)$ uses solely the five attack-free S0 runs (seeds 1--5, 262,841 hops, completely
+disjoint from held-out test seeds 8--22 and campaign C--G seeds 11--15), and standard-scaler statistics come strictly
+from campaign-A training windows (seeds 1--7).
+
+\begin{table}[tbp]
+\centering
+\caption{Campaign reconciliation across all 344 unique simulation runs and datasets.}\label{tab:runs_reconciliation}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllll}
+\toprule
+Campaign / Subset & Seeds & Configuration summary & Unique runs & Purpose \\
+\midrule
+Campaign A (train/val) & 1--7 & $N\in\{50\text{--}300\}$, Mix-1, MIX, $\rho=0.20$ & 42 & CNN-LSTM, scaler, threshold \& DQN training/val \\
+Campaign A (test) & 8--10 & $N\in\{50\text{--}300\}$, Mix-1, MIX, $\rho=0.20$ & 18 & Held-out main test \& baseline comparison \\
+Campaign B (E1) & 1--10 & $N=150$, Mix-0/1/2, S1, $\rho=0.20$ & 30 & Hardware fairness \& declared-class spoofing \\
+Campaign C (E2/E3) & 11--15 & $N=150$, S2/S3, $\rho\in[0.05,0.30]$, $p\in[0.3,1]$ & 160 & Black-hole detection \& trace routing grid \\
+Campaign D (E2/E3) & 11--13 & $N\in\{50\text{--}300\}$, S3, $\rho=0.20$, $p\in\{0.5,1\}$ & 30 (+6 in C) & Density sweep (36 total; 6 shared with C) \\
+Campaign E (E6 noise) & 11--15 & $N=150$, Mix-1, S1, $\sigma_L\in\{0.05,0.08,0.12,0.20\}$ & 20 & Calibration device-noise sensitivity \\
+Campaign F (E6 length) & 11--15 & $N=150$, Mix-1, S1, $m_{\mathrm{cal}}\in\{2,4,6,10\}$ & 20 & Calibration sequence length sweep \\
+Campaign G (E6 sandbag) & 11--15 & $N=150$, Mix-1, S1, $\eta\in\{1.5,2.0\}$ & 10 & Constant-slowdown calibration sandbagging \\
+Reference S0 \& mixed ref & 1--5; 1 & Mix-0 S0 (5); Mix-0/Mix-2 MIX at $N=150$ (2) & 7 & Clean $t_{\mathrm{ref}}, r_{\mathrm{ref}}, FR_{\exp}(LQ)$ \& $P_{\mathrm{rx}}$ fits \\
+E4 fresh test seeds & 16--22 & $N=150$, Mix-1, MIX, $\rho=0.20$ & 7 (+3 in A) & 10-seed ablation, revocation \& E7 test \\
+\midrule
+Total unique runs & 1--22 & Sum of unique datasets in manifest & \textbf{344} & Verified with SHA-256 checksums \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
 Seeds 11--22 never appear in neural-network training, scaler fitting, or campaign-A threshold selection ($\tau_S$,
 $\tau_B$, $\theta$, $w_{\mathrm{risk}}$). In E6b (Section~\ref{sec:res-e6}), the fixed under-time threshold
 $q_{\mathrm{low}}=0.67$ is chosen strictly on honest identities of the campaign-A validation split. When testing
@@ -34,8 +66,8 @@ is evaluated using a threshold selected strictly via \emph{leave-one-seed-out (L
 identities of the remaining four seeds $\{11,\dots,15\}\setminus\{s\}$ within that setting; no attacker labels and no
 target evaluation-seed data ever influence the threshold applied to seed $s$.
 
-\subsection{Trace-driven next-hop replay}
-Next-hop selection (E3, E4, E7) is evaluated by trace-driven replay rather than packet-level OMNeT++ integration: for
+\subsection{Trace-driven next-hop evaluation}
+Next-hop selection (E3, E4, E7) is assessed by \emph{trace-driven next-hop evaluation} rather than live packet-level OMNeT++ routing integration: for
 500 journeys per run, a source and destination separated by more than \SI{300}{m} are drawn at random snapshot times,
 and each router selects next hops over the snapshot's neighbour graph using only claimed positions and the fog node's
 detection state at that time. A hop succeeds according to an empirical 512-byte data-frame reception probability vs true
@@ -43,18 +75,22 @@ distance fitted on 319,784 hops of attack-free runs, and a black-hole next hop d
 All routers face identical journeys and channel draws. We report packet delivery ratio (PDR), black-hole drops per
 journey, black-hole encounter rate (DER), delivered hop count and hop delay.
 
-\subsection{Baselines and VeMisNet re-implementation details}
-\emph{Detection.} All baselines are re-implemented, trained on the same 2,167,800 training windows and independently
-tuned ($\tau$ and $\theta$ per target) on the 359,869 campaign-A validation windows; no external baseline borrows the
-proposed Layer-1 gate or calibrated VDF score:
+\subsection{Baselines and three-tier comparison protocol}
+All baselines are trained on the same 2,167,800 training windows and independently tuned ($\tau$ and $\theta$ per target) on
+the 359,869 campaign-A validation windows; no external baseline borrows the proposed Layer-1 gate or calibrated VDF
+score. To avoid conflating feature availability with model capacity, our comparison explicitly separates: (1)
+\emph{system baselines using their own domain inputs} (VeMisNet-style Bi-LSTM on 8 kinematic inputs, Voiceprint on RSSI,
+trajectory clustering on claimed paths, watchdog and RF on forwarding features); (2) \emph{classifier swap on the
+identical $7\times 29$ inputs} (GBDT vs CNN-LSTM); and (3) \emph{gated pipeline vs standalone full-window scoring}.
 \begin{itemize}
 \item \textbf{GBDT:} HistGradientBoosting (300 iterations, 63 leaves) on the flattened $7\times29$ feature vector.
 \item \textbf{VeMisNet-style Bi-LSTM \citep{youness2025vemisnet}:} Re-implemented to match our simulated 1\,Hz beacon
 records using a 64-unit Bi-LSTM over the 8 per-beacon kinematic inputs (\texttt{claimed\_x}, \texttt{claimed\_y},
 \texttt{claimed\_speed}, \texttt{claimed\_accel}, \texttt{claimed\_heading}, \texttt{beacon\_interval},
 \texttt{pos\_jump}, \texttt{heading\_change}), removing our C1 VDF, C2 forwarding, and RSU-area context columns. It uses
-the same standard scaler, class-weighted BCE loss ($\omega_S=1.77$, $\omega_B=2.61$), 1 training epoch (matching the
-selected CNN-LSTM epoch), and independently validation-tuned thresholds $\tau$ and $\theta$.
+the same standard scaler, class-weighted BCE loss ($\omega_S=1.77$, $\omega_B=2.61$), early stopping on mean validation
+PR-AUC (patience 3, max 15 epochs, restoring best weights), and independently validation-tuned thresholds $\tau$ and
+$\theta$.
 \item \textbf{Voiceprint \citep{yao2017voiceprint}:} L1 DTW on $z$-normalised 7-beacon RSSI series within RSU second
 slices, with density-linear threshold $k\cdot\mathrm{density}+b$ fitted on validation windows.
 \item \textbf{Trajectory clustering \citep{baza2019pow}:} Aligned discrete Fr\'echet upper bound over 7-beacon
@@ -67,13 +103,20 @@ $0.5$ on $\mathrm{BH}_j$, Layer 1 alone, and a 23-input CNN-LSTM without the six
 trust$\times$progress$\times$LQ (R2b), base Sybil-only DQN (R3), R3 with full blacklist, and the DRL forwarding strategy
 of \citet{liu2023drl} (R5), all trained with the same 3,000-episode budget.
 
-\subsection{Metrics, seed clustering, and upper bounds}
+\subsection{Identity evaluation unit, seed clustering, and upper bounds}
 Detection is reported at window level (PR-AUC) and identity level (precision, TPR, honest FPR, F1, median delay from
-first beacon). Because multiple density or attack configurations generated from the same random seed share underlying
-vehicle mobility, individual runs within a seed are not statistically independent replications. We therefore distinguish
-the number of runs from the number of independent seeds ($n_{\mathrm{seeds}}$): alongside per-run paired Wilcoxon
-signed-rank tests (Holm-corrected within each family), Table~\ref{tab:table15_seedboot} reports a **seed-clustered
-bootstrap** (10,000 resamples of whole seeds with replacement) and the number of independent seeds favouring each
-method. Whenever zero false positives are observed across $N_{\mathrm{hon}}$ honest identities (e.g., class-L honest FPR
-in E1), we complement the empirical 0.000 estimate with the exact Clopper--Pearson 95\,\% upper confidence bound. AUC
-intervals use 1,000 bootstrap resamples clustered by physical vehicle.
+first post-warm-up beacon). Because the fog node does not link pseudonyms of honest vehicles before revocation, the
+operational evaluation unit for both Sybil and black-hole metrics is each individual pseudonym \texttt{identity\_id}
+(after excluding the 60\,s warm-up; identities with $<7$ post-warm-up beacons receive zero detector scores and are not
+flagged unless caught by Layer-1/VDF trust dynamics; under CA revocation, Table~\ref{tab:table14_revocation} additionally
+resolves active pseudonyms per physical attacker). Because multiple density or attack configurations generated from the
+same random seed share underlying vehicle mobility, individual runs within a seed are not independent replications. We
+treat the \textbf{10-seed experiments (E1 and E4)} as primary confirmatory evidence, and clearly separate the number of runs
+from independent seeds ($n_{\mathrm{seeds}}$) elsewhere: for 3-seed baseline runs ($n=18$) and 5-seed routing sweeps, we
+omit per-run Wilcoxon $p$-values (to avoid pseudo-replication) and report per-seed means, 95\,\% seed intervals, and
+seed win/loss counts directly alongside a seed-clustered bootstrap (10,000 resamples of whole seeds with replacement,
+noting that 3-cluster intervals remain coarse and are supplemented by 10-seed E4). Routing tables (E3, E4, E7) first
+average over 500 identical journeys per run (and over 3 DQN training seeds per run in E7) before reporting run-level
+intervals and per-seed bootstrap checks. Whenever zero false positives are observed across $N_{\mathrm{hon}}$ honest
+identities, we report the exact Clopper--Pearson 95\,\% upper confidence bound alongside empirical 0.000. AUC intervals
+use 1,000 bootstrap resamples clustered by physical vehicle.

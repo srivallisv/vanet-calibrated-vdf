@@ -1,5 +1,5 @@
-Per-vehicle Wesolowski VDF token removes honest hardware penalty without linking pseudonyms.
-Two-sided timing check counters evaluated constant-slowdown sandbagging attacks.
-Link-quality-normalised forwarding adds black- and gray-hole detection (F1 0.818, 0.867 with CA revocation).
-Both contributions together beat either alone on all ten unseen test seeds.
-Real-CPU VDF benchmarks, seed-clustered bootstrap, and re-implemented baselines confirm gains.
+Coarse blind-signed Wesolowski VDF token removes honest hardware penalty (0% VDF FPR).
+Declared-class VDFs fail under spoofing; calibration + two-sided check defeat sandbagging.
+Link-quality-normalised forwarding enables joint Sybil and black-hole detection (F1 0.867 w/ CA rev.).
+Coordinate-free ablation and identical-input GBDT confirm domain features drive detection gains.
+Real-CPU RSA-2048 VDF benchmarks, 10-seed ablations, and LQ/density stratification validate C1+C2.

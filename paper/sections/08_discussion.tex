@@ -2,7 +2,8 @@
 
 \paragraph{What the gains rest on}
 Both contributions add domain-grounded evidence rather than model capacity. A gradient-boosted ensemble given the same
-29 inputs matches the CNN-LSTM (Section~\ref{sec:res-baselines}), and the ablation shows that removing C1 or C2 costs far
+29 inputs ties the CNN-LSTM on Sybils and is slightly higher on black holes (though higher overall FPR gives a slightly
+lower combined F1; Section~\ref{sec:res-baselines}), and the ablation shows that removing C1 or C2 costs far
 more than swapping the learner. A deployment can therefore use the inputs with whichever classifier suits its fog
 hardware; we kept the CNN-LSTM because it extends naturally to temporal sequences and dual outputs.
 
@@ -25,18 +26,21 @@ as confirmed by the LOSO recalibration experiment.
 
 \paragraph{Black holes, next-hop selection, and conditional privacy}
 Low-rate gray holes ($p=0.3$) overlap with benign weak-link packet losses ($\hat{p}_j > 0.5$ in 10.5\,\% of honest 30\,s
-windows vs 26.5\,\% for $p=0.3$), making single-node watchdog inference noisy. In next-hop selection, E7 shows that C2's
-black-hole risk penalty trades delivery for reduced exposure (e.g., $w=0.2$ cuts drops by 11\,\% on E4 at a 0.9-point
+windows vs 26.5\,\% for $p=0.3$), making single-node watchdog inference noisy. In trace-driven next-hop evaluation, E7 shows that C2's black-hole risk penalty trades delivery for reduced exposure (e.g., $w=0.2$ cuts drops by 11\,\% on E4 at a 0.9-point
 PDR cost relative to R3, whereas $w^*=0.0$ maximises PDR at 0.278--0.286) because R3 already sees each candidate's
 observed forwarding ratio in its state and avoiding weak or suspected relays in sparse regions forces weaker multi-hop
 links. Training variance across DQN seeds can span 2--3 PDR points, so multi-seed averaging is essential. Finally, our
-blind-signed profile token keeps honest vehicles unlinkable at the fog node (median anonymity set 56 per run), while
-CA revocation upon blacklisting closes pseudonym rotation without breaking conditional privacy.
+coarse blind-signed profile token reduces pseudonym linkability at the fog node via token sharing (median anonymity set
+56 per run), while CA revocation upon blacklisting closes pseudonym rotation without breaking conditional privacy.
 
 \paragraph{Limitations and future work}
 All network results come from simulation on one $4\times4$ urban grid with three RSUs; real OBU diversity beyond the
-two benchmarked x86 processors is represented by speed-factor simulation; routing is evaluated as next-hop selection via
-trace-driven replay rather than a full packet-level OMNeT++ routing protocol; and the CA/RSUs are trusted. Attack
+two benchmarked x86 processors is represented by speed-factor simulation; cross-fleet deployment of the Mix-1-trained
+pipeline onto homogeneous all-class-H Mix-0 exhibits an elevated 19.1\,\% honest FPR because Mix-0 sits outside the
+training speed distribution; routing is assessed via trace-driven next-hop evaluation rather than a full packet-level
+OMNeT++ routing protocol; and the CA/RSUs are trusted. Cryptographically, coarse token sharing prevents direct
+profile-based linkage at the fog node rather than offering a formal indistinguishability proof against timing-trace,
+trajectory, or spatiotemporal continuity linkage. Attack
 variants not evaluated here --- on-off or bursty black-hole schedules, selective safety-message dropping, colluding
-black holes, a second road topology (such as highway mobility), constant-load adaptive sandbagging, and physical OBU
+black holes, a second road topology (such as highway mobility), wider/adaptive sandbagging strategies, and physical OBU
 testbed deployment --- remain important directions for future work.

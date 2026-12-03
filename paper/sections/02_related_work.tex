@@ -47,7 +47,8 @@ and (iv) compares against re-implemented baselines under one validation-tuned pr
 \begin{table}[t]
 \centering
 \caption{Comparison with related work (Y = yes, P = partly, -- = no, n/a = not applicable, n.s. = not stated). ``Fair re-impl.\ baselines'': all compared methods re-implemented and evaluated on the same data and protocol.}\label{tab:related}
-\small
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccc}
 \toprule
 Work & Sybil & Resource test & Per-device cal. & Sandbagging & BH/GH & Next-hop & Fair re-impl.\\
@@ -64,4 +65,5 @@ Work & Sybil & Resource test & Per-device cal. & Sandbagging & BH/GH & Next-hop 
 This work & Y & Wesolowski VDF & Y (token) & Y (const.) & BH+GH & Y (replay) & Y \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}

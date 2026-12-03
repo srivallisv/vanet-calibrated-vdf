@@ -39,7 +39,7 @@ for i, (a, b) in enumerate(res):
     box(8.65, y - 0.45, 4.45, 1.0, None, "white", ec="#257de0")
     ax.text(10.875, y + 0.27, a, ha="center", va="center", fontsize=8.5, color="#333")
     ax.text(10.875, y - 0.15, b, ha="center", va="center", fontsize=12, weight="bold", color="#1f5fae")
-ax.text(W / 2, 0.35, f"{runs} OMNeT++/Veins/SUMO runs · unseen test seeds · re-implemented baselines · unlinkable profile token",
+ax.text(W / 2, 0.35, f"{runs} OMNeT++/Veins/SUMO runs · 10-seed ablations · re-implemented baselines · coarse profile token",
         ha="center", fontsize=8.5, color="#444")
 fig.savefig(FIG / "graphical_abstract.pdf", metadata={"CreationDate": None}); fig.savefig(FIG / "graphical_abstract.png", dpi=300)
 print("graphical abstract:", res, runs)

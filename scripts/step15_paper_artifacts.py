@@ -194,6 +194,8 @@ def table_parameters():
 def table_inputs():
     d = pd.read_csv(ROOT / "docs" / "data_dictionary.csv")
     d = d[d.role == "model_input"].reset_index(drop=True)
+    d["meaning"] = (d["meaning"].str.replace(" (D_n of E3)", "", regex=False)
+                    .str.replace(" (S_n of E3)", "", regex=False))
     d.insert(0, "No.", range(1, len(d) + 1))
     save_table(d[["No.", "name", "group", "meaning"]].rename(columns={"name": "Input", "group": "Group", "meaning": "Meaning"}),
                "table3_inputs", "The 29 inputs of the CNN-LSTM detector (13 raw, 10 Layer-1, 6 new).", 3, code_cols=("Input",))
@@ -533,17 +535,20 @@ def e6():
 def baselines():
     suf = "_eps150" if (RES / "step14B_sybil_eps150.csv").is_file() else ""
     out = []
+    m_map = {"Step 9 BH_score (heuristic)": "Heuristic BH_j score"}
     for t, lab in (("sybil", "Sybil (y_sybil)"), ("blackhole", "Black hole (y_bh)"), ("full", "All malicious (y_mal)")):
         d = pd.read_csv(RES / f"step14B_{t}{suf}.csv")
         for r in d.itertuples():
-            out.append({"Target": lab, "Method": r.method, "Window PR-AUC": f"{r.win_pr_auc:.3f}", "Identity F1": f"{r.id_f1:.3f}",
+            out.append({"Target": lab, "Method": m_map.get(r.method, r.method), "Window PR-AUC": f"{r.win_pr_auc:.3f}", "Identity F1": f"{r.id_f1:.3f}",
                         "Identity FPR": f"{r.id_fpr:.3f}", "Seed F1 mean [95% CI]": f"{r.seed_f1_mean:.3f} [{r.seed_f1_ci95_low:.3f}, {r.seed_f1_ci95_high:.3f}]",
                         "Median delay (s)": f"{r.id_delay_median_s:.1f}" if np.isfinite(r.id_delay_median_s) else "-"})
-    save_table(pd.DataFrame(out), "table10_baselines", "Comparison with re-implemented baselines on the campaign A test seeds (validation-tuned thresholds, trajectory eps grid to 150 m).", 10)
+    save_table(pd.DataFrame(out), "table10_baselines", "Comparison with re-implemented baselines on the campaign-A test set (3 independent test seeds, 18 runs; validation-tuned thresholds, trajectory eps grid to 150 m).", 10)
     w = []
     for t in ("sybil", "blackhole", "full"):
-        x = pd.read_csv(RES / f"step14B_{t}_wilcoxon{suf}.csv"); x.insert(0, "Target", t); w.append(x)
-    save_table(pd.concat(w), "table10b_baselines_wilcoxon", "Baselines, paired Wilcoxon tests on per-run identity F1 against the proposed detector (Holm).", None)
+        x = pd.read_csv(RES / f"step14B_{t}_wilcoxon{suf}.csv")
+        x["method"] = x["method"].replace(m_map)
+        x.insert(0, "Target", t); w.append(x)
+    save_table(pd.concat(w), "table10b_baselines_wilcoxon", "Baselines, exploratory per-run Wilcoxon summary (18 runs across 3 test seeds; see text for seed-level framing).", None)
 
 
 # ================================================================== Figures 1 and 2: schematics
@@ -701,8 +706,14 @@ def step17():
             NUM[f"revocation_{dl}_f1"] = float(g.f1.mean()); NUM[f"revocation_{dl}_tpr"] = float(g.tpr.mean()); NUM[f"revocation_{dl}_leak"] = float(g.attacker_beacons_after_detection_active.mean())
     if (S17 / "seed_cluster_bootstrap.csv").is_file():
         B = pd.read_csv(S17 / "seed_cluster_bootstrap.csv")
-        T = pd.DataFrame({"Experiment": B.experiment + " " + B.table.astype(str), "Comparison": B.comparison, "Metric": B.metric,
-                          "Mean paired difference [95% seed-clustered CI]": [fmt(m, l, h, clip_zero=False) for m, l, h in zip(B.mean_diff, B.ci_low, B.ci_high)],
+        exp_map = {"PartB sybil": "Cam. A (Sybil)", "PartB blackhole": "Cam. A (BH)", "PartB full": "Cam. A (all)",
+                   "E2 campaign C": "E2 (Cam. C)", "E4 ablation": "E4 (10 seeds)",
+                   "E1 Mix-0": "E1 (Mix-0)", "E1 Mix-1": "E1 (Mix-1)", "E1 Mix-2": "E1 (Mix-2)",
+                   "E7 C": "E7 (Cam. C)", "E7 E4": "E7 (E4)"}
+        raw_exp = (B.experiment + " " + B.table.astype(str)).map(lambda s: exp_map.get(s, s))
+        comp_clean = B.comparison.astype(str).str.replace("Step 9 BH_score (heuristic)", "Heuristic BH_j score", regex=False)
+        T = pd.DataFrame({"Study": raw_exp, "Comparison": comp_clean, "Metric": B.metric,
+                          "Mean diff [95% seed CI]": [fmt(m, l, h, clip_zero=False) for m, l, h in zip(B.mean_diff, B.ci_low, B.ci_high)],
                           "Seeds +/-": B.seeds_positive.astype(str) + "/" + B.seeds_negative.astype(str), "Runs (seeds)": B.n_runs.astype(str) + " (" + B.n_seeds.astype(str) + ")"})
         save_table(T, "table15_seedboot", "Seed-clustered bootstrap of the main paired comparisons (10,000 resamples of whole seeds); seeds +/-: "
                    "number of seeds in which the mean difference is positive / negative.", 15)
@@ -710,6 +721,50 @@ def step17():
         U = pd.read_csv(S17 / "fpr_upper_bounds.csv")
         for _, r in U.iterrows():
             NUM[f"fprub_{r.fleet}_{r.method}_{r.cls}"] = dict(fp=int(r.fp), n=int(r.n), upper95=float(r.upper95))
+    S18 = RES / "step18"
+    if (S18 / "cls_spoofing_summary.csv").is_file():
+        Cs = pd.read_csv(S18 / "cls_spoofing_summary.csv")
+        keep = ["CLS_honest_slow", "CLS_spoofL_slow", "CLS_honest_sym", "CLS_spoofMatch_sym", "CAL"]
+        vmap = {"CLS_honest_slow": "CLS honest (one-sided slow)", "CLS_spoofL_slow": "CLS spoof Class L (one-sided slow)",
+                "CLS_honest_sym": "CLS honest (symmetric)", "CLS_spoofMatch_sym": "CLS matched spoof (symmetric)",
+                "CAL": "CAL coarse token (class-agnostic)"}
+        Csub = Cs[Cs["variant"].isin(keep)].copy()
+        Csub["_ord"] = Csub["variant"].map({k: i for i, k in enumerate(keep)})
+        Csub = Csub.sort_values(["mix", "_ord"])
+        t16 = []
+        for r in Csub.itertuples():
+            t16.append({"Fleet": r.mix, "Method": vmap[r.variant],
+                        "ROC-AUC": fmt(r.roc_auc_mean, r.roc_auc_ci_low, r.roc_auc_ci_high),
+                        "TPR at 5% FPR": fmt(r.tpr_at_fpr5_mean, r.tpr_at_fpr5_ci_low, r.tpr_at_fpr5_ci_high),
+                        "TPR at 0.5": fmt(r.tpr_at_05_mean, r.tpr_at_05_ci_low, r.tpr_at_05_ci_high),
+                        "Honest FPR": fmt(r.fpr_all_mean, r.fpr_all_ci_low, r.fpr_all_ci_high)})
+        save_table(pd.DataFrame(t16), "table16_cls_spoofing", "Declared-class spoofing on campaign B (S1, 10 seeds per fleet): "
+                   "falsely claiming Class L defeats a one-sided slow latency check, while a matched class spoof evades symmetric CLS without extra slowdown work; CAL ignores declared class.", 16)
+    if (S18 / "lq_strat_CamA_test_by_lq.csv").is_file() and (S18 / "lq_strat_CamA_test_by_N.csv").is_file():
+        la = pd.read_csv(S18 / "lq_strat_CamA_test_by_lq.csv")
+        na = pd.read_csv(S18 / "lq_strat_CamA_test_by_N.csv")
+        t17 = []
+        for r in la[la["windows"] >= 10].itertuples():
+            t17.append({"Stratum": f"LQ in {r.lq_bin}", "Honest windows": f"{int(r.windows):,}", "Mean LQ": f"{r.mean_lq:.3f}",
+                        "Raw watchdog (1-FR > 0.5)": f"{r.raw_wd_gt05:.3f}", "phat > 0.5": f"{r.phat_gt05:.3f}", "BH_j > 0.5": f"{r.bh_score_gt05:.3f}"})
+        for r in na.itertuples():
+            t17.append({"Stratum": f"Density N = {int(r.N)}", "Honest windows": f"{int(r.windows):,}", "Mean LQ": f"{r.mean_lq:.3f}",
+                        "Raw watchdog (1-FR > 0.5)": f"{r.raw_wd_gt05:.3f}", "phat > 0.5": f"{r.phat_gt05:.3f}", "BH_j > 0.5": f"{r.bh_score_gt05:.3f}"})
+        save_table(pd.DataFrame(t17), "table17_lq_strat", "Honest 30 s forwarding-monitor false-positive rates stratified by link-quality bin and vehicle density N on the 18 held-out campaign-A test runs (41,883 honest windows).", 17)
+    if (S18 / "bilstm_es_summary.csv").is_file():
+        bs = pd.read_csv(S18 / "bilstm_es_summary.csv")
+        for r in bs.itertuples():
+            NUM[f"bilstm_es_{r.table}_f1"] = float(r.id_f1)
+            NUM[f"bilstm_es_{r.table}_fpr"] = float(r.id_fpr)
+            NUM[f"bilstm_es_{r.table}_prauc"] = float(r.win_pr_auc)
+    if (S18 / "coord_ablation_e4_summary.csv").is_file() and (S18 / "coord_ablation_e4_comparison.json").is_file():
+        ca = pd.read_csv(S18 / "coord_ablation_e4_summary.csv")
+        cc_ = json.load(open(S18 / "coord_ablation_e4_comparison.json"))
+        r_nc = ca[ca["variant"].str.contains("noCoord")].iloc[0]
+        NUM["coord_ablation_V3noCoord_f1_mal"] = float(r_nc.f1_mal_mean)
+        NUM["coord_ablation_V3noCoord_fpr"] = float(r_nc.fpr_mean)
+        NUM["coord_ablation_diff"] = float(cc_["mean_diff_V3_minus_noCoord"])
+        NUM["coord_ablation_p"] = float(cc_["wilcoxon_p"])
 
 
 

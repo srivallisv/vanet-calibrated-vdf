@@ -213,5 +213,18 @@
     "fp": 0,
     "n": 2640,
     "upper95": 0.0011341034913129884
-  }
+  },
+  "bilstm_es_sybil_f1": 0.7457088996924298,
+  "bilstm_es_sybil_fpr": 0.044127764127764126,
+  "bilstm_es_sybil_prauc": 0.8611231993287675,
+  "bilstm_es_blackhole_f1": 0.5518384256861729,
+  "bilstm_es_blackhole_fpr": 0.21593073593073592,
+  "bilstm_es_blackhole_prauc": 0.536475175568228,
+  "bilstm_es_full_f1": 0.6908730516262727,
+  "bilstm_es_full_fpr": 0.07839227620946584,
+  "bilstm_es_full_prauc": 0.8407084643780945,
+  "coord_ablation_V3noCoord_f1_mal": 0.8157994881077457,
+  "coord_ablation_V3noCoord_fpr": 0.07653078094037646,
+  "coord_ablation_diff": 0.0024631570069265974,
+  "coord_ablation_p": 0.12890625
 }

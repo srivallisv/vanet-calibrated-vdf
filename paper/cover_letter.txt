@@ -1,6 +1,6 @@
 Dear Editor,
 
-We submit the manuscript "Hardware-calibrated verifiable delay functions and forwarding-aware deep learning for
+We submit the manuscript "Hardware-calibrated verifiable delay functions and forwarding-aware machine learning for
 Sybil and black-hole detection in vehicular networks" for consideration as a research article in Vehicular
 Communications.
 
@@ -8,21 +8,20 @@ Timing tests based on verifiable delay functions (VDFs) can limit Sybil identiti
 answer with one fleet-wide expected time and therefore penalise slow but honest on-board units. The manuscript makes
 two contributions:
 
-1. A hardware-calibrated Wesolowski RSA-2048 VDF with an unlinkable profile token: the fog node measures each
-   vehicle's solving speed and issues a coarse blind-signed profile token shared by many vehicles, preserving pseudonym
-   unlinkability at the fog node. In mixed fleets this cuts observed false alarms on slow honest devices from 93% to 0%
-   (95% upper bound 0.11%) and raises the ROC-AUC of VDF evidence from 0.566 to 0.882. We also identify calibration
-   sandbagging and counter the evaluated constant-slowdown strategies with a two-sided timing check.
-2. Forwarding-aware detection and next-hop selection: link-quality-normalised forwarding statistics turn a CNN-LSTM
-   Sybil detector into a joint Sybil and black-hole/gray-hole detector whose trust value triggers CA revocation across
-   pseudonyms and drives a risk-aware DQN next-hop selector evaluated by trace-driven replay.
+1. A hardware-calibrated Wesolowski RSA-2048 VDF with a coarse blind-signed profile token: the fog node measures each
+   vehicle's solving speed and issues a coarse profile token shared by many vehicles (median 56 per run), reducing
+   pseudonym linkability at the fog node without relying on spoofable class claims. In mixed fleets this cuts VDF-layer
+   false alarms on slow honest devices from 92.7-93.0% to 0% (95% upper bounds 0.19% Mix-1, 0.11% Mix-2) and raises
+   VDF ROC-AUC from 0.566 to 0.882. We also identify calibration sandbagging and counter constant-slowdown strategies
+   (eta in {1.5, 2.0}) with a two-sided timing check.
+2. Forwarding-aware detection and trace-driven next-hop evaluation: link-quality-normalised forwarding statistics turn a
+   29-input classifier into a joint Sybil and black-hole/gray-hole detector (identity F1 0.818 at 7.0% system FPR on 10
+   unseen seeds, 0.867 with 1 s CA revocation) and inform a risk-aware DQN next-hop selector evaluated via trace replay.
 
-The evaluation uses 344 OMNeT++/Veins/SUMO runs, test seeds never used for training or tuning, re-implemented
-baselines (Voiceprint, trajectory clustering with proofs of work and location, a Bi-LSTM misbehaviour detector, a
-watchdog, a gradient-boosted ensemble and a DRL secure forwarding strategy), confidence intervals and paired
-statistical tests, and reports the components that do not help. An ablation on ten unseen seeds shows that the two
-contributions together are better than either alone in every seed. All code, per-run results and the scripts that
-regenerate every table and figure will be made publicly available.
+The evaluation spans 344 OMNeT++/Veins/SUMO runs (42 training/validation, 7 reference, 295 held-out test/sweep runs),
+re-implemented baselines (including early-stopped Bi-LSTM, GBDT on identical inputs, Voiceprint, trajectory clustering,
+RF, and watchdog), coordinate-free ablation, declared-class spoofing, and stratified forwarding-monitor validation. All
+code, per-run results and the scripts that regenerate every table and figure are archived in the repository.
 
 [If applicable: A related conference paper by the same authors, "<title>", is currently under review at ICCSI 2026.
 It describes the base system that this manuscript builds on; the calibrated VDF, the sandbagging attack and defence,

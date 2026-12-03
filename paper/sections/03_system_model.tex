@@ -7,11 +7,11 @@ Each vehicle holds one long-term certificate, issued by a certification authorit
 pseudonyms on the air. As in conditional-privacy VANET architectures, the CA is trusted and holds the mapping between
 long-term certificates and pseudonyms; \textbf{the fog node does not hold that mapping}. Calibration puzzles run under the
 long-term certificate (Section~\ref{sec:c1}), after which the fog node issues a coarse, blind-signed \emph{profile
-token} that the vehicle attaches to its pseudonyms. Because many vehicles share each token value, the fog node cannot
-link pseudonyms of the same vehicle or detect Sybils by counting pseudonyms per certificate. Only when a pseudonym is
+token} that the vehicle attaches to its pseudonyms. Because many vehicles share each token value, the token reduces
+pseudonym linkability at the fog node and prevents Sybil detection by counting pseudonyms per certificate. Only when a pseudonym is
 blacklisted does the fog node report it to the CA, which then revokes the vehicle's certificate and remaining
 pseudonyms within delay $D_{\mathrm{rev}}$. Vehicles broadcast a beacon every second with their claimed position, speed
-and heading, and forward data packets for each other using geographic next-hop selection. The fog node observes beacons
+and heading, and forward data packets via trace-evaluated geographic next-hop selection. The fog node observes beacons
 through the RSUs, VDF answers (Section~\ref{sec:c1}), and sender reports of overheard forwarding (Section~\ref{sec:c2}).
 
 \subsection{Heterogeneous vehicle hardware}

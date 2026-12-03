@@ -1,17 +1,22 @@
-\section{Contribution 1: unlinkable hardware-calibrated VDF}\label{sec:c1}
+\section{Contribution 1: coarse-token hardware-calibrated VDF}\label{sec:c1}
 
 \subsection{Wesolowski VDF construction and timing model}
 A verifiable delay function (VDF) requires a prescribed number $T$ of \emph{sequential} steps to evaluate, while the
 output and a short proof can be verified quickly \citep{boneh2018vdf,wesolowski2019,pietrzak2019}. We instantiate
 \citet{wesolowski2019} in an RSA group $(\mathbb{Z}/n\mathbb{Z})^\times$ with a 2048-bit modulus $n = pq$ generated
-by the trusted CA (or a multi-party setup) with the factors $p, q$ discarded so the group order $\phi(n)$ is unknown.
-Given a puzzle broadcast binding the fog node, identity, timestamp and nonce, a challenge is mapped into the group and
-solved as
+during initialisation by the trusted CA (or via a distributed RSA ceremony) with safe primes $p,q$ immediately discarded
+so the group order $\phi(n)$ remains unknown to all participants, including vehicles and fog nodes. (If a trustless setup
+is preferred, an imaginary quadratic class group eliminates any modulus ceremony at higher arithmetic cost
+\citep{wesolowski2019}.) Given a puzzle broadcast binding the fog node, identity, timestamp and nonce, a challenge is
+mapped into the group and solved as
 \begin{equation}\label{eq:vdf}
-x = H_{\mathbb{G}}(\mathrm{FID}\,\|\,\mathrm{VID}\,\|\,\mathrm{TS}\,\|\,\mathrm{RN}) \in \mathbb{Z}_n^\times, \qquad
+x = H_{\mathbb{G}}(\mathrm{FID}\,\|\,\mathrm{VID}\,\|\,\mathrm{TS}\,\|\,\mathrm{RN}) \in (\mathbb{Z}/n\mathbb{Z})^\times, \qquad
 y = x^{2^{T}} \bmod n,
 \end{equation}
-where $H_{\mathbb{G}}$ expands SHA-256 outputs to $2048 + 128$ bits before reducing modulo $n$. After computing $y$ via
+where $H_{\mathbb{G}}$ expands SHA-256 outputs to $2048 + 128$ bits (keeping reduction bias below $2^{-128}$) before
+reducing modulo $n$. The verifier and prover check $\gcd(x, n) = 1$: a non-coprime sample occurs with probability
+$O(2^{-1023})$ and is handled identically by retrying with an incremented domain-separated counter appended to the hash
+input. After computing $y$ via
 $T$ sequential squarings, the vehicle derives a 128-bit prime $\ell = H_{\mathrm{prime}}(x \,\|\, y)$ (iterated
 SHA-256 tested with 40-round Miller--Rabin) and produces the 256-byte Wesolowski proof
 \begin{equation}\label{eq:wesolowski}
@@ -34,14 +39,22 @@ identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a k
 In the network simulations (which sample compute latency rather than executing full 2048-bit arithmetic per frame),
 the fog node measures the answer time $T_{a,i}$ from sending the puzzle to receiving the response:
 \begin{equation}\label{eq:solver}
-T_{a,i} = C_i + R_i, \qquad C_i = \kappa_i\, u_i\, \frac{t_{\mathrm{ref}}}{s_v}\, T_i, \qquad
-\kappa_i = \max\!\left(1, \frac{k_{\mathrm{conc},i}}{c_v}\right), \qquad u_i = e^{Z_i},\ Z_i\sim\mathcal{N}(0,\sigma_L^2).
+\begin{aligned}
+T_{a,i} &= C_i + R_i, & C_i &= \kappa_i\, u_i\, \frac{t_{\mathrm{ref}}}{s_v}\, T_i,\\
+\kappa_i &= \max\!\left(1, \frac{k_{\mathrm{conc},i}}{c_v}\right), & u_i &= e^{Z_i},\quad Z_i\sim\mathcal{N}(0,\sigma_L^2).
+\end{aligned}
 \end{equation}
-Here $t_{\mathrm{ref}}$ is the reference per-squaring time measured with real 2048-bit modular squarings
-(\SI{7.263}{\micro s}), $k_{\mathrm{conc},i}$ is the number of concurrent puzzles solved by the vehicle, $c_v$ its
-core count, and $u_i$ a load noise factor with $\sigma_L=0.08$ by default. An honest vehicle has $\kappa_i = 1$; a
-4-core class-H attacker running $k \le 4$ identities is uncontended ($\kappa_i = 1$) and invisible to timing alone, a
-hardware boundary verified in our multi-core benchmark and discussed in Section~\ref{sec:discussion}.
+Here $t_{\mathrm{ref}} = \SI{7.2635}{\micro s}$ is the simulation-host single-core reference per-squaring time measured
+prior to campaign generation ($T=1500$, 7 repeats, median \SI{10.895}{ms}); Table~\ref{tab:table13_vdf_benchmark} later
+reports two independent machines under a pure-Python Wesolowski loop (\SI{8.33}{\micro s} cloud Xeon,
+\SI{7.64}{\micro s} quiet hybrid laptop). Because CAL fits each vehicle's empirical slope $a_v$ directly against
+$T_i$, absolute $t_{\mathrm{ref}}$ cancels out in calibrated scoring and only sets the class-H simulation scale
+(used directly only by FIX and CLS). Meanwhile, $k_{\mathrm{conc},i}$ is the number of concurrent puzzles solved by the
+vehicle, $c_v$ its core count, and $u_i$ a load noise factor ($\sigma_L=0.08$ by default) capturing background OS jitter,
+frequency scaling, and thermal variation (compare the empirical spreads $0.024$--$0.031$ and hybrid-core slowdown in
+Section~\ref{sec:res-hw}). An honest vehicle has $\kappa_i = 1$; a 4-core class-H attacker running $k \le 4$ identities is
+uncontended ($\kappa_i = 1$) and invisible to timing alone, a hardware boundary verified in our multi-core benchmark and
+discussed in Section~\ref{sec:discussion}.
 
 \subsection{Why a fixed expected time fails}
 A conventional VDF score compares $T_{a,i}$ with one expected time for the whole fleet,
@@ -57,31 +70,31 @@ expected time therefore either flags slow honest devices or must use a tolerance
 fixed expected time fits only the fastest class; slower honest devices exceed it.}\label{fig:fixte}
 \end{figure}
 
-\subsection{Per-vehicle calibration and unlinkable profile token}
+\subsection{Per-vehicle calibration and coarse-grained profile token}
 When a vehicle first meets an RSU, and again every \SI{300}{s}, it solves $m_{\mathrm{cal}}$ calibration puzzles
 (default 6: $\{1000, 1000, 2000, 2000, 4000, 4000\}$; for $m_{\mathrm{cal}}=2$: $\{1000, 4000\}$; for $m_{\mathrm{cal}}=4$:
 $\{1000, 4000, 2000, 2000\}$) one at a time under its long-term certificate before any pseudonym answers regular puzzles.
-Algorithm~\ref{tab:alg1} summarises calibration regression, outlier pruning, and fallback. The fog node fits
+Algorithm~1 (Table~\ref{tab:alg1}) summarises calibration regression, outlier pruning, and fallback. Over the $m_{\mathrm{cal}}$ points, the fog node fits
 \begin{equation}\label{eq:fit}
-a_v = \frac{\sum_j (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_j (T_j-\bar T)^2}, \qquad r_v = \bar T_a - a_v\bar T, \qquad
-\sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m-2}\sum_j \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},
+a_v = \frac{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)^2}, \quad r_v = \bar T_a - a_v\bar T, \quad
+\sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m_{\mathrm{cal}}-2}\sum_{j=1}^{m_{\mathrm{cal}}} \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},
 \end{equation}
-where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m-2=0$, so the fleet value $\sigma_{\mathrm{fleet}}$
-is substituted.
+where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m_{\mathrm{cal}}-2=0$, so the fleet value $\sigma_{\mathrm{fleet}}$
+is substituted. For $m_{\mathrm{cal}} \in \{2,4\}$, small sample size increases slope and spread variance; the wide $\{1000,4000\}$ lever reduces OLS variance, MAD pruning guards against network spikes, and substituting $\sigma_{\mathrm{fleet}}$ prevents zero-degree-of-freedom collapse.
 
-\paragraph{Unlinkable profile token}
-To prevent the fog node from linking pseudonyms via unique $(a_v, r_v, \sigma_{\mathrm{rel},v})$ triples, the fog node
-does not store profiles per certificate against pseudonyms. Instead, it quantises the valid calibration into a coarse
-profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$:
+\paragraph{Coarse-grained profile token and blind-signature issuance}
+To reduce pseudonym linkability across calibration and data phases, the fog node does not index stored speed profiles
+against pseudonyms. Instead, it quantises the valid calibration into a coarse profile tuple $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$:
 \begin{equation}\label{eq:token}
 \tilde{a}_v = \exp\!\left(\mathrm{round}\!\left(\frac{\ln a_v}{\ln 1.20}\right)\ln 1.20\right), \qquad
 r_v^{\mathrm{tok}} = r_{\mathrm{ref}}, \qquad
 \tilde{\sigma}_{\mathrm{rel},v} = \min\bigl\{b \in \{0.10, 0.25\} : \sigma_{\mathrm{rel},v} \le b\bigr\},
 \end{equation}
-(clamped to $0.25$ at the top) and blind-signs it. The vehicle attaches this token to its regular pseudonym VDF answers,
-and the fog node evaluates expected times using the latest valid token at or before puzzle broadcast time
-$t_{\mathrm{send}}$ (falling back to CLS if none exists yet). Because a token contains no vehicle-specific round trip
-and uses a 20\,\% logarithmic slope grid with two noise buckets, many vehicles share each token (Section~\ref{sec:res-token}).
+(clamped to $0.25$ at the top). Issuance uses a Chaum RSA blind signature keyed per coarse token bin and calibration
+epoch ($t_{\mathrm{exp}}$ set to a \SI{300}{s} window): the vehicle blinds a fresh random serial number $\rho_{\mathrm{tok}}$
+using RSA blind factors matching the verified token bucket, the fog node signs at most once per long-term certificate per
+\SI{300}{s} epoch (preventing arbitrary multi-token minting or uncalibrated faster-class claims), and the vehicle unblinds
+the signed token and attaches it to regular VDF answers. The fog node verifies the RSA signature and token expiry $t_{\mathrm{send}} \le t_{\mathrm{exp}}$, logs $(\rho_{\mathrm{tok}}, t_{\mathrm{epoch}})$ to block duplicate-nonce token replay across distinct active Sybils, and evaluates $T_{e,i}$ using the latest valid token at $t_{\mathrm{send}}$ (falling back to CLS if none exists yet). Because each token carries $r_{\mathrm{ref}}$ on a 20\,\% logarithmic slope grid with two noise buckets, dozens of vehicles share one signature bin (Section~\ref{sec:res-token}). We emphasise that this mechanism prevents direct cryptographic linkage between calibration certificates and pseudonyms via unique timing profiles; timing-pattern, trajectory, and spatiotemporal continuity correlation outside the coarse profile token remain out of scope.
 
 \begin{table}[tbp]
 \centering

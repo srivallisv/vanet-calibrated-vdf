@@ -1,0 +1,10 @@
+{
+  "theta": 0.25,
+  "tau_S": 0.3497989949748744,
+  "tau_B": 0.4433668341708543,
+  "cols_dropped": [
+    "claimed_x",
+    "claimed_y",
+    "dist_to_rsu"
+  ]
+}

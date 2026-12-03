@@ -18,9 +18,15 @@ by 4--6 AUC points due to calibration regression and token quantisation noise. C
 
 At the full-pipeline level, CAL lifts Sybil F1 from 0.692 to 0.800 in Mix-1 and from 0.702 to 0.837 in Mix-2, while
 halving honest FPR (17.1\,\% to 8.0\,\% and 13.7\,\% to 5.3\,\%) across all ten seeds; in all-class-H Mix-0, FPR drops
-from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}).
+from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}). Table~\ref{tab:table16_cls_spoofing} further verifies why
+empirical calibration cannot be replaced by self-declared hardware classes (\texttt{CLS}): under a one-sided slow
+timing check, attackers falsely declaring Class L ($s_{\mathrm{cls}}=0.25$) collapse \texttt{CLS} ROC-AUC from
+0.749/0.870/0.895 (Mix-0/1/2) to 0.258/0.656/0.754 (TPR at 5\,\% FPR dropping from 34.6--78.8\,\% to 0.0--57.4\,\%). Even
+under a two-sided symmetric check, an attacker matching its declared class to its concurrent slowdown cuts Mix-1 TPR at
+0.5 from 44.7\,\% to 27.2\,\% without adding computation, whereas \texttt{CAL} ignores class claims.
 
 \input{tables/table4_E1}
+\input{tables/table16_cls_spoofing}
 
 \begin{figure}[t]
 \centering
@@ -29,25 +35,26 @@ from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}).
 (mean and 95\,\% CI over 10 seeds). Mix-0 has only class-H devices.}\label{fig:e1}
 \end{figure}
 
-\subsection{Token unlinkability across 344 runs}\label{sec:res-token}
-Measuring token anonymity across all 344 runs confirms that the fog node cannot isolate individual vehicles from their
-profile tokens: a token value is shared by a median of 56.0 vehicles per run (mean 58.9 across a mean of 26.6 distinct
+\subsection{Token anonymity across 344 runs}\label{sec:res-token}
+Measuring token sharing across all 344 runs confirms that coarse profile tokens substantially reduce profile-based
+linkability at the fog node: a token value is shared by a median of 56.0 vehicles per run (mean 58.9 across a mean of 26.6 distinct
 tokens per 676.3 vehicles), and only 0.47\,\% of vehicles hold a run-unique token. Among vehicles concurrently answering
 puzzles in the same 30\,s window, a median of 13.1 active vehicles share each token (3.75\,\% concurrent uniqueness),
 while VDF ROC-AUC stays within 0.005 of unquantised per-certificate profiling in Mix-2.
 
 \subsection{Comparison with re-implemented baselines}\label{sec:res-baselines}
-Table~\ref{tab:table10_baselines} compares the proposed detector against re-implemented baselines on the 18 campaign-A
-test runs using identical window splits and per-target validation tuning. For Sybil detection, the proposed CNN-LSTM
-achieves identity F1 0.860 (standalone) and 0.848 (gated pipeline), well ahead of the VeMisNet-style Bi-LSTM (0.726,
-FPR 8.4\,\%), trajectory clustering (0.555, FPR 69.3\,\%) and Voiceprint (0.523, FPR 90.7\,\%), winning all 18 runs
-against every literature baseline (Holm $p=3.8\times10^{-5}$). For black holes, it achieves 0.691 (standalone) and 0.686
-(pipeline) against 0.569 for Bi-LSTM, 0.521 for the random forest on forwarding features, 0.488 for classic watchdog,
-and 0.470 for the raw heuristic $\mathrm{BH}_j$ score (Holm $p=4.6\times10^{-5}$). For all malicious identities combined,
-the standalone CNN-LSTM reaches 0.823 (pipeline 0.815) against 0.652 for Bi-LSTM. Given the \emph{same 29 inputs},
-GBDT ties the CNN-LSTM on Sybils (0.860, $p=0.702$) and black holes (0.692, $p=0.523$) and trails slightly overall
-(0.811, FPR 14.0\,\%, Holm $p=0.0013$): the gain therefore stems from the C1 and C2 domain features rather than neural
-capacity.
+Table~\ref{tab:table10_baselines} compares our system on the 18 campaign-A test runs (3 independent test seeds,
+8--10; see Section~\ref{sec:setup} for the three-tier framing and why per-run $p$-values are omitted for 3-seed subsets).
+Against native-input literature baselines, the proposed CNN-LSTM outperforms all methods in every seed (3/3 seeds):
+on Sybils, 0.860 standalone (0.848 pipeline) vs Bi-LSTM 0.726, trajectory clustering 0.555, and Voiceprint 0.523; on
+black holes, 0.691 standalone (0.686 pipeline) vs Bi-LSTM 0.569, RF on forwarding features 0.521, classic watchdog 0.488,
+and raw $\mathrm{BH}_j$ 0.470; and overall 0.823 standalone (0.815 pipeline, 7.4\,\% FPR) vs Bi-LSTM 0.652. Retraining
+the VeMisNet Bi-LSTM with early stopping (max 15 epochs, patience 3 on validation mean PR-AUC) still selects epoch 1
+(0.7118, decaying to 0.7080--0.7101 over epochs 2--4), yielding Sybil F1 0.746, black-hole F1 0.552, and overall F1
+0.691---confirming no under-training advantage. Comparing classifiers on the \emph{identical $7\times 29$ inputs}, GBDT
+ties CNN-LSTM on Sybils (0.860 vs 0.860, 2/1 seed split), is slightly higher on black holes (0.692 vs 0.691, seed-clustered
+CI $[-0.010, -0.001]$, 0/3 seeds), and trails slightly overall (0.811 vs 0.815/0.823 due to higher honest FPR, 14.0\,\% vs
+7.4\,\%/9.2\,\%, 3/0 seeds): thus C1 and C2 domain features drive detection rather than neural capacity.
 
 \input{tables/table10_baselines}
 
@@ -60,14 +67,21 @@ non-forwarding models ($\mathrm{F1}\le 0.08$), whereas D4 reaches F1 0.793 ($p=1
 ($p=0.5$). Low-rate gray holes ($p=0.3$) remain difficult (0.232 vs 0.340 for fixed $\mathrm{BH}_j$) because a 30\,\%
 drop rate overlaps with benign weak-link losses.
 
-\paragraph{Validation of $FR_{\exp}(LQ)$}
-Fig.~\ref{fig:lqval} checks the link-quality normalisation assumption directly on 789,272 honest forwarding hops across
-the 18 held-out campaign-A test runs (never used in the isotonic fit). Observed honest forwarding tracks $FR_{\exp}(LQ)$
+\paragraph{Validation and stratification of $FR_{\exp}(LQ)$}
+Fig.~\ref{fig:lqval} checks the link-quality normalisation directly on 789,272 honest forwarding hops across
+the 18 held-out campaign-A test runs (disjoint from the S0 isotonic fit). Observed honest forwarding tracks $FR_{\exp}(LQ)$
 with weighted MAE 0.034 (slightly optimistic at high LQ: 0.346 observed vs 0.381 expected in the top bin). Across
 42,736 30\,s honest windows, 10.5\,\% cross $\hat{p}_j > 0.5$, compared with 26.5\,\%, 43.6\,\%, 67.0\,\% and 97.2\,\%
-for black/gray holes with $p=0.3, 0.5, 0.7, 1.0$.
+for black/gray holes with $p=0.3, 0.5, 0.7, 1.0$. Stratifying the 41,883 post-warm-up honest windows with $n_j \ge 5$ by
+LQ bin and density $N$ (Table~\ref{tab:table17_lq_strat}; confirmed identically across 68,064 honest windows in campaign D)
+shows that raw watchdog false positives ($1-FR > 0.5$) remain 88.3--92.2\,\% across all LQ bins, whereas $\mathrm{BH}_j > 0.5$
+stays at 1.3\,\% ($[0.5,0.7)$), 4.6\,\% ($[0.7,0.85)$), and 7.7\,\% ($[0.85,1.0]$). Across $N=50 \to 300$, honest
+$\mathrm{BH}_j > 0.5$ alarms rise from 0.7\,\% to 9.1\,\% (0.8\,\% to 10.5\,\% on campaign D) because congestion collisions
+reduce 512-byte data-frame delivery even when 1\,Hz beacons remain healthy, confirming why downstream CNN-LSTM context and
+sequential trust are needed alongside $\hat{p}_j$.
 
 \input{tables/table5_E2}
+\input{tables/table17_lq_strat}
 
 \begin{figure}[t]
 \centering
@@ -107,7 +121,10 @@ system V0 reaches F1 0.573; adding C1 (V1) lifts F1 to 0.795, adding C2 alone (V
 0.3\,\% (V1) and 7.1\,\% (V3), while C2 raises black-hole TPR from 0.638 (V1) to 0.772 (V3). Removing the black-hole
 gate costs 2.2 F1 points in all ten seeds (Holm $p=0.016$), whereas dropping burst ratio, delay deviation, confidence
 weight or $P_B$ in trust shifts F1 by at most 0.002 ($p=1.000$): these signals are redundant given the remaining C2
-inputs and we report them as such. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
+inputs and we report them as such. Crucially, retraining the detector without the three coordinate features
+(\texttt{claimed\_x}, \texttt{claimed\_y}, \texttt{dist\_to\_rsu}; 26 inputs) achieves 0.816 malicious F1 across the ten
+test seeds (FPR 7.7\,\%, Sybil PR-AUC 0.925, BH PR-AUC 0.820) vs 0.818 for V3 (difference 0.0025, Wilcoxon $p=0.129$),
+confirming that detection does not rely on memorising SUMO map coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
 and the $\pm 1$ terminal reward is vital (0.108 without vs 0.267 with it).
 
 Table~\ref{tab:table14_revocation} closes the pseudonym-rotation loophole on the same ten test seeds: reporting any
@@ -127,9 +144,11 @@ identities remain unlinked unless blacklisted).
 \end{figure}
 
 \subsection{E5: communication/fog overhead and real-CPU VDF benchmark}\label{sec:res-e5}\label{sec:res-hw}
-Counting the 512-byte $(y,\pi)$ answer payload, one 6-puzzle calibration costs 12 messages, 4,128 bytes and \SI{0.274}{s}.
+Counting the 512-byte $(y,\pi)$ answer payload, 56\,B of WSMP/LLC/MAC/FCS headers, and 22\,bits of OFDM service/tail
+framing at 6\,Mbps (excluding DIFS/SIFS inter-frame gaps, contention backoff, and PHY preambles), one 6-puzzle calibration
+costs 12 messages, 4,128 bytes and \SI{0.274}{s}.
 Over \SI{600}{s} at $N=300$, a vehicle calibrates 1.28 times on average (15.32 messages, 5,269\,B, \SI{0.39}{s}), which
-represents 3.25\,\% of all MAC frames and 2.63\,\% of one channel's airtime (Table~\ref{tab:table9_E5_calibration},
+represents 3.25\,\% of all MAC frames and 2.63\,\% of one channel's payload transmission time (Table~\ref{tab:table9_E5_calibration},
 Fig.~\ref{fig:e5}); regular VDF answers consume a further 5.43\,\% upper bound without spatial reuse. At the fog node
 ($N=300$), the profile table uses 130\,KiB (921 entries) and forwarding counters use 312\,KiB. The CNN-LSTM takes
 \SI{2.16}{ms} per window on CPU and processes the busiest second (476 identities) in \SI{9.4}{ms} (106$\times$ real time).
@@ -178,14 +197,14 @@ models on identical journeys. On campaign-A validation runs (Table~\ref{tab:tabl
 reduces black-hole drops from 0.155 ($w=0$) to 0.136--0.138 ($w\ge 1.0$) but sacrifices delivery on weaker links (PDR
 0.281 to 0.240), so validation selects $w^* = 0.0$.
 
-On the test sets (Table~\ref{tab:table11_E7}, paired Wilcoxon tests), after averaging over training seeds,
-R4 with $w^*=0.0$ outperforms Sybil-only R3 in delivery on both campaign C (0.286 vs 0.265, Holm $p<10^{-4}$) and E4
-test seeds (0.278 vs 0.256, $p=0.041$), while positive risk weighting ($w=0.20$) cuts black-hole drops (0.190 vs 0.204 on C;
+On the test sets (Table~\ref{tab:table11_E7}), after averaging over training seeds,
+R4 with $w^*=0.0$ outperforms Sybil-only R3 in delivery on both campaign C (0.286 vs 0.265) and the 10-seed E4
+test set (0.278 vs 0.256, Wilcoxon $p=0.041$), while positive risk weighting ($w=0.20$) cuts black-hole drops (0.190 vs 0.204 on C;
 0.141 vs 0.159 on E4, $p=0.016$) at a 0.9--1.5 point PDR trade-off. Thus, black-hole features benefit detection
 substantially (E2, E4), whereas risk weighting in next-hop selection acts as a tunable trade-off between exposure and
 delivery rather than delivering a free PDR increase. Finally, the seed-clustered bootstrap in Table~\ref{tab:table15_seedboot}
-confirms that every main detection gain of C1, C2, V3, and literature baseline margins persists across 100\,\% of
-independent seeds (3/3, 5/5, and 10/10).
+confirms that every core C1, C2, V3 ablation gain and margin over native literature baselines persists across all
+independent seeds (3/3, 5/5, and 10/10), whereas GBDT matches/edges individual heads and redundant C2 variants show near-zero seed splits (5/5, 4/5).
 
 \input{tables/table11a_E7_validation}
 \input{tables/table11_E7}
