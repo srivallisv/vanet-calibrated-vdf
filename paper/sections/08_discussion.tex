@@ -11,10 +11,9 @@ hardware; we kept the CNN-LSTM because it extends naturally to temporal sequence
 A Sybil identity slows its device down only when concurrent puzzles exceed available cores. A 4-core attacker running
 at most four identities is uncontended and invisible to timing tests; in campaign A such identities are detected only
 through kinematic and radio features. This explains residual false negatives and the elevated FPR of both pipelines in
-homogeneous class-H Mix-0 (outside the Mix-1 training distribution). Moreover, our real-CPU Wesolowski benchmark
+homogeneous class-H Mix-0 (outside the Mix-1 training distribution). Consistent with this boundary, our real-CPU Wesolowski benchmark
 (Table~\ref{tab:table13_vdf_benchmark}) shows that while a homogeneous cloud server matches $\max(1, k/c)$ cleanly, a
-hybrid consumer laptop slows down earlier ($1.64\times$ at $k=c=12$) due to mixed core speeds and thermal/power scaling
---- strong motivation for measuring each device individually rather than trusting declared class models.
+hybrid consumer laptop slows down earlier ($1.64\times$ at $k=c=12$) due to mixed core speeds and thermal/power scaling, motivating empirical per-device calibration rather than declared class models.
 
 \paragraph{Calibration as an attack surface}
 Calibration introduces sandbagging. We showed that constant-slowdown sandbagging ($\eta \in \{1.5, 2.0\}$) degrades the
@@ -43,7 +42,6 @@ leaves a 7.0\,\% system-level honest FPR ($\approx 70$ false exclusions per 1,00
 so safety-critical deployments would pair trust blacklisting with higher precision thresholds, temporary soft penalties,
 or safety-beacon exemption. Cryptographically, coarse bucket sharing prevents direct profile-based linkage at the fog
 node rather than offering a formal security proof against timing-trace, trajectory, spatiotemporal continuity linkage, or
-colluding vehicles sharing credentials across devices. Attack
-variants not evaluated here --- on-off or bursty black-hole schedules, selective safety-message dropping, colluding
-black holes, a second road topology (such as highway mobility), wider/adaptive sandbagging strategies, formal anonymous
-credential protocols, and physical OBU testbed deployment --- remain important directions for future work.
+colluding vehicles sharing credentials across devices. Attack variants not evaluated here (on-off or bursty black-hole schedules, selective safety-message dropping, colluding
+black holes, a second road topology such as highway mobility, wider/adaptive sandbagging strategies, formal anonymous
+credential protocols, and physical OBU testbed deployment) remain important directions for future work.

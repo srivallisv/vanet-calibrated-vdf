@@ -35,7 +35,7 @@ to forward with fixed probability $p\in\{0.3,0.5,0.7,1\}$ ($p=1$: black hole; $p
 \item \textbf{S3, Sybil-assisted black hole.} A Sybil vehicle uses its identities to appear in more neighbour
 tables and attract routes, and drops the packets it receives with probability $p$.
 \end{itemize}
-The attacker knows the detection scheme. In particular, an attacker with $k$ concurrent identities on $c_v$ cores may
+The attacker knows the detection scheme. Because of this, an attacker with $k$ concurrent identities on $c_v$ cores may
 select a calibration slowdown factor $\eta \ge 1$ to solve
 $\max_{\eta} P(\text{Evade detection} \mid \eta, k, c_v)$: during calibration under its long-term certificate it slows
 answers by $\eta$ (\emph{calibration sandbagging}), hoping to inflate its profile so that later concurrency slowdowns

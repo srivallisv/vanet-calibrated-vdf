@@ -96,7 +96,7 @@ slices, with density-linear threshold $k\cdot\mathrm{density}+b$ fitted on valid
 \item \textbf{Trajectory clustering \citep{baza2019pow}:} Aligned discrete Fr\'echet upper bound over 7-beacon
 claimed trajectories, threshold $\varepsilon \le \SI{150}{m}$ tuned on validation.
 \item \textbf{Random forest on forwarding inputs}, \textbf{classic watchdog} ($1-FR$ \citep{marti2000}), and
-\textbf{heuristic black-hole score} $\mathrm{BH}_j$ (Eq.~\ref{eq:bh}); E2 additionally evaluates fixed threshold
+\textbf{heuristic black-hole score} $\mathrm{BH}_j$ (Eq.~\ref{eq:bh}); E2 also evaluates fixed threshold
 $0.5$ on $\mathrm{BH}_j$, Layer 1 alone, and a 23-input CNN-LSTM without the six C2/ratio inputs.
 \end{itemize}
 \emph{Next-hop selection.} Greedy geographic (R1), progress$\times$LQ (R1b), trust-greedy (R2),
@@ -108,7 +108,7 @@ Detection is reported at window level (PR-AUC) and identity level (precision, TP
 first post-warm-up beacon). Because the fog node does not link pseudonyms of honest vehicles before revocation, the
 operational evaluation unit for both Sybil and black-hole metrics is each individual pseudonym \texttt{identity\_id}
 (after excluding the 60\,s warm-up; identities with $<7$ post-warm-up beacons receive zero detector scores and are not
-flagged unless caught by Layer-1/VDF trust dynamics; under CA revocation, Table~\ref{tab:table14_revocation} additionally
+flagged unless caught by Layer-1/VDF trust dynamics; under CA revocation, Table~\ref{tab:table14_revocation} also
 resolves active pseudonyms per physical attacker). Because multiple density or attack configurations generated from the
 same random seed share underlying vehicle mobility, individual runs within a seed are not independent replications. We
 treat the \textbf{10-seed experiments (E1 and E4)} as primary confirmatory evidence, and clearly separate the number of runs

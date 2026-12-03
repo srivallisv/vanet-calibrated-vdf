@@ -18,7 +18,7 @@ by 4--6 AUC points due to calibration regression and token quantisation noise. C
 
 At the full-pipeline level, CAL lifts Sybil F1 from 0.692 to 0.800 in Mix-1 and from 0.702 to 0.837 in Mix-2, while
 halving honest FPR (17.1\,\% to 8.0\,\% and 13.7\,\% to 5.3\,\%) across all ten seeds; in all-class-H Mix-0, FPR drops
-from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}). Table~\ref{tab:table16_cls_spoofing} further verifies why
+from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}). Table~\ref{tab:table16_cls_spoofing} and Fig.~\ref{fig:cls_lq}a further verify why
 empirical calibration cannot be replaced by self-declared hardware classes (\texttt{CLS}): under a one-sided slow
 timing check, attackers falsely declaring Class L ($s_{\mathrm{cls}}=0.25$) collapse \texttt{CLS} ROC-AUC from
 0.749/0.870/0.895 (Mix-0/1/2) to 0.258/0.656/0.754 (TPR at 5\,\% FPR dropping from 34.6--78.8\,\% to 0.0--57.4\,\%). Even
@@ -51,10 +51,10 @@ black holes, 0.691 standalone (0.686 pipeline) vs Bi-LSTM 0.569, RF on forwardin
 and raw $\mathrm{BH}_j$ 0.470; and overall 0.823 standalone (0.815 pipeline, 7.4\,\% FPR) vs Bi-LSTM 0.652. Retraining
 the VeMisNet Bi-LSTM with early stopping (max 15 epochs, patience 3 on validation mean PR-AUC) still selects epoch 1
 (0.7118, decaying to 0.7080--0.7101 over epochs 2--4), yielding Sybil F1 0.746, black-hole F1 0.552, and overall F1
-0.691---confirming no under-training advantage. Comparing classifiers on the \emph{identical $7\times 29$ inputs}, GBDT
+0.691, confirming no under-training advantage. Comparing classifiers on the \emph{identical $7\times 29$ inputs}, GBDT
 ties CNN-LSTM on Sybils (0.860 vs 0.860, 2/1 seed split), is slightly higher on black holes (0.692 vs 0.691, seed-clustered
 CI $[-0.010, -0.001]$, 0/3 seeds), and trails slightly overall (0.811 vs 0.815/0.823 due to higher honest FPR, 14.0\,\% vs
-7.4\,\%/9.2\,\%, 3/0 seeds): thus C1 and C2 domain features drive detection rather than neural capacity.
+7.4\,\%/9.2\,\%, 3/0 seeds): C1 and C2 domain features drive detection rather than neural capacity.
 
 \input{tables/table10_baselines}
 
@@ -73,7 +73,7 @@ the 18 held-out campaign-A test runs (disjoint from the S0 isotonic fit). Observ
 with weighted MAE 0.034 (slightly optimistic at high LQ: 0.346 observed vs 0.381 expected in the top bin). Across
 42,736 30\,s honest windows, 10.5\,\% cross $\hat{p}_j > 0.5$, compared with 26.5\,\%, 43.6\,\%, 67.0\,\% and 97.2\,\%
 for black/gray holes with $p=0.3, 0.5, 0.7, 1.0$. Stratifying the 41,883 post-warm-up honest windows with $n_j \ge 5$ by
-LQ bin and density $N$ (Table~\ref{tab:table17_lq_strat}; confirmed identically across 68,064 honest windows in campaign D)
+LQ bin and density $N$ (Table~\ref{tab:table17_lq_strat}, Fig.~\ref{fig:cls_lq}b; confirmed identically across 68,064 honest windows in campaign D)
 shows that raw watchdog false positives ($1-FR > 0.5$) remain 88.3--92.2\,\% across all LQ bins, whereas $\mathrm{BH}_j > 0.5$
 stays at 1.3\,\% ($[0.5,0.7)$), 4.6\,\% ($[0.7,0.85)$), and 7.7\,\% ($[0.85,1.0]$). Across $N=50 \to 300$, honest
 $\mathrm{BH}_j > 0.5$ alarms rise from 0.7\,\% to 9.1\,\% (0.8\,\% to 10.5\,\% on campaign D) because congestion collisions
@@ -82,6 +82,12 @@ sequential trust are needed alongside $\hat{p}_j$.
 
 \input{tables/table5_E2}
 \input{tables/table17_lq_strat}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure11_cls_lq}
+\caption{Additional robustness checks: (a) declared-class VDF spoofing across fleets (campaign B, S1, 10 seeds per fleet; Table~\ref{tab:table16_cls_spoofing}) and (b) honest 30\,s forwarding-monitor false-alarm rates vs vehicle density $N$ on held-out campaign-A test and campaign-D runs (Table~\ref{tab:table17_lq_strat}).}\label{fig:cls_lq}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -124,7 +130,7 @@ S3) caught incidentally by Sybil trust, whereas adding C2 (V2/V3) enables standa
 black-hole TPR to 0.772--0.773. Removing the black-hole
 gate costs 2.2 F1 points in all ten seeds (Holm $p=0.016$), whereas dropping burst ratio, delay deviation, confidence
 weight or $P_B$ in trust shifts F1 by at most 0.002 ($p=1.000$): these signals are redundant given the remaining C2
-inputs and we report them as such. Crucially, retraining the detector without the three coordinate features
+inputs and we report them as such. Retraining the detector without the three coordinate features
 (\texttt{claimed\_x}, \texttt{claimed\_y}, \texttt{dist\_to\_rsu}; 26 inputs) achieves 0.816 malicious F1 across the ten
 test seeds (FPR 7.7\,\%, Sybil PR-AUC 0.925, BH PR-AUC 0.820) vs 0.818 for V3 (difference 0.0025, Wilcoxon $p=0.129$),
 confirming that detection does not rely on memorising SUMO map coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
@@ -208,7 +214,7 @@ reduces black-hole drops from 0.155 ($w=0$) to 0.136--0.138 ($w\ge 1.0$) but sac
 On the test sets (Table~\ref{tab:table11_E7}), after averaging over training seeds,
 R4 with $w^*=0.0$ outperforms Sybil-only R3 in delivery on both campaign C (0.286 vs 0.265) and the 10-seed E4
 test set (0.278 vs 0.256, Wilcoxon $p=0.041$), while positive risk weighting ($w=0.20$) cuts black-hole drops (0.190 vs 0.204 on C;
-0.141 vs 0.159 on E4, $p=0.016$) at a 0.9--1.5 point PDR trade-off. Thus, black-hole features benefit detection
+0.141 vs 0.159 on E4, $p=0.016$) at a 0.9--1.5 point PDR trade-off. Overall, black-hole features benefit detection
 substantially (E2, E4), whereas risk weighting in next-hop selection acts as a tunable trade-off between exposure and
 delivery rather than delivering a free PDR increase. Finally, the seed-clustered bootstrap in Table~\ref{tab:table15_seedboot}
 confirms that every core C1, C2, V3 ablation gain and margin over native literature baselines persists across all

@@ -8,8 +8,8 @@ tamper-resistant trajectories. Closest to our work, \citet{hadri2026vdf} verify 
 challenge-response exchanges at fog nodes in a hierarchical fog-cloud architecture, combine them with spatiotemporal
 suspicion scores and a machine-learning classifier, and adjust difficulty by declared hardware class (adapting when
 answers return faster than expected). Beyond \citet{hadri2026vdf}, our work differs in four respects: (i) instead of
-trusting a declared device class --- which we show an attacker can spoof --- we measure each vehicle's empirical solving
-speed and issue a coarse, unlinkable profile token so the fog node need not map pseudonyms to certificates; (ii) we
+trusting a declared device class, which we show an attacker can spoof, we measure each vehicle's empirical solving
+speed and issue a coarse profile token so the fog node need not map pseudonyms to certificates; (ii) we
 explicitly model and test calibration sandbagging with a two-sided timing check; (iii) we pair calibrated VDF evidence
 with forwarding-monitor features for joint Sybil and black-hole/gray-hole detection and next-hop selection; and (iv) we
 benchmark Wesolowski proof/verification and concurrency slowdown on two real CPUs. \citet{khan2026robust} (arXiv

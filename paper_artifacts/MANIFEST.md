@@ -37,3 +37,4 @@ Table 1 (comparison with related work) is written with the paper text.
 | Table | 15 | table15_seedboot | Seed-clustered bootstrap of the main paired comparisons (10,000 resamples of whole seeds); seeds +/-: number of seeds in which the mean difference is positive / negative. |
 | Table | 16 | table16_cls_spoofing | Declared-class spoofing on campaign B (S1, 10 seeds per fleet): falsely claiming Class L defeats a one-sided slow latency check, while a matched class spoof evades symmetric CLS without extra slowdown work; CAL ignores declared class. |
 | Table | 17 | table17_lq_strat | Honest 30 s forwarding-monitor false-positive rates stratified by link-quality bin and vehicle density N on the 18 held-out campaign-A test runs (41,883 honest windows). |
+| Figure | 11 | figure11_cls_lq | Peer-review robustness checks: (a) declared-class spoofing across fleets (campaign B, S1); (b) honest 30 s forwarding-monitor false alarms vs vehicle density N. |

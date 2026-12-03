@@ -569,7 +569,7 @@ def schematics():
     ax.add_patch(FancyBboxPatch((1.95, -0.15), 8.0, 3.5, boxstyle="round,pad=0.02,rounding_size=0.06", fc="none", ec="#999999", lw=1, ls="--"))
     ax.text(9.9, 3.22, "fog node", ha="right", va="center", fontsize=9, style="italic", color="#666666")
     box(ax, 0.05, 1.0, 1.55, 1.9, "Vehicles\n(via RSUs):\nbeacons,\nVDF answers,\noverheard\nforwarding\nreports", "#eeeeee")
-    box(ax, 2.15, 2.35, 2.0, 0.8, "C1: calibration\n$\\to$ unlinkable token\n$(\\tilde a_v, r_{\\mathrm{ref}}, \\tilde\\sigma)$", L)
+    box(ax, 2.15, 2.35, 2.0, 0.8, "C1: calibration\n$\\to$ coarse profile token\n$(\\tilde a_v, r_{\\mathrm{ref}}, \\tilde\\sigma)$", L)
     box(ax, 2.15, 1.25, 2.0, 0.8, "Layer 1: calibrated VDF,\nspatial, temporal and\nhistory scores $\\to SS_i$", L)
     box(ax, 2.15, 0.05, 2.0, 0.9, "C2: forwarding monitor\n$FR_j,\\ \\hat p_j,\\ BR_j,\\ DD_j$\n$\\to \mathrm{BH}_j$", M)
     box(ax, 4.55, 1.0, 1.55, 1.2, "Gate\n$SS_i > T_{ss}$\nor\n$\mathrm{BH}_i > T_{bh}$", "#f4ecd6")
@@ -752,6 +752,32 @@ def step17():
             t17.append({"Stratum": f"Density N = {int(r.N)}", "Honest windows": f"{int(r.windows):,}", "Mean LQ": f"{r.mean_lq:.3f}",
                         "Raw watchdog (1-FR > 0.5)": f"{r.raw_wd_gt05:.3f}", "phat > 0.5": f"{r.phat_gt05:.3f}", "BH_j > 0.5": f"{r.bh_score_gt05:.3f}"})
         save_table(pd.DataFrame(t17), "table17_lq_strat", "Honest 30 s forwarding-monitor false-positive rates stratified by link-quality bin and vehicle density N on the 18 held-out campaign-A test runs (41,883 honest windows).", 17)
+    if (S18 / "cls_spoofing_summary.csv").is_file() and (S18 / "lq_strat_CamA_test_by_N.csv").is_file():
+        Cs = pd.read_csv(S18 / "cls_spoofing_summary.csv")
+        na = pd.read_csv(S18 / "lq_strat_CamA_test_by_N.csv")
+        nd = pd.read_csv(S18 / "lq_strat_CamD_by_N.csv") if (S18 / "lq_strat_CamD_by_N.csv").is_file() else None
+        fig, axs = plt.subplots(1, 2, figsize=(10.5, 3.3))
+        fleets = ["Mix-0", "Mix-1", "Mix-2"]
+        xs = np.arange(len(fleets))
+        vars_plot = [("CLS_honest_slow", "CLS honest (slow check)"), ("CLS_spoofL_slow", "CLS spoof Class L (slow check)"),
+                     ("CLS_spoofMatch_sym", "CLS matched spoof (sym.)"), ("CAL", "CAL coarse token")]
+        w_bar = 0.19
+        for j, (vkey, vlab) in enumerate(vars_plot):
+            sub = Cs[Cs["variant"] == vkey].set_index("mix").reindex(fleets)
+            mu = sub["roc_auc_mean"].values
+            err = [mu - sub["roc_auc_ci_low"].values, sub["roc_auc_ci_high"].values - mu]
+            axs[0].bar(xs + (j - 1.5) * w_bar, mu, width=w_bar, color=C[j], hatch=HT[j], edgecolor="white", label=vlab)
+            axs[0].errorbar(xs + (j - 1.5) * w_bar, mu, yerr=err, fmt="none", ecolor="#444444", lw=0.9, capsize=2)
+        axs[0].set_xticks(xs); axs[0].set_xticklabels(fleets); axs[0].set_ylim(0, 1.05); axs[0].set_ylabel("VDF ROC-AUC"); axs[0].legend(frameon=False, fontsize=7.2, loc="lower right")
+        axs[1].plot(na["N"], na["raw_wd_gt05"], marker="o", ls="--", color=C[3], label="Raw watchdog (Cam. A)")
+        axs[1].plot(na["N"], na["phat_gt05"], marker="s", color=C[1], label=r"LQ-norm $\hat{p}_j > 0.5$ (Cam. A)")
+        axs[1].plot(na["N"], na["bh_score_gt05"], marker="^", color=C[0], label=r"Conf.-weighted $BH_j > 0.5$ (Cam. A)")
+        if nd is not None:
+            axs[1].plot(nd["N"], nd["bh_score_gt05"], marker="d", ls=":", color=C[2], label=r"Conf.-weighted $BH_j > 0.5$ (Cam. D)")
+        axs[1].set_xlabel("vehicles $N$"); axs[1].set_ylabel("honest 30 s false-alarm share"); axs[1].set_ylim(0, 1.05); axs[1].legend(frameon=False, fontsize=7.2, loc="center right")
+        panels(axs, ("declared-class VDF spoofing", "forwarding alarms across density"))
+        fig.tight_layout()
+        save_fig(fig, "figure11_cls_lq", "Peer-review robustness checks: (a) declared-class spoofing across fleets (campaign B, S1); (b) honest 30 s forwarding-monitor false alarms vs vehicle density N.", 11)
     if (S18 / "bilstm_es_summary.csv").is_file():
         bs = pd.read_csv(S18 / "bilstm_es_summary.csv")
         for r in bs.itertuples():

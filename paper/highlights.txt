@@ -1,5 +1,5 @@
-Coarse blind-signed Wesolowski VDF token removes honest hardware penalty (0% VDF FPR).
-Declared-class VDFs fail under spoofing; calibration + two-sided check defeat sandbagging.
-Link-quality-normalised forwarding enables joint Sybil and black-hole detection (F1 0.867 w/ CA rev.).
-Coordinate-free ablation and identical-input GBDT confirm domain features drive detection gains.
-Real-CPU RSA-2048 VDF benchmarks, 10-seed ablations, and LQ/density stratification validate C1+C2.
+Coarse VDF token cuts slow-OBU false alarms from 93% to 0% (0.11%--0.19% bound).
+Declared-class VDFs fail under spoofing; two-sided check counters sandbagging.
+LQ-normalised forwarding adds black-hole detection (F1 0.867 w/ CA revocation).
+Coordinate-free ablation and identical-input GBDT confirm domain features win.
+Real-CPU RSA-2048 VDF benchmarks and 10-seed ablations verify honest gains.
