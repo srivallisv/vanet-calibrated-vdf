@@ -32,7 +32,7 @@ and sequentiality rely on the adaptive root / low-order assumption in $(\mathbb{
 Because a device cannot parallelise repeated squarings of one puzzle, answering for $k$ identities concurrently
 slows evaluation once $k$ exceeds its cores. Each RSU broadcasts a puzzle every \SI{10}{s}; its base difficulty adapts
 to local density $D_n$, threat level $L_n$ and mean speed $S_n$,
-$T = 10\,\mathrm{round}\bigl(500 + 2500\cdot\mathrm{clip}(0.45D_n + 0.35L_n + 0.20(1-S_n),0,1)\bigr)$ (base range $T \in [5000, 30000]$), dithered per identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a keyed hash (yielding $T_i \in [2500, 45000]$; at the maximum difficulty even slow class-L honest hardware solves in $\approx \SI{1.3}{s}$, well within the \SI{5}{s} puzzle timeout).
+$T = 10\,\mathrm{round}\bigl(500 + 2500\cdot\mathrm{clip}(0.45D_n + 0.35L_n + 0.20(1-S_n),0,1)\bigr)$ (base range $T \in [5000, 30000]$), dithered per identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a keyed hash (yielding $T_i \in [2500, 45000]$; at maximum difficulty slow class-L honest hardware evaluates repeated squaring in $\approx \SI{1.31}{s}$, or $\approx \SI{3.4}{s}$ including Table~\ref{tab:table13_vdf_benchmark}'s $\sim 1.6\times$ Wesolowski proof step, within the \SI{5}{s} puzzle timeout).
 
 \paragraph{Solver and timing model}
 In the network simulations (which sample compute latency rather than executing full 2048-bit arithmetic per frame),
@@ -46,7 +46,11 @@ T_{a,i} &= C_i + R_i, & C_i &= \kappa_i\, u_i\, \frac{t_{\mathrm{ref}}}{s_v}\, T
 Here $t_{\mathrm{ref}} = \SI{7.2635}{\micro s}$ is the simulation-host single-core reference per-squaring time measured
 prior to campaign generation ($T=1500$, 7 repeats, median \SI{10.895}{ms}); Table~\ref{tab:table13_vdf_benchmark} later
 reports two independent machines under a pure-Python Wesolowski loop (\SI{8.33}{\micro s} cloud Xeon,
-\SI{7.64}{\micro s} quiet hybrid laptop). Because CAL fits each vehicle's empirical slope $a_v$ directly against
+\SI{7.64}{\micro s} quiet hybrid laptop). Note that $C_i$ in Eq.~\eqref{eq:solver} simulates the repeated-squaring
+latency alone; adding a constant proof-generation factor ($\sim 1.6\times$ in Table~\ref{tab:table13_vdf_benchmark}) leaves CAL unchanged because
+empirical calibration fits $a_v$ directly to the total calibration response slope against $T_i$ (though it tightens
+concurrency headroom within the \SI{5}{s} timeout, and FIX/CLS require matching $t_{\mathrm{ref}}$ to total
+evaluation-plus-proof time). Because CAL fits each vehicle's empirical slope $a_v$ directly against
 $T_i$, absolute $t_{\mathrm{ref}}$ cancels out in calibrated scoring and only sets the class-H simulation scale
 (used directly only by FIX and CLS). Meanwhile, $k_{\mathrm{conc},i}$ is the number of concurrent puzzles solved by the
 vehicle, $c_v$ its core count, and $u_i$ a load noise factor ($\sigma_L=0.08$ by default) capturing background OS jitter,
@@ -106,14 +110,14 @@ t_{\mathrm{exp}})$ \citep{chaum1983blind}; (2) during regular VDF operation, the
 its active pseudonym without revealing $\mathrm{cert}_v$, so the fog node observes only $(\mathrm{pseudonym},
 \tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$ shared across dozens of vehicles
 (Section~\ref{sec:res-token}), while the CA retains the certificate-to-pseudonym mapping solely for blacklisting
-revocation. In simulation we evaluate the statistical anonymity of the shared tuple directly; production deployment
-replaces the placeholder with a formal bucket-keyed anonymous credential (e.g.\ BSS+/Camenisch--Lysyanskaya or blind
-bucket signature) to bind tokens against cross-device transfer, and colluding vehicles or trajectory/timing
+revocation. In simulation we evaluate this privacy-enhancing coarse-token prototype directly via the statistical anonymity of the shared tuple; production deployment
+replaces it with a formal bucket-keyed anonymous credential (e.g.\ BSS+/Camenisch--Lysyanskaya or blind
+bucket signature) to bind tokens against cross-device transfer, and colluding vehicles or trajectory/\allowbreak timing
 correlation remain out of scope.
 
 \begin{table}[tbp]
 \centering
-\caption{Algorithm 1: Per-vehicle VDF calibration, outlier rejection, and unlinkable token issuance at the fog node.}\label{tab:alg1}
+\caption{Algorithm 1: Per-vehicle VDF calibration, outlier rejection, and coarse profile token issuance at the fog node.}\label{tab:alg1}
 \footnotesize
 \begin{tabular}{p{0.94\linewidth}}
 \toprule
@@ -124,7 +128,7 @@ correlation remain out of scope.
 3.\ If $m_{\mathrm{cal}} = 2$, set $\sigma_{\mathrm{rel},v} \leftarrow \sigma_{\mathrm{fleet}}$; else compute $\sigma_{\mathrm{rel},v}$ from Eq.~\ref{eq:fit} over retained points. \\
 4.\ Clip $r_v \leftarrow \mathrm{clip}(r_v, 0, \SI{0.5}{s})$. Valid iff $a_v > 0$, $\sigma_{\mathrm{rel},v} < 0.25$, and std$(e) < 0.5\,\bar{T}_a$; retry once on failure, else fall back to CLS. \\
 5.\ On recalibration: if $|a_v - a_{\mathrm{prev}}| / a_{\mathrm{prev}} > 0.50$, flag profile drift and retain $(a_{\mathrm{prev}}, \sigma_{\mathrm{prev}})$; else smooth $a_v \leftarrow 0.7a_{\mathrm{prev}} + 0.3a_v$. \\
-6.\ Quantise $(a_v, \sigma_{\mathrm{rel},v})$ via Eq.~\eqref{eq:token} with $r_{\mathrm{ref}}$ and blind-sign the unlinkable profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$. \\
+6.\ Quantise $(a_v, \sigma_{\mathrm{rel},v})$ via Eq.~\eqref{eq:token} with $r_{\mathrm{ref}}$ and blind-sign the coarse profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -136,7 +140,7 @@ T_{e,i} =
 \begin{cases}
 t_{\mathrm{ref}}T_i + r_{\mathrm{ref}} & \text{FIX (fleet-wide reference)}\\
 (t_{\mathrm{ref}}/s_{\mathrm{cls}})\,T_i + r_{\mathrm{ref}} & \text{CLS (declared class)}\\
-\tilde{a}_vT_i + r_{\mathrm{ref}} & \text{CAL (proposed unlinkable token)}\\
+\tilde{a}_vT_i + r_{\mathrm{ref}} & \text{CAL (proposed coarse token)}\\
 (t_{\mathrm{ref}}/s_v)\,T_i + r_{\mathrm{ref}} & \text{ORC (oracle true speed, not realisable)}
 \end{cases}
 \end{equation}

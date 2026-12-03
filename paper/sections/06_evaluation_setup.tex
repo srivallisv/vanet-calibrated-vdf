@@ -94,7 +94,7 @@ $\theta$.
 \item \textbf{Voiceprint \citep{yao2017voiceprint}:} L1 DTW on $z$-normalised 7-beacon RSSI series within RSU second
 slices, with density-linear threshold $k\cdot\mathrm{density}+b$ fitted on validation windows.
 \item \textbf{Trajectory clustering \citep{baza2019pow}:} Aligned discrete Fr\'echet upper bound over 7-beacon
-claimed trajectories, threshold $\varepsilon \le \SI{150}{m}$ tuned on validation.
+claimed trajectories (re-implementing the spatial trajectory-clustering stage without the interactive PoW phase, denoted \texttt{PoW+location} in Tables~\ref{tab:table10_baselines} and~\ref{tab:table15_seedboot}), threshold $\varepsilon \le \SI{150}{m}$ tuned on validation.
 \item \textbf{Random forest on forwarding inputs}, \textbf{classic watchdog} ($1-FR$ \citep{marti2000}), and
 \textbf{heuristic black-hole score} $\mathrm{BH}_j$ (Eq.~\ref{eq:bh}); E2 also evaluates fixed threshold
 $0.5$ on $\mathrm{BH}_j$, Layer 1 alone, and a 23-input CNN-LSTM without the six C2/ratio inputs.

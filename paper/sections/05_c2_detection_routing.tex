@@ -94,12 +94,12 @@ The two outputs are combined into $P_{\mathrm{mal}} = 1-(1-P_S)(1-P_B)$ and into
 \begin{equation}\label{eq:trust}
 \mathrm{Trust}_i \leftarrow 0.7\,\mathrm{Trust}_i + 0.3\,(1-P_{\mathrm{mal},i}), \qquad \mathrm{Trust}_i(0) = 1,
 \end{equation}
-updated at every beacon. An identity is blacklisted by the fog node for the rest of the run at the first beacon where
+updated at every beacon independently per pseudonym \texttt{identity\_\allowbreak id} (identities with $<7$ post-warm-up beacons or gated-out windows keep $P_{\mathrm{mal},i}=0$, nudging trust toward $1.0$ rather than decaying on missing observations). An identity is blacklisted by the fog node for the rest of the run at the first beacon where
 $\mathrm{Trust}_i < \theta$; $\theta=0.255$ was selected on the campaign-A validation identities by maximising
-identity-level $F_{\beta}$ ($\beta = 1.5$, weighting recall above precision). Compared with blacklisting on a single
+identity-level $F_{\beta}$ ($\beta = 1.5$, weighting recall above precision). A single false-positive window ($P_{\mathrm{mal},i}=1$) only lowers trust from $1.0$ to $0.7$, requiring at least four consecutive maximally confident alerts ($0.7^4=0.2401<\theta$) to trigger permanent blacklisting. Compared with blacklisting on a single
 thresholded window ($\tau_S=0.335$, $\tau_B=0.4286$), sequential trust cut the honest identity false-positive rate on
-campaign-A test seeds from 28.7\,\% to 7.4\,\% while raising identity F1 from 0.739 to 0.815. The two-sided under-time
-rule of Section~\ref{sec:twosided} operates in parallel to catch fast answers relative to calibrated tokens.
+campaign-A test seeds from 28.7\,\% to 7.4\,\% while raising identity F1 from 0.739 to 0.815. In parallel, the two-sided under-time
+rule of Section~\ref{sec:twosided} triggers immediate blacklisting upon an identity's second distinct valid answer with $q_i < q_{\mathrm{low}}$.
 
 To close the pseudonym-rotation loophole without letting the fog node track honest vehicles, any blacklisted pseudonym
 is reported to the CA, which resolves the underlying certificate and broadcasts revocation of all active pseudonyms
