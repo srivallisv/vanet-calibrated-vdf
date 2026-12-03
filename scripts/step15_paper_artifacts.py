@@ -118,11 +118,14 @@ def save_table(df, name, caption, number=None, code_cols=()):
     wide = len(df.columns) >= 8                      # wide tables go on a landscape page instead of being shrunk
     env = "sidewaystable" if wide else "table"
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
-        f.write(f"\\begin{{{env}}}" + ("" if wide else "[tbp]") + "\n\\centering\n\\caption{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
+        pos = "" if wide else ("[!tbp]" if len(df) >= 25 else "[tbp]")
+        f.write(f"\\begin{{{env}}}{pos}\n\\centering\n\\caption{{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
         nlong = sum(longest[c] > 45 for c in df.columns)
-        spec = "".join(f"p{{{0.5 / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
-        f.write("\\footnotesize\n\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
+        long_total = 0.36 if len(df.columns) >= 5 else 0.50
+        spec = "".join(f"p{{{long_total / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
+        tabsep = "\\setlength{\\tabcolsep}{4pt}\n" if len(df) >= 25 else ""
+        f.write("\\footnotesize\n" + tabsep + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
             f.write(" & ".join(f"\\texttt{{{tex(v, False)}}}" if c in code_cols else tex(v) for c, v in zip(df.columns, row)) + " \\\\\n")
         f.write(f"\\bottomrule\n\\end{{tabular}}\n\\end{{adjustbox}}\n\\end{{{env}}}\n")
