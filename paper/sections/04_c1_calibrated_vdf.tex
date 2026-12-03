@@ -74,10 +74,10 @@ When a vehicle first meets an RSU, and again every \SI{300}{s}, it solves $m_{\m
 (default 6: $\{1000, 1000, 2000, 2000, 4000, 4000\}$; for $m_{\mathrm{cal}}=2$: $\{1000, 4000\}$; for $m_{\mathrm{cal}}=4$:
 $\{1000, 4000, 2000, 2000\}$) one at a time under its long-term certificate before any pseudonym answers regular puzzles.
 Algorithm~1 (Table~\ref{tab:alg1}) summarises calibration regression, outlier pruning, and fallback. Over the $m_{\mathrm{cal}}$ points, the fog node fits
-\begin{equation}\label{eq:fit}
-a_v = \frac{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)^2}, \quad r_v = \bar T_a - a_v\bar T, \quad
-\sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m_{\mathrm{cal}}-2}\sum_{j=1}^{m_{\mathrm{cal}}} \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},
-\end{equation}
+\begin{gather}\label{eq:fit}
+a_v = \frac{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)^2}, \qquad r_v = \bar T_a - a_v\bar T, \\
+\sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m_{\mathrm{cal}}-2}\sum_{j=1}^{m_{\mathrm{cal}}} \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},\nonumber
+\end{gather}
 where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m_{\mathrm{cal}}-2=0$, so the fleet value $\sigma_{\mathrm{fleet}}$
 is substituted. Fitting $r_v$ alongside $a_v$ prevents fixed per-vehicle round-trip latency from biasing the solving slope
 upward, while clipping $r_v \in [0, \SI{0.5}{s}]$ filters corrupted sessions. Substituting the fleet constant $r_{\mathrm{ref}}$

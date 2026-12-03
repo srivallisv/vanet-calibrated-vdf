@@ -21,7 +21,7 @@ halving honest FPR (17.1\,\% to 8.0\,\% and 13.7\,\% to 5.3\,\%) across all ten 
 from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}). Table~\ref{tab:table16_cls_spoofing} and Fig.~\ref{fig:cls_lq}a further verify why
 empirical calibration cannot be replaced by self-declared hardware classes (\texttt{CLS}): under a one-sided slow
 timing check, attackers falsely declaring Class L ($s_{\mathrm{cls}}=0.25$) collapse \texttt{CLS} ROC-AUC from
-0.749/0.870/0.895 (Mix-0/1/2) to 0.258/0.656/0.754 (TPR at 5\,\% FPR dropping from 34.6--78.8\,\% to 0.0--57.4\,\%). Even
+0.749/\allowbreak 0.870/\allowbreak 0.895 (Mix-0/1/2) to 0.258/\allowbreak 0.656/\allowbreak 0.754 (TPR at 5\,\% FPR dropping from 34.6--78.8\,\% to 0.0--57.4\,\%). Even
 under a two-sided symmetric check, an attacker matching its declared class to its concurrent slowdown cuts Mix-1 TPR at
 0.5 from 44.7\,\% to 27.2\,\% without adding computation, whereas \texttt{CAL} ignores class claims.
 
@@ -131,7 +131,7 @@ black-hole TPR to 0.772--0.773. Removing the black-hole
 gate costs 2.2 F1 points in all ten seeds (Holm $p=0.016$), whereas dropping burst ratio, delay deviation, confidence
 weight or $P_B$ in trust shifts F1 by at most 0.002 ($p=1.000$): these signals are redundant given the remaining C2
 inputs and we report them as such. Retraining the detector without the three coordinate features
-(\texttt{claimed\_x}, \texttt{claimed\_y}, \texttt{dist\_to\_rsu}; 26 inputs) achieves 0.816 malicious F1 across the ten
+(\texttt{claimed\_\allowbreak x}, \texttt{claimed\_\allowbreak y}, \texttt{dist\_\allowbreak to\_\allowbreak rsu}; 26 inputs) achieves 0.816 malicious F1 across the ten
 test seeds (FPR 7.7\,\%, Sybil PR-AUC 0.925, BH PR-AUC 0.820) vs 0.818 for V3 (difference 0.0025, Wilcoxon $p=0.129$),
 confirming that detection does not rely on memorising SUMO map coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
 and the $\pm 1$ terminal reward is vital (0.108 without vs 0.267 with it).
@@ -156,7 +156,7 @@ pseudonyms of that physical attacker within delay $D_{\mathrm{rev}}=1$\,s lifts 
 
 \subsection{E5: communication/fog overhead and real-CPU VDF benchmark}\label{sec:res-e5}\label{sec:res-hw}
 Each 6-puzzle calibration transfers 12 messages and 4,128 application bytes (6$\times$80\,B challenges plus
-6$\times$(96+512)\,B answers with $(y,\pi)$ proofs). Including \SI{56}{B} of WSMP/LLC/MAC/FCS headers, \SI{40}{\micro s}
+6$\times$(96+512)\,B answers with $(y,\pi)$ proofs). Including \SI{56}{B} of WSMP/\allowbreak LLC/\allowbreak MAC/\allowbreak FCS headers, \SI{40}{\micro s}
 802.11p PLCP preambles, and 22 service/tail bits at \SI{6}{Mbps} (excluding DIFS/SIFS inter-frame spaces and contention
 backoff), radio transmission airtime is $6\times 416 + 6\times 1824 = \SI{13.44}{ms}$ per session, while sequential
 puzzle solving and round trips give a wall-clock session duration of \SI{0.274}{s} (\SI{0.39}{s} per vehicle over
