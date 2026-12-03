@@ -95,11 +95,11 @@ substituting $\sigma_{\mathrm{fleet}}$ prevents zero-degree-of-freedom collapse.
 To reduce profile-based pseudonym linkability across calibration and data phases, the fog node does not index stored
 speed profiles against pseudonyms. Instead, it quantises valid calibration parameters into a shared coarse bucket tuple
 $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$:
-\begin{equation}\label{eq:token}
+\begin{gather}\label{eq:token}
 \tilde{a}_v = \exp\!\left(\mathrm{round}\!\left(\frac{\ln a_v}{\ln 1.20}\right)\ln 1.20\right), \qquad
-r_v^{\mathrm{tok}} = r_{\mathrm{ref}}, \qquad
-\tilde{\sigma}_{\mathrm{rel},v} = \min\bigl\{b \in \{0.10, 0.25\} : \sigma_{\mathrm{rel},v} \le b\bigr\},
-\end{equation}
+r_v^{\mathrm{tok}} = r_{\mathrm{ref}}, \\
+\tilde{\sigma}_{\mathrm{rel},v} = \min\bigl\{b \in \{0.10, 0.25\} : \sigma_{\mathrm{rel},v} \le b\bigr\},\nonumber
+\end{gather}
 (clamped to $0.25$ at the top; $r_v^{\mathrm{tok}}=r_{\mathrm{ref}}$ holds uniformly in Eq.~\ref{eq:te}). The verified
 on-air token carries \emph{strictly} those shared bucket fields and expiry $t_{\mathrm{exp}}$ (300\,s calibration epoch)
 with \textbf{no unique per-vehicle or per-pseudonym serial number}, so every vehicle in that bucket presents identical
@@ -145,10 +145,10 @@ t_{\mathrm{ref}}T_i + r_{\mathrm{ref}} & \text{FIX (fleet-wide reference)}\\
 \end{cases}
 \end{equation}
 The symmetric Layer-1 score and the signed timing ratio are
-\begin{equation}\label{eq:score}
-D_i = \frac{|T_{a,i}-T_{e,i}|}{T_{e,i}}, \qquad \delta_i = \max(\delta_0, z\,\sigma_{\mathrm{rel},i}), \qquad
-\mathrm{VDF}_i = \mathrm{clip}(D_i-\delta_i, 0, 1), \qquad q_i = \frac{T_{a,i}}{T_{e,i}},
-\end{equation}
+\begin{gather}\label{eq:score}
+D_i = \frac{|T_{a,i}-T_{e,i}|}{T_{e,i}}, \qquad \delta_i = \max(\delta_0, z\,\sigma_{\mathrm{rel},i}), \\
+\mathrm{VDF}_i = \mathrm{clip}(D_i-\delta_i, 0, 1), \qquad q_i = \frac{T_{a,i}}{T_{e,i}},\nonumber
+\end{gather}
 with $\delta_0 = 0.05$, $z = 2$, $\sigma_{\mathrm{rel},i} = \tilde{\sigma}_{\mathrm{rel},v}$ for CAL and
 $\sigma_{\mathrm{fleet}}$ for the other methods. Because $D_i$ treats fast and slow deviations symmetrically at Layer 1,
 directional evidence is separated downstream: the detector explicitly receives the signed ratio $q_i$ alongside
