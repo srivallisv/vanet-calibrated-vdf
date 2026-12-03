@@ -1,0 +1,73 @@
+table,method,run_id,f1
+full,Proposed (standalone),s08_n050_r20_m1_aMIX_pMIX,0.8339222614840989
+full,Proposed (standalone),s08_n100_r20_m1_aMIX_pMIX,0.8793103448275862
+full,Proposed (standalone),s08_n150_r20_m1_aMIX_pMIX,0.8355555555555556
+full,Proposed (standalone),s08_n200_r20_m1_aMIX_pMIX,0.8300907911802854
+full,Proposed (standalone),s08_n250_r20_m1_aMIX_pMIX,0.7747957992998833
+full,Proposed (standalone),s08_n300_r20_m1_aMIX_pMIX,0.7846332945285215
+full,Proposed (standalone),s09_n050_r20_m1_aMIX_pMIX,0.8397435897435898
+full,Proposed (standalone),s09_n100_r20_m1_aMIX_pMIX,0.845890410958904
+full,Proposed (standalone),s09_n150_r20_m1_aMIX_pMIX,0.818040435458787
+full,Proposed (standalone),s09_n200_r20_m1_aMIX_pMIX,0.8523748395378691
+full,Proposed (standalone),s09_n250_r20_m1_aMIX_pMIX,0.7990654205607477
+full,Proposed (standalone),s09_n300_r20_m1_aMIX_pMIX,0.7835671342685372
+full,Proposed (standalone),s10_n050_r20_m1_aMIX_pMIX,0.8719723183391004
+full,Proposed (standalone),s10_n100_r20_m1_aMIX_pMIX,0.8369028006589787
+full,Proposed (standalone),s10_n150_r20_m1_aMIX_pMIX,0.8237129485179407
+full,Proposed (standalone),s10_n200_r20_m1_aMIX_pMIX,0.8529411764705883
+full,Proposed (standalone),s10_n250_r20_m1_aMIX_pMIX,0.823992133726647
+full,Proposed (standalone),s10_n300_r20_m1_aMIX_pMIX,0.8266932270916336
+full,Proposed (pipeline),s08_n050_r20_m1_aMIX_pMIX,0.8086642599277978
+full,Proposed (pipeline),s08_n100_r20_m1_aMIX_pMIX,0.8743362831858408
+full,Proposed (pipeline),s08_n150_r20_m1_aMIX_pMIX,0.823529411764706
+full,Proposed (pipeline),s08_n200_r20_m1_aMIX_pMIX,0.8246318607764391
+full,Proposed (pipeline),s08_n250_r20_m1_aMIX_pMIX,0.7709090909090909
+full,Proposed (pipeline),s08_n300_r20_m1_aMIX_pMIX,0.7808383233532934
+full,Proposed (pipeline),s09_n050_r20_m1_aMIX_pMIX,0.8203389830508474
+full,Proposed (pipeline),s09_n100_r20_m1_aMIX_pMIX,0.8407871198568874
+full,Proposed (pipeline),s09_n150_r20_m1_aMIX_pMIX,0.7948717948717949
+full,Proposed (pipeline),s09_n200_r20_m1_aMIX_pMIX,0.8444444444444446
+full,Proposed (pipeline),s09_n250_r20_m1_aMIX_pMIX,0.7961630695443646
+full,Proposed (pipeline),s09_n300_r20_m1_aMIX_pMIX,0.7837837837837839
+full,Proposed (pipeline),s10_n050_r20_m1_aMIX_pMIX,0.8439716312056739
+full,Proposed (pipeline),s10_n100_r20_m1_aMIX_pMIX,0.8172413793103449
+full,Proposed (pipeline),s10_n150_r20_m1_aMIX_pMIX,0.8102073365231262
+full,Proposed (pipeline),s10_n200_r20_m1_aMIX_pMIX,0.836683417085427
+full,Proposed (pipeline),s10_n250_r20_m1_aMIX_pMIX,0.8203045685279187
+full,Proposed (pipeline),s10_n300_r20_m1_aMIX_pMIX,0.8271604938271604
+full,GBDT (7x29 flattened),s08_n050_r20_m1_aMIX_pMIX,0.8355263157894737
+full,GBDT (7x29 flattened),s08_n100_r20_m1_aMIX_pMIX,0.8770764119601329
+full,GBDT (7x29 flattened),s08_n150_r20_m1_aMIX_pMIX,0.822190611664296
+full,GBDT (7x29 flattened),s08_n200_r20_m1_aMIX_pMIX,0.8281829419035847
+full,GBDT (7x29 flattened),s08_n250_r20_m1_aMIX_pMIX,0.7695749440715884
+full,GBDT (7x29 flattened),s08_n300_r20_m1_aMIX_pMIX,0.7462039045553145
+full,GBDT (7x29 flattened),s09_n050_r20_m1_aMIX_pMIX,0.8493975903614458
+full,GBDT (7x29 flattened),s09_n100_r20_m1_aMIX_pMIX,0.8415841584158416
+full,GBDT (7x29 flattened),s09_n150_r20_m1_aMIX_pMIX,0.8054711246200608
+full,GBDT (7x29 flattened),s09_n200_r20_m1_aMIX_pMIX,0.8288508557457213
+full,GBDT (7x29 flattened),s09_n250_r20_m1_aMIX_pMIX,0.7899891186071818
+full,GBDT (7x29 flattened),s09_n300_r20_m1_aMIX_pMIX,0.7576601671309192
+full,GBDT (7x29 flattened),s10_n050_r20_m1_aMIX_pMIX,0.8525641025641026
+full,GBDT (7x29 flattened),s10_n100_r20_m1_aMIX_pMIX,0.835725677830941
+full,GBDT (7x29 flattened),s10_n150_r20_m1_aMIX_pMIX,0.8256333830104322
+full,GBDT (7x29 flattened),s10_n200_r20_m1_aMIX_pMIX,0.8406139315230224
+full,GBDT (7x29 flattened),s10_n250_r20_m1_aMIX_pMIX,0.8186134852801519
+full,GBDT (7x29 flattened),s10_n300_r20_m1_aMIX_pMIX,0.806083650190114
+full,VeMisNet-style Bi-LSTM,s08_n050_r20_m1_aMIX_pMIX,0.6137184115523466
+full,VeMisNet-style Bi-LSTM,s08_n100_r20_m1_aMIX_pMIX,0.6724436741767764
+full,VeMisNet-style Bi-LSTM,s08_n150_r20_m1_aMIX_pMIX,0.6527777777777778
+full,VeMisNet-style Bi-LSTM,s08_n200_r20_m1_aMIX_pMIX,0.664188351920694
+full,VeMisNet-style Bi-LSTM,s08_n250_r20_m1_aMIX_pMIX,0.648471615720524
+full,VeMisNet-style Bi-LSTM,s08_n300_r20_m1_aMIX_pMIX,0.6283084004602991
+full,VeMisNet-style Bi-LSTM,s09_n050_r20_m1_aMIX_pMIX,0.6761565836298933
+full,VeMisNet-style Bi-LSTM,s09_n100_r20_m1_aMIX_pMIX,0.6701940035273368
+full,VeMisNet-style Bi-LSTM,s09_n150_r20_m1_aMIX_pMIX,0.6218236173393124
+full,VeMisNet-style Bi-LSTM,s09_n200_r20_m1_aMIX_pMIX,0.6666666666666666
+full,VeMisNet-style Bi-LSTM,s09_n250_r20_m1_aMIX_pMIX,0.6480836236933798
+full,VeMisNet-style Bi-LSTM,s09_n300_r20_m1_aMIX_pMIX,0.6443349753694582
+full,VeMisNet-style Bi-LSTM,s10_n050_r20_m1_aMIX_pMIX,0.6886446886446886
+full,VeMisNet-style Bi-LSTM,s10_n100_r20_m1_aMIX_pMIX,0.6858108108108107
+full,VeMisNet-style Bi-LSTM,s10_n150_r20_m1_aMIX_pMIX,0.6156156156156156
+full,VeMisNet-style Bi-LSTM,s10_n200_r20_m1_aMIX_pMIX,0.672189349112426
+full,VeMisNet-style Bi-LSTM,s10_n250_r20_m1_aMIX_pMIX,0.6555863342566943
+full,VeMisNet-style Bi-LSTM,s10_n300_r20_m1_aMIX_pMIX,0.6463527239150508

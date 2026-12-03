@@ -16,18 +16,18 @@
     {
       "router": "R4_ProposedDQN",
       "N": 150,
-      "pdr_mean": 0.2733333333333334,
-      "pdr_std": 0.01171893055416462,
-      "der_mean": 0.274,
-      "der_std": 0.04521061822182926,
+      "pdr_mean": 0.26666666666666666,
+      "pdr_std": 0.021571586249817917,
+      "der_mean": 0.25466666666666665,
+      "der_std": 0.028307831660749537,
       "bar_mean": 1.0,
       "bar_std": 0.0,
-      "hops_mean": 5.733975045822589,
-      "hops_std": 0.16988025530250314,
-      "delay_mean_s": 0.0034403850274935532,
-      "delay_std_s": 0.00010192815318150182,
-      "unblacklisted_bh_share": 0.274,
-      "intentional_drops_per_journey": 0.152
+      "hops_mean": 5.228803041770832,
+      "hops_std": 0.2013972734295387,
+      "delay_mean_s": 0.0031372818250624997,
+      "delay_std_s": 0.00012083836405772319,
+      "unblacklisted_bh_share": 0.25466666666666665,
+      "intentional_drops_per_journey": 0.13133333333333333
     }
   ]
 }

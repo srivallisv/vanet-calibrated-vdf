@@ -209,12 +209,19 @@ def test_step13_artifacts_and_metrics():
 
 
 def test_step13_validation_r4_pb():
-    """Verify validation-only experiment artifacts for R4-PB vs R4 and R3-base."""
+    """Verify validation-only experiment artifacts for R4-PB vs R4 and R3-base (active or archived under D17.1)."""
+    m_arch = MODELS_DIR.parent / "models_superseded_linkable_2026-12-01" / "router_r4_pb.keras"
+    r_arch = RESULTS_DIR / "superseded_linkable_2026-12-01"
     m_path = MODELS_DIR / "router_r4_pb.keras"
+    if not m_path.is_file() and m_arch.is_file():
+        m_path = m_arch
     assert m_path.is_file(), f"Missing {m_path}"
 
     json_path = RESULTS_DIR / "step13_validation_r4_pb.json"
     csv_path = RESULTS_DIR / "step13_validation_r4_pb.csv"
+    if not json_path.is_file() and (r_arch / "step13_validation_r4_pb.json").is_file():
+        json_path = r_arch / "step13_validation_r4_pb.json"
+        csv_path = r_arch / "step13_validation_r4_pb.csv"
     assert json_path.is_file(), f"Missing {json_path}"
     assert csv_path.is_file(), f"Missing {csv_path}"
 

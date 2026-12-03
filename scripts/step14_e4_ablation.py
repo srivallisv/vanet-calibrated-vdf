@@ -554,7 +554,7 @@ def stage_route():
     exec(compile(new_f, "evaluate_all_routers_e4", "exec"), rr.__dict__)
     thr = json.load(open(OUT / "E4_thresholds.json"))
     orig_init = sr.ReplayRunCache.__init__
-    STATE = {"dir": DATA, "tau": 0.3301}
+    STATE = {"dir": DATA, "tau": float(json.load(open(MODELS / "thresholds.json"))["sybil"]["tau_S"])}
 
     def patched_init(self, run_id, data_dir=None, logs_dir=LOGS):
         orig_init(self, run_id, data_dir=STATE["dir"] if data_dir is None else data_dir, logs_dir=logs_dir)
@@ -570,7 +570,7 @@ def stage_route():
     for tag, noterm in (("R4_retrained_ref", False), ("R4_retrained_noTerm", True)):
         p = MODELS / f"e4_router_{tag}.keras"
         if not p.is_file():
-            STATE["dir"] = DATA; STATE["tau"] = 0.3301
+            STATE["dir"] = DATA; STATE["tau"] = float(json.load(open(MODELS / "thresholds.json"))["sybil"]["tau_S"])
             snaps = []
             for rid in [f"s{s:02d}_n{n:03d}_r20_m1_aMIX_pMIX" for s in range(1, 8) for n in (50, 150, 300)]:
                 cache = sr.ReplayRunCache(rid)

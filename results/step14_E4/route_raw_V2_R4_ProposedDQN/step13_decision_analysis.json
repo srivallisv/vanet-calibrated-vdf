@@ -1,91 +1,91 @@
 {
   "routers": {
     "R4_ProposedDQN": {
-      "dilemma_hops_count": 4519,
-      "dilemma_chose_bh_count": 593,
-      "dilemma_choice_rate": 0.13122372206240318,
-      "total_hops": 7099,
-      "intentional_drops": 238,
-      "drops_per_hop": 0.03352584871108607,
-      "drops_per_journey": 0.15866666666666668,
+      "dilemma_hops_count": 4168,
+      "dilemma_chose_bh_count": 522,
+      "dilemma_choice_rate": 0.12523992322456814,
+      "total_hops": 6589,
+      "intentional_drops": 210,
+      "drops_per_hop": 0.031871300652602824,
+      "drops_per_journey": 0.14,
       "channel_loss_by_distance_bin": {
         "[0, 50)": {
-          "attempts": 2270,
+          "attempts": 1928,
           "losses": 15,
-          "loss_rate": 0.006607929515418502
+          "loss_rate": 0.007780082987551867
         },
         "[50, 100)": {
-          "attempts": 1575,
-          "losses": 56,
-          "loss_rate": 0.035555555555555556
+          "attempts": 1414,
+          "losses": 41,
+          "loss_rate": 0.028995756718528994
         },
         "[100, 150)": {
-          "attempts": 1713,
-          "losses": 206,
-          "loss_rate": 0.12025685931115003
+          "attempts": 1580,
+          "losses": 193,
+          "loss_rate": 0.12215189873417721
         },
         "[150, 200)": {
-          "attempts": 1140,
-          "losses": 286,
-          "loss_rate": 0.25087719298245614
+          "attempts": 1180,
+          "losses": 307,
+          "loss_rate": 0.26016949152542374
         },
         "[200, 250)": {
-          "attempts": 317,
-          "losses": 132,
-          "loss_rate": 0.416403785488959
+          "attempts": 395,
+          "losses": 180,
+          "loss_rate": 0.45569620253164556
         },
         "[250, 300)": {
-          "attempts": 84,
-          "losses": 49,
-          "loss_rate": 0.5833333333333334
+          "attempts": 92,
+          "losses": 51,
+          "loss_rate": 0.5543478260869565
         }
       }
     }
   },
   "candidate_feature_informativeness": {
     "honest": {
-      "candidate_count": 122432,
+      "candidate_count": 114050,
       "bh_score": {
-        "mean": 0.109172692825167,
-        "std": 0.1550696951800469
+        "mean": 0.11015254515833528,
+        "std": 0.1557787801745814
       },
       "fw_FR": {
-        "mean": 0.34922789547401095,
-        "std": 0.12587677931490987
+        "mean": 0.34799305630203226,
+        "std": 0.12558555681723965
       },
       "trust": {
-        "mean": 0.9332588197104004,
-        "std": 0.1316328370222742
+        "mean": 0.9328683049412958,
+        "std": 0.13227806523240004
       }
     },
     "bh": {
-      "candidate_count": 14059,
+      "candidate_count": 12808,
       "bh_score": {
-        "mean": 0.23969190680031144,
-        "std": 0.2622638139601437
+        "mean": 0.23731143097516372,
+        "std": 0.2606439695626704
       },
       "fw_FR": {
-        "mean": 0.2849180566722587,
-        "std": 0.15684557450157136
+        "mean": 0.28572584259851014,
+        "std": 0.1565324832463376
       },
       "trust": {
-        "mean": 0.9044871890506977,
-        "std": 0.17699975156508724
+        "mean": 0.905933910388354,
+        "std": 0.1757696748748097
       }
     },
     "unbl_bh": {
-      "candidate_count": 14059,
+      "candidate_count": 12808,
       "bh_score": {
-        "mean": 0.23969190680031144,
-        "std": 0.2622638139601437
+        "mean": 0.23731143097516372,
+        "std": 0.2606439695626704
       },
       "fw_FR": {
-        "mean": 0.2849180566722587,
-        "std": 0.15684557450157136
+        "mean": 0.28572584259851014,
+        "std": 0.1565324832463376
       },
       "trust": {
-        "mean": 0.9044871890506977,
-        "std": 0.17699975156508724
+        "mean": 0.905933910388354,
+        "std": 0.1757696748748097
       }
     }
   }

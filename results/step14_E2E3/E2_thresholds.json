@@ -1,15 +1,15 @@
 {
   "tau": {
     "D1 fixed BH score 0.5": 0.5,
-    "D2 Layer 1 only (SS)": 0.044266560898783724,
-    "D3 CNN-LSTM 23 inputs": 0.4568343162536621,
-    "D4 proposed (29 inputs, E34 gate)": 0.38189781427383424
+    "D2 Layer 1 only (SS)": 0.035205781533085984,
+    "D3 CNN-LSTM 23 inputs": 0.4030676913261429,
+    "D4 proposed (29 inputs, E34 gate)": 0.4176535525918007
   },
   "theta": {
     "D1 fixed BH score 0.5": 0.7000000000000001,
     "D2 Layer 1 only (SS)": 0.885,
-    "D3 CNN-LSTM 23 inputs": 0.79,
-    "D4 proposed (29 inputs, E34 gate)": 0.37
+    "D3 CNN-LSTM 23 inputs": 0.895,
+    "D4 proposed (29 inputs, E34 gate)": 0.36000000000000004
   },
   "validation_runs": 42
 }

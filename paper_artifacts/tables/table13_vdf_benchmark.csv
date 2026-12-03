@@ -1,0 +1,3 @@
+Platform,Squaring (us),R2 of Ta = aT + r,Relative spread,Proof / evaluation time,Verification (ms),Proofs verified,Slowdown k = c,Slowdown k = 2c
+"Cloud server (Intel Xeon, 2 vCPU)",8.33,0.997,0.024,1.59,2.8,all,1.00 (model 1.0),1.92 (model 2.0)
+"Laptop (Intel hybrid, 12 logical)",7.64,0.996,0.031,1.62,2.4,all,1.64 (model 1.0),2.56 (model 2.0)

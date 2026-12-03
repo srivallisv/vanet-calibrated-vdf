@@ -1,43 +1,43 @@
 {
   "routers": {
     "R3_Base_NoBH": {
-      "dilemma_hops_count": 4740,
-      "dilemma_chose_bh_count": 555,
-      "dilemma_choice_rate": 0.11708860759493671,
-      "total_hops": 7511,
-      "intentional_drops": 243,
-      "drops_per_hop": 0.03235254959392891,
-      "drops_per_journey": 0.162,
+      "dilemma_hops_count": 3953,
+      "dilemma_chose_bh_count": 498,
+      "dilemma_choice_rate": 0.12598026815077157,
+      "total_hops": 6459,
+      "intentional_drops": 212,
+      "drops_per_hop": 0.032822418331010995,
+      "drops_per_journey": 0.14133333333333334,
       "channel_loss_by_distance_bin": {
         "[0, 50)": {
-          "attempts": 2289,
-          "losses": 16,
-          "loss_rate": 0.0069899519440803845
+          "attempts": 1794,
+          "losses": 11,
+          "loss_rate": 0.006131549609810479
         },
         "[50, 100)": {
-          "attempts": 2050,
-          "losses": 58,
-          "loss_rate": 0.02829268292682927
+          "attempts": 1375,
+          "losses": 43,
+          "loss_rate": 0.03127272727272727
         },
         "[100, 150)": {
-          "attempts": 1880,
-          "losses": 206,
-          "loss_rate": 0.10957446808510639
+          "attempts": 1539,
+          "losses": 191,
+          "loss_rate": 0.12410656270305392
         },
         "[150, 200)": {
-          "attempts": 938,
-          "losses": 250,
-          "loss_rate": 0.26652452025586354
+          "attempts": 1292,
+          "losses": 316,
+          "loss_rate": 0.24458204334365324
         },
         "[200, 250)": {
-          "attempts": 267,
-          "losses": 128,
-          "loss_rate": 0.4794007490636704
+          "attempts": 366,
+          "losses": 166,
+          "loss_rate": 0.453551912568306
         },
         "[250, 300)": {
-          "attempts": 87,
-          "losses": 56,
-          "loss_rate": 0.6436781609195402
+          "attempts": 93,
+          "losses": 55,
+          "loss_rate": 0.5913978494623656
         }
       }
     }

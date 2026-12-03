@@ -128,6 +128,25 @@ def compute_tolerance(
     return max(delta_0, z_tol * sigma_rel)
 
 
+def _pid(x) -> str:
+    """Physical-vehicle key as text; '7', 7 and 7.0 map to the same key."""
+    try:
+        f = float(x)
+        return str(int(f)) if f.is_integer() else str(x)
+    except (TypeError, ValueError):
+        return str(x)
+
+
+def profile_to_token(a_v: float, r_v: float, sigma_rel: float, tok: dict, r_ref: float):
+    """Unlinkable profile token (D17.1): quantised slope, fleet round trip, bucketed noise."""
+    step = float(np.log1p(float(tok.get("a_step", 0.10))))
+    a_q = float(np.exp(np.round(np.log(a_v) / step) * step)) if a_v > 0 else a_v
+    r_q = float(r_ref) if tok.get("r_mode", "ref") == "ref" else float(r_v)
+    buckets = [float(b) for b in tok.get("sigma_buckets", [0.05, 0.10, 0.15, 0.25])]
+    s_q = next((b for b in buckets if sigma_rel <= b), buckets[-1])
+    return a_q, r_q, s_q
+
+
 def score_vdf_dataset(
     df_vdf: pd.DataFrame,
     df_profiles: Optional[pd.DataFrame] = None,
@@ -141,8 +160,15 @@ def score_vdf_dataset(
     round_correction: bool = False,
     cal_net_noise: bool = False,
     sigma_net_rel: float = 0.0,
+    profile_token: Optional[dict] = None,
 ) -> pd.DataFrame:
     """Score all puzzle events in df_vdf under the 4 methods and specified no_response rule.
+
+    profile_token (D17.1): if given and enabled, CAL uses the unlinkable profile token instead of the exact profile:
+    a_v rounded on a logarithmic grid of relative step a_step, r_v replaced by the fleet round trip r_ref
+    (r_mode 'ref'), sigma_rel rounded up to the next of sigma_buckets. The token holds no vehicle-specific value,
+    so pseudonyms carrying the same token cannot be linked by the fog node. Profiles are looked up time-aware: the
+    latest valid profile calibrated at or before the puzzle was sent (no profile -> CLS fallback).
 
     Args:
         df_vdf: DataFrame of vdf_events.csv.
@@ -157,18 +183,32 @@ def score_vdf_dataset(
     df = df_vdf.copy()
     is_rule_r2 = rule in ["Rule_R2", "R2"]
 
-    # Pre-merge profiles by phys_id (using latest valid profile before or at event time)
+    # Profiles per phys_id, time-ordered; looked up time-aware below (latest valid profile at or before the event)
     prof_map = {}
+    tok = profile_token if (profile_token and profile_token.get("enabled", False)) else None
     if df_profiles is not None and len(df_profiles) > 0:
         valid_p = df_profiles[df_profiles["profile_ok"] == 1]
+        if "t_calibrated" in valid_p.columns:
+            valid_p = valid_p.sort_values("t_calibrated", kind="stable")
         for _, row in valid_p.iterrows():
-            pid = str(row["phys_id"])
-            prof_map[pid] = {
-                "a_v": float(row["a_v"]),
-                "r_v": float(row["r_v"]),
-                "sigma_rel": float(row.get("sigma_rel", 0.0)),
-                "profile_ok": 1,
-            }
+            pid = _pid(row["phys_id"])
+            a, r, sg = float(row["a_v"]), float(row["r_v"]), float(row.get("sigma_rel", 0.0))
+            if tok is not None:
+                a, r, sg = profile_to_token(a, r, sg, tok, r_ref)
+            prof_map.setdefault(pid, []).append((float(row.get("t_calibrated", -1.0)), {
+                "a_v": a, "r_v": r, "sigma_rel": sg, "profile_ok": 1}))
+
+    def lookup_profile(pid, t_send):
+        lst = prof_map.get(pid)
+        if not lst:
+            return None
+        cur = None
+        for t_cal, info in lst:
+            if t_cal <= t_send:
+                cur = info
+            else:
+                break
+        return cur
 
     # Evaluate consecutive no_response for Rule R2
     # Rule R2: no_response = 1 gives score 1.0 ONLY if next in-range puzzle for same identity is ALSO no_response
@@ -211,7 +251,7 @@ def score_vdf_dataset(
             true_s = float(row.get("true_speed_factor", 1.0))
             phys = str(row.get("phys_id", ""))
 
-            p_info = prof_map.get(phys, None)
+            p_info = lookup_profile(_pid(phys), float(row.get("t_send", np.inf)))
             pa = p_info["a_v"] if p_info else None
             pr = p_info["r_v"] if p_info else None
             psig = p_info["sigma_rel"] if p_info else None

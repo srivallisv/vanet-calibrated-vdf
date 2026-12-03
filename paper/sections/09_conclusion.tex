@@ -1,0 +1,11 @@
+\section{Conclusion}\label{sec:conclusion}
+VDF puzzles can bound Sybil identities fairly across heterogeneous VANETs only when expected solving times track each
+device's capability without breaking pseudonym privacy. We specified a Wesolowski RSA-2048 VDF paired with a coarse,
+blind-signed profile token that hides per-vehicle identity at the fog node (median 56 vehicles per token), cutting
+observed false alarms on slow honest hardware from 93\,\% to 0\,\% (95\,\% upper bound 0.11\,\%) at 2.63\,\% channel
+calibration airtime ($N=300$, including 512-byte proofs). A two-sided timing rule counters the evaluated
+constant-slowdown sandbagging strategies, while link-quality-normalised forwarding statistics turn the detector into a
+joint Sybil and black-hole/gray-hole classifier reaching identity F1 0.818 on ten unseen test seeds (0.867 with 1\,s CA
+certificate revocation). In trace-driven next-hop selection, black-hole risk weighting trades modest delivery for fewer
+drops rather than offering a free delivery gain. Future work includes evaluating on-off gray holes, colluding
+attackers, highway topologies, full packet-level routing integration, and embedded automotive OBU hardware.

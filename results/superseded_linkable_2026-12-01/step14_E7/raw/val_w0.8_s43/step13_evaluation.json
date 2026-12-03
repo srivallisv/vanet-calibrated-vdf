@@ -1,0 +1,16 @@
+{
+  "test_seeds": [
+    8,
+    9,
+    10
+  ],
+  "n_journeys_per_run": 300,
+  "clean_runs_sanity": {},
+  "r1_attack_effect": {
+    "overall_pdr": NaN,
+    "dropped_intentional_rate": NaN,
+    "lost_channel_rate": NaN,
+    "der": NaN
+  },
+  "summary": []
+}

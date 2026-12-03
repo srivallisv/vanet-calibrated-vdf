@@ -2,9 +2,9 @@
   "fpr_budget_validation": 0.01,
   "n_min_main": 2,
   "q_low_chosen": {
-    "1": 0.67,
-    "2": 0.71,
-    "3": 0.73
+    "1": 0.64,
+    "2": 0.67,
+    "3": 0.7
   },
   "validation_runs": 42,
   "validation_honest_identities": 3096,

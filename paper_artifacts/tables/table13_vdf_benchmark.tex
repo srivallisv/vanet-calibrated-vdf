@@ -1,0 +1,16 @@
+\begin{sidewaystable}
+\centering
+\caption{Wesolowski VDF (RSA-2048, pure Python integers) measured on two real processors: time per squaring, linearity of the evaluation time in T (T = 5,000 to 30,000, 5 repetitions each), relative spread of the evaluation time around the fit, cost of the proof relative to the evaluation, verification time, and the slowdown of one puzzle when k puzzles run at once on c logical cores (model: max(1, k/c)).}
+\label{tab:table13_vdf_benchmark}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllllll}
+\toprule
+Platform & Squaring (us) & R2 of Ta = aT + r & Relative spread & Proof / evaluation time & Verification (ms) & Proofs verified & Slowdown k = c & Slowdown k = 2c \\
+\midrule
+Cloud server (Intel Xeon, 2 vCPU) & 8.33 & 0.997 & 0.024 & 1.59 & 2.8 & all & 1.00 (model 1.0) & 1.92 (model 2.0) \\
+Laptop (Intel hybrid, 12 logical) & 7.64 & 0.996 & 0.031 & 1.62 & 2.4 & all & 1.64 (model 1.0) & 2.56 (model 2.0) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}

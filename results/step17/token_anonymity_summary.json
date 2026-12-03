@@ -1,0 +1,11 @@
+{
+  "runs": 344,
+  "anon_median_of_medians": 56.0,
+  "anon_median_mean": 58.89825581395349,
+  "unique_share_mean": 0.00469047502427968,
+  "unique_share_max": 0.01935483870967742,
+  "tokens_mean": 26.569767441860463,
+  "vehicles_mean": 676.3488372093024,
+  "conc_anon_median_mean": 13.091569767441861,
+  "conc_unique_share_mean": 0.037524673060743044
+}

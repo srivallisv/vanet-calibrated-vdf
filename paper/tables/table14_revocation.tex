@@ -1,0 +1,18 @@
+\begin{table}[tbp]
+\centering
+\caption{CA revocation across pseudonyms on the ten E4 test seeds (deployed system V3): once any pseudonym of a vehicle is blacklisted, the CA revokes the certificate and all its pseudonyms after the given delay. Mean [95\% CI over seeds].}
+\label{tab:table14_revocation}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllp{0.50\linewidth}}
+\toprule
+CA revocation delay & TPR (malicious) & FPR (honest) & F1 (malicious) & Attacker beacons still accepted after first detection \\
+\midrule
+none (per pseudonym) & 0.762 [0.736, 0.788] & 0.070 [0.059, 0.080] & 0.818 [0.800, 0.836] & 0.111 [0.095, 0.126] \\
+1 s & 0.841 [0.818, 0.865] & 0.070 [0.059, 0.080] & 0.867 [0.851, 0.883] & 0.007 [0.006, 0.008] \\
+5 s & 0.833 [0.809, 0.858] & 0.070 [0.059, 0.080] & 0.862 [0.845, 0.878] & 0.025 [0.022, 0.028] \\
+30 s & 0.810 [0.786, 0.834] & 0.070 [0.059, 0.080] & 0.848 [0.831, 0.865] & 0.061 [0.055, 0.067] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

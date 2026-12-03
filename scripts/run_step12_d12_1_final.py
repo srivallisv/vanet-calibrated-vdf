@@ -157,6 +157,9 @@ def evaluate_identity_metrics(
     }
 
 
+THETA = float(json.load(open(Path(__file__).resolve().parent.parent / "models" / "thresholds.json"))["trust"]["theta"])
+
+
 def main():
     t0 = time.time()
     print("=" * 80)
@@ -189,7 +192,7 @@ def main():
 
     # Overall rows
     rows.append({
-        "rule": "D12.1 (Adopted: Trust < 0.2450)",
+        "rule": f"D12.1 (Adopted: Trust < {THETA:.4f})",
         "category": "Overall",
         "subset": "All Test (seeds 8-10)",
         "total_identities": m_d12["total"],
@@ -229,7 +232,7 @@ def main():
         sub = [x for x in identities if x["N"] == n_val]
         m_sub = evaluate_identity_metrics(sub, "d12_detected", "t_det_d12")
         rows.append({
-            "rule": "D12.1 (Adopted: Trust < 0.2450)",
+            "rule": f"D12.1 (Adopted: Trust < {THETA:.4f})",
             "category": "Density_N",
             "subset": f"N={n_val}",
             "total_identities": m_sub["total"],
@@ -251,7 +254,7 @@ def main():
     s0_sub = [x for x in identities if x["scenario"] == "S0"]
     m_s0 = evaluate_identity_metrics(s0_sub, "d12_detected", "t_det_d12")
     rows.append({
-        "rule": "D12.1 (Adopted: Trust < 0.2450)",
+        "rule": f"D12.1 (Adopted: Trust < {THETA:.4f})",
         "category": "Scenario",
         "subset": "S0 (Honest Genuine)",
         "total_identities": len(s0_sub),
@@ -273,7 +276,7 @@ def main():
         comb = s0_sub + scen_sub
         m_scen = evaluate_identity_metrics(comb, "d12_detected", "t_det_d12")
         rows.append({
-            "rule": "D12.1 (Adopted: Trust < 0.2450)",
+            "rule": f"D12.1 (Adopted: Trust < {THETA:.4f})",
             "category": "Scenario",
             "subset": f"{scen} vs S0",
             "total_identities": m_scen["total"],
@@ -295,7 +298,7 @@ def main():
         cls_sub = [x for x in identities if x["device_class"] == dev_cls]
         m_cls = evaluate_identity_metrics(cls_sub, "d12_detected", "t_det_d12")
         rows.append({
-            "rule": "D12.1 (Adopted: Trust < 0.2450)",
+            "rule": f"D12.1 (Adopted: Trust < {THETA:.4f})",
             "category": "Device_Class",
             "subset": f"Class {dev_cls}",
             "total_identities": m_cls["total"],
@@ -320,7 +323,7 @@ def main():
 
     summary_json = {
         "rule": "D12.1",
-        "theta": 0.2450,
+        "theta": THETA,
         "metrics_overall_d12_1": m_d12,
         "metrics_overall_d8": m_d8,
         "rows": rows,

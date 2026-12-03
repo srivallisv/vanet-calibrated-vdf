@@ -1,7 +1,7 @@
 {
   "reproduction_of_first_E1_max_abs_diff": {
-    "fpr_overall": 4.2675640292675916e-05,
-    "fairness_gap": 3.9631018578387134e-05,
-    "tpr_all": 4.30097281708397e-05
+    "fpr_overall": 0.0026105074825393502,
+    "fairness_gap": 0.001260139355369186,
+    "tpr_all": 0.02034842369565748
   }
 }

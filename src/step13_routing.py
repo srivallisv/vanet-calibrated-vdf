@@ -31,6 +31,16 @@ from src.config_loader import load_config
 DATA_DIR = Path("data")
 LOGS_DIR = Path("logs")
 MODELS_DIR = Path("models")
+_TAU_S = None
+
+
+def tau_s_from_thresholds() -> float:
+    """Sybil threshold tau_S tuned on validation by Step 12 (models/thresholds.json)."""
+    global _TAU_S
+    if _TAU_S is None:
+        th = Path(__file__).resolve().parent.parent / "models" / "thresholds.json"
+        _TAU_S = float(json.load(open(th))["sybil"]["tau_S"])
+    return _TAU_S
 RESULTS_DIR = Path("results")
 CAL_FILE = DATA_DIR / "calibration_constants.json"
 
@@ -120,8 +130,8 @@ class ReplayRunCache:
             # Ensure chronological order
             self.df_pq = self.df_pq.sort_values("t").reset_index(drop=True)
 
-            # Persistent Sybil-only blacklist (tau_S = 0.3301 from thresholds.json)
-            s_hit = (self.df_pq["P_S"] >= 0.3301).astype(int)
+            # Persistent Sybil-only blacklist (tau_S from models/thresholds.json; D17.1: no hard-coded value)
+            s_hit = (self.df_pq["P_S"] >= tau_s_from_thresholds()).astype(int)
             self.df_pq["bl_sybil"] = s_hit.groupby(self.df_pq["identity_id"]).cummax()
 
             # Sequential Sybil-only trust (Equation E38 with P_S only)

@@ -226,6 +226,7 @@ def run_layer1_pipeline(
         round_correction=round_corr,
         cal_net_noise=cal_net_noise,
         sigma_net_rel=sigma_net_rel,
+        profile_token=(cfg or {}).get("vdf", {}).get("profile_token"),
     )
 
     if vdf_persistence_n > 1:

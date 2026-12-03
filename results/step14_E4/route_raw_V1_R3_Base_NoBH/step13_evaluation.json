@@ -16,18 +16,18 @@
     {
       "router": "R3_Base_NoBH",
       "N": 150,
-      "pdr_mean": 0.31,
-      "pdr_std": 0.013856406460551033,
-      "der_mean": 0.278,
-      "der_std": 0.04804164859785725,
+      "pdr_mean": 0.30066666666666664,
+      "pdr_std": 0.011547005383792526,
+      "der_mean": 0.3126666666666667,
+      "der_std": 0.04691836882643441,
       "bar_mean": 1.0,
       "bar_std": 0.0,
-      "hops_mean": 5.811449107945065,
-      "hops_std": 0.08211106220587866,
-      "delay_mean_s": 0.0034868694647670387,
-      "delay_std_s": 4.926663732352744e-05,
-      "unblacklisted_bh_share": 0.278,
-      "intentional_drops_per_journey": 0.14933333333333332
+      "hops_mean": 6.394427834828199,
+      "hops_std": 0.1592107538900686,
+      "delay_mean_s": 0.0038366567008969194,
+      "delay_std_s": 9.552645233404043e-05,
+      "unblacklisted_bh_share": 0.3126666666666667,
+      "intentional_drops_per_journey": 0.17200000000000001
     }
   ]
 }

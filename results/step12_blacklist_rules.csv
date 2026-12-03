@@ -1,6 +1,6 @@
 rule,description,parameter,val_tpr,val_fpr,val_precision,val_f1,val_f_beta,val_median_delay,test_tpr,test_fpr,test_precision,test_f1,test_f_beta,test_median_delay,test_p90_delay
-Guide_D8 (m=1),Blacklist after 1 window with P_S >= tau_S or P_B >= tau_B,m=1,0.8543,0.2747,0.6737,0.7534,0.7892,20.98,0.836,0.2836,0.6685,0.7429,0.7762,21.06,56.13
-Consecutive_m2,Blacklist after 2 consecutive alarming windows,m=2,0.8416,0.2459,0.6944,0.7609,0.79,22.89,0.8205,0.2543,0.6882,0.7485,0.7747,23.08,58.22
-Consecutive_m3,Blacklist after 3 consecutive alarming windows,m=3,0.8256,0.2189,0.7146,0.7661,0.7879,24.08,0.8061,0.2306,0.7051,0.7522,0.7721,25.02,61.17
-Consecutive_m5,Blacklist after 5 consecutive alarming windows,m=5,0.8046,0.1683,0.7605,0.7819,0.7905,27.72,0.7823,0.1856,0.7424,0.7618,0.7696,28.02,65.17
-Trust_Threshold,Blacklist when Trust < theta (theta* tuned on validation to max F_1.5),theta=0.2450,0.7785,0.0552,0.9036,0.8364,0.8132,26.06,0.7599,0.0625,0.8926,0.8209,0.7963,26.13,62.25
+Guide_D8 (m=1),Blacklist after 1 window with P_S >= tau_S or P_B >= tau_B,m=1,0.8548,0.2868,0.6643,0.7476,0.7855,21.04,0.8325,0.2871,0.6648,0.7392,0.7725,21.06,56.16
+Consecutive_m2,Blacklist after 2 consecutive alarming windows,m=2,0.8402,0.2532,0.6879,0.7564,0.7866,22.99,0.8176,0.2607,0.6821,0.7437,0.7705,23.07,58.8
+Consecutive_m3,Blacklist after 3 consecutive alarming windows,m=3,0.8224,0.2268,0.7066,0.7601,0.7829,24.14,0.8024,0.2352,0.7,0.7477,0.7678,25.01,61.2
+Consecutive_m5,Blacklist after 5 consecutive alarming windows,m=5,0.8014,0.1777,0.7497,0.7747,0.7847,28.03,0.7791,0.1891,0.7381,0.758,0.766,28.03,65.52
+Trust_Threshold,Blacklist when Trust < theta (theta* tuned on validation to max F_1.5),theta=0.2550,0.779,0.07,0.8807,0.8268,0.8077,26.07,0.7624,0.0741,0.8756,0.8151,0.7939,26.21,63.06

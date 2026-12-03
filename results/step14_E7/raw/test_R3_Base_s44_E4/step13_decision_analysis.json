@@ -1,43 +1,43 @@
 {
   "routers": {
     "R3_Base_NoBH": {
-      "dilemma_hops_count": 4845,
-      "dilemma_chose_bh_count": 578,
-      "dilemma_choice_rate": 0.11929824561403508,
-      "total_hops": 7542,
-      "intentional_drops": 234,
-      "drops_per_hop": 0.031026252983293555,
-      "drops_per_journey": 0.156,
+      "dilemma_hops_count": 4279,
+      "dilemma_chose_bh_count": 521,
+      "dilemma_choice_rate": 0.1217574199579341,
+      "total_hops": 6903,
+      "intentional_drops": 235,
+      "drops_per_hop": 0.034043169636389974,
+      "drops_per_journey": 0.15666666666666668,
       "channel_loss_by_distance_bin": {
         "[0, 50)": {
-          "attempts": 2407,
-          "losses": 12,
-          "loss_rate": 0.004985459077690071
+          "attempts": 1806,
+          "losses": 14,
+          "loss_rate": 0.007751937984496124
         },
         "[50, 100)": {
-          "attempts": 1818,
+          "attempts": 1711,
           "losses": 57,
-          "loss_rate": 0.03135313531353135
+          "loss_rate": 0.03331385154880187
         },
         "[100, 150)": {
-          "attempts": 1956,
-          "losses": 233,
-          "loss_rate": 0.11912065439672802
+          "attempts": 1922,
+          "losses": 218,
+          "loss_rate": 0.11342351716961499
         },
         "[150, 200)": {
-          "attempts": 1069,
-          "losses": 271,
-          "loss_rate": 0.25350795135640786
+          "attempts": 1142,
+          "losses": 292,
+          "loss_rate": 0.25569176882662
         },
         "[200, 250)": {
-          "attempts": 226,
-          "losses": 104,
-          "loss_rate": 0.46017699115044247
+          "attempts": 257,
+          "losses": 123,
+          "loss_rate": 0.4785992217898833
         },
         "[250, 300)": {
-          "attempts": 66,
-          "losses": 42,
-          "loss_rate": 0.6363636363636364
+          "attempts": 65,
+          "losses": 37,
+          "loss_rate": 0.5692307692307692
         }
       }
     }

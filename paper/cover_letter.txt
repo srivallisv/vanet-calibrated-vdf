@@ -1,0 +1,38 @@
+Dear Editor,
+
+We submit the manuscript "Hardware-calibrated verifiable delay functions and forwarding-aware deep learning for
+Sybil and black-hole detection in vehicular networks" for consideration as a research article in Vehicular
+Communications.
+
+Timing tests based on verifiable delay functions (VDFs) can limit Sybil identities in VANETs, but they compare every
+answer with one fleet-wide expected time and therefore penalise slow but honest on-board units. The manuscript makes
+two contributions:
+
+1. A hardware-calibrated Wesolowski RSA-2048 VDF with an unlinkable profile token: the fog node measures each
+   vehicle's solving speed and issues a coarse blind-signed profile token shared by many vehicles, preserving pseudonym
+   unlinkability at the fog node. In mixed fleets this cuts observed false alarms on slow honest devices from 93% to 0%
+   (95% upper bound 0.11%) and raises the ROC-AUC of VDF evidence from 0.566 to 0.882. We also identify calibration
+   sandbagging and counter the evaluated constant-slowdown strategies with a two-sided timing check.
+2. Forwarding-aware detection and next-hop selection: link-quality-normalised forwarding statistics turn a CNN-LSTM
+   Sybil detector into a joint Sybil and black-hole/gray-hole detector whose trust value triggers CA revocation across
+   pseudonyms and drives a risk-aware DQN next-hop selector evaluated by trace-driven replay.
+
+The evaluation uses 344 OMNeT++/Veins/SUMO runs, test seeds never used for training or tuning, re-implemented
+baselines (Voiceprint, trajectory clustering with proofs of work and location, a Bi-LSTM misbehaviour detector, a
+watchdog, a gradient-boosted ensemble and a DRL secure forwarding strategy), confidence intervals and paired
+statistical tests, and reports the components that do not help. An ablation on ten unseen seeds shows that the two
+contributions together are better than either alone in every seed. All code, per-run results and the scripts that
+regenerate every table and figure will be made publicly available.
+
+[If applicable: A related conference paper by the same authors, "<title>", is currently under review at ICCSI 2026.
+It describes the base system that this manuscript builds on; the calibrated VDF, the sandbagging attack and defence,
+the black-hole/gray-hole detection and routing, and the entire evaluation reported here are new.]
+
+The manuscript is original, has not been published, and is not under consideration elsewhere [adjust if the related
+conference paper above is under review]. All authors have approved the submission. Generative AI assistance is
+declared in the manuscript.
+
+Sincerely,
+Sunil Kumar V (corresponding author), Nitte Meenakshi Institute of Technology, Bengaluru, India
+sunil.kumar@nmit.ac.in
+on behalf of the authors (Sunil Kumar V, Sri Valli S V)

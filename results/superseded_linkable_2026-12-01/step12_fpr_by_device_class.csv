@@ -1,0 +1,4 @@
+device_class,total_genuine,false_positives,true_negatives,fpr
+H,200273,9567,190706,0.04777
+M,278965,13844,265121,0.04963
+L,207254,9812,197442,0.04734

@@ -1,0 +1,105 @@
+\section{Contribution 2: forwarding-aware detection, trust and next-hop selection}\label{sec:c2}
+
+Fig.~\ref{fig:pipeline} shows the complete pipeline at the fog node, and Table~\ref{tab:nomenclature} summarises the main symbols. The calibrated VDF score of Section~\ref{sec:c1} enters a Layer-1 suspicion score; a forwarding monitor adds black-hole evidence; a two-part gate selects identities for a CNN-LSTM with two outputs; its outputs drive an identity trust value, a blacklist (triggering CA certificate revocation across pseudonyms) and trace-driven next-hop selection.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure1_pipeline}
+\caption{The pipeline: calibrated VDF token evidence (C1) and the forwarding monitor (C2) feed the Layer-1 gate and the CNN-LSTM; its outputs drive the trust blacklist (with CA revocation) and the risk-aware DQN next-hop selector.}\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Nomenclature of key variables used across C1 and C2.}\label{tab:nomenclature}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Symbol & Meaning \\
+\midrule
+$T_i,\ T_{a,i},\ T_{e,i}$ & Dithered VDF difficulty, measured answer time, and expected answer time \\
+$a_v,\ r_v,\ \sigma_{\mathrm{rel},v}$ & Calibrated per-vehicle squaring time, round trip, and relative residual spread \\
+$(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$ & Quantised, blind-signed unlinkable profile token shared by many vehicles \\
+$D_i,\ \delta_i,\ \mathrm{VDF}_i,\ q_i$ & Relative deviation, tolerance margin, VDF suspicion score, signed ratio $T_{a,i}/T_{e,i}$ \\
+$q_{\mathrm{low}},\ n_{\min}$ & Under-time sandbagging threshold ($0.67$) and distinct-answer trigger count ($2$) \\
+$SS_i,\ T_{ss},\ \mathrm{BH}_j,\ T_{bh}$ & Layer-1 fused suspicion score, moving threshold, BH score, and BH moving threshold \\
+$n_j,\ f_j,\ FR_j,\ FR_{\exp}(LQ_j)$ & Observed relays, overheard forwards, smoothed forwarding ratio, expected ratio at link quality $LQ_j$ \\
+$\hat{p}_j,\ BR_j,\ DD_j$ & LQ-normalised drop probability estimate, burst drop ratio, and relay delay deviation \\
+$P_S,\ P_B,\ P_{\mathrm{mal}}$ & CNN-LSTM Sybil, black-hole, and combined malicious probabilities \\
+$\mathrm{Trust}_i,\ \theta,\ D_{\mathrm{rev}}$ & Exponentially smoothed identity trust, blacklist threshold ($\theta=0.255$), CA revocation delay \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Layer 1: suspicion score}
+For every beacon of identity $i$, the fog node computes four scores in $[0,1]$: the VDF score of
+Eq.~\eqref{eq:score}; a spatial score comparing the distance between consecutive claimed positions with the claimed
+speed, $\mathrm{clip}\bigl(|D_{\mathrm{obs}} - \bar V\Delta t| / \max(\bar V\Delta t, \SI{1}{m}), 0, 1\bigr)$; a temporal
+score, the coefficient of variation of the last $W=7$ beacon intervals divided by the 95th percentile of this value over
+all identities in the last \SI{100}{s}; and a history score $1-e^{-0.3h_i}$, where $h_i$ counts the identity's flags
+in the last \SI{60}{s}. The four scores are fused with weights that follow the share of identities each category
+currently flags (a softmax with temperature 0.25 over the shares above a median-plus-$1.5\,$MAD threshold), giving the
+suspicion score $SS_i = \sum_g w_g S_{g,i}$. A moving threshold $T_{ss} = \mathrm{clip}(\mathrm{median}+\mathrm{MAD},
+0.2, 0.8)$ over the last 200 values marks Layer-1 alarms. The Layer-1 design is that of the base system, with the
+VDF score replaced by the unlinkable token score.
+
+\subsection{Forwarding monitor}
+Data packets are sent as 802.11p broadcast frames that name the next hop, so the sender can overhear whether the next
+hop forwards the packet within $\tau_{fw}=\SI{0.3}{s}$ (a passive watchdog \citep{marti2000}). The fog node aggregates
+these reports per identity $j$ over a sliding window $W_f = \SI{30}{s}$: $n_j$ packets handed to $j$ as next hop (not
+as destination) and $f_j$ of them overheard as forwarded. It then computes
+\begin{gather}
+FR_j = \frac{f_j+1}{n_j+2}, \qquad
+\hat p_j = \mathrm{clip}\!\left(1-\frac{FR_j}{FR_{\exp}(LQ_j)},0,1\right), \qquad
+\mathrm{BH}_j = \bigl(1-e^{-n_j/n_0}\bigr)\,\hat p_j, \label{eq:bh}\\
+BR_j = \frac{L^{\max}_j}{n_j+\epsilon}, \qquad DD_j = \mathrm{clip}\!\left(\frac{|\bar d_j - \tilde d|}{\tilde d+\epsilon},0,1\right).\nonumber
+\end{gather}
+Here $FR_j$ is a $\mathrm{Beta}(1,1)$ Bayesian-smoothed empirical forwarding ratio. Because honest relays lose packets
+on weak links and 512-byte data frames suffer higher error rates than 1\,Hz beacons, we normalise by an expected ratio
+$FR_{\exp}(LQ_j)$ indexed by beacon-derived link quality $LQ_j$ (share of expected beacons received in the last
+\SI{10}{s}), fitted by isotonic regression on 262,841 forwarding hops of attack-free runs (floor $0.05$). We validate
+this link-quality normalisation independently on 789,272 held-out honest hops in Section~\ref{sec:res-lq}. The
+confidence factor $1 - e^{-n_j/n_0}$ with $n_0=5$ discounts identities with sparse observations; $L^{\max}_j$ is the
+longest run of consecutive unforwarded packets for $j$ in $W_f$ (normalised with $\epsilon=10^{-6}$ to form burst ratio
+$BR_j$); and $DD_j$ measures the relative deviation of $j$'s mean relay delay $\bar d_j$ from the serving RSU area
+median $\tilde d$. A moving threshold $T_{bh}$, computed like $T_{ss}$, marks black-hole alarms.
+
+\subsection{Gate and CNN-LSTM detector}
+An identity is passed to the detector when $SS_i > T_{ss}$ \emph{or} $\mathrm{BH}_i > T_{bh}$; otherwise its
+probabilities are zero. The detector reads a window of the last $W=7$ beacons of the identity with 29 inputs per beacon
+(Table~\ref{tab:table3_inputs}): 13 raw beacon and context features, the 10 Layer-1 columns, and six new inputs (the
+signed VDF ratio $q_i$ of Eq.~\eqref{eq:score}, $n_j$, $FR_j$, $\hat p_j$, $BR_j$, $DD_j$). Window labels $(y_{\mathrm{sybil}}, y_{\mathrm{bh}}) \in \{0,1\}^2$ take the scenario label of the identity at the last beacon of the window (after excluding the 60\,s warm-up). The architecture widens the base Sybil detector to 29 inputs and two outputs: Conv1D (64 filters, kernel 3), batch normalisation, max pooling, dropout 0.3, LSTM (64), dropout 0.3, Dense (32, ReLU) and Dense (2, sigmoid), 40,930 trainable parameters. The outputs $P_S$ (Sybil) and $P_B$ (black hole) are trained jointly using the sum of two class-weighted binary cross-entropy losses ($\omega_S = 1.77$ and $\omega_B = 2.61$, the negative-to-positive ratios of the training windows), Adam ($\mathrm{lr}=10^{-3}$), batch size 256, and early stopping on mean validation PR-AUC.
+
+\input{tables/table3_inputs}
+
+\subsection{Trust, blacklist and CA pseudonym revocation}
+The two outputs are combined into $P_{\mathrm{mal}} = 1-(1-P_S)(1-P_B)$ and into a per-identity trust value
+\begin{equation}\label{eq:trust}
+\mathrm{Trust}_i \leftarrow 0.7\,\mathrm{Trust}_i + 0.3\,(1-P_{\mathrm{mal},i}), \qquad \mathrm{Trust}_i(0) = 1,
+\end{equation}
+updated at every beacon. An identity is blacklisted by the fog node for the rest of the run at the first beacon where
+$\mathrm{Trust}_i < \theta$; $\theta=0.255$ was selected on the campaign-A validation identities by maximising
+identity-level $F_{\beta}$ ($\beta = 1.5$, weighting recall above precision). Compared with blacklisting on a single
+thresholded window ($\tau_S=0.335$, $\tau_B=0.4286$), sequential trust cut the honest identity false-positive rate on
+campaign-A test seeds from 28.7\,\% to 7.4\,\% while raising identity F1 from 0.739 to 0.815. The two-sided under-time
+rule of Section~\ref{sec:twosided} operates in parallel to catch fast answers relative to calibrated tokens.
+
+To close the pseudonym-rotation loophole without letting the fog node track honest vehicles, any blacklisted pseudonym
+is reported to the CA, which resolves the underlying certificate and broadcasts revocation of all active pseudonyms
+belonging to that physical vehicle after delay $D_{\mathrm{rev}} \in \{1, 5, 30\}\,\mathrm{s}$. Section~\ref{sec:res-rev}
+quantifies the resulting gain over per-pseudonym blacklisting alone.
+
+\subsection{Risk-aware next-hop selection (trace replay)}
+We evaluate next-hop selection using a deep Q-network (DQN) \citep{mnih2015} that scores every candidate next hop $n$
+among fresh, non-blacklisted neighbours making forward progress towards the destination. Its 11-element state comprises
+normalised claimed distances (to $n$ and from $n$ to destination), $n$'s 60\,s observed forwarding ratio, distance-based
+link-quality proxy, delay deviation, local density and speed, blacklist flag $BL_n$, $\mathrm{Trust}_n$, $FR_n$ and
+$\mathrm{BH}_n$. The per-hop reward is
+\begin{equation}\label{eq:reward}
+r = \bigl(0.40\,\mathrm{PDR}_n - 0.25\,DD_n - 0.15\bigr) - w_{\mathrm{risk}}\,\max\bigl(BL_n,\ 1-\mathrm{Trust}_n,\ \mathrm{BH}_n\bigr),
+\end{equation}
+normalised via the candidate's observed forwarding share $\mathrm{PDR}_n \in [0,1]$, delay deviation $DD_n \in [0,1]$,
+fixed hop penalty $-0.15$, and risk penalty weighted by $w_{\mathrm{risk}}$, plus a terminal reward of $+1$ upon delivery
+and $-1$ upon packet drop or channel loss. The network (two hidden layers of 64 units) is trained for 3,000 episodes
+($\gamma = 0.95$, $\epsilon$ decaying $0.1 \to 0.01$, replay buffer 20,000, batch 64, target update every 200 steps).
+The Sybil-only base router (R3) uses 9 inputs with Sybil-only trust and blacklist; R4 adds the black-hole inputs and
+$w_{\mathrm{risk}}$ tuned on validation runs (Section~\ref{sec:res-e7}).

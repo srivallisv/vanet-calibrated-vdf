@@ -29,6 +29,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 NS = [50, 100, 150, 200, 250, 300]
 SEEDS = range(1, 11)
 HDR = 56            # WSMP + LLC + MAC header + FCS bytes (assumption)
+PROOF = 512         # D17.2: a deployed answer also carries y and the Wesolowski proof pi (2 x 256 B for RSA-2048)
 SIM_T = 600.0
 
 
@@ -60,7 +61,12 @@ def calibration_and_channel():
             ok = cd[cd.profile_ok == 1]
             sent, busy, nn = sca_totals(d / "stats.sca")
             n_rsu_msgs = cd.n_msgs.sum() / 2; n_veh_msgs = cd.n_msgs.sum() / 2
-            cal_air_s = (n_rsu_msgs * airtime_us(80) + n_veh_msgs * airtime_us(96)) * 1e-6
+            cal_air_s = (n_rsu_msgs * airtime_us(80) + n_veh_msgs * airtime_us(96 + PROOF)) * 1e-6
+            ev = pd.read_csv(d / "vdf_events.csv", usecols=["valid", "no_response"])
+            n_ans = int(((ev.valid == 1) & (ev.no_response == 0)).sum())          # answered regular puzzles
+            reg_air_s = n_ans * airtime_us(96 + PROOF) * 1e-6
+            cd = cd.assign(n_bytes=cd.n_bytes + (cd.n_msgs // 2) * PROOF)        # answers carry y and pi
+            ok = cd[cd.profile_ok == 1]
             veh = cd.groupby("phys_id").agg(msgs=("n_msgs", "sum"), bytes=("n_bytes", "sum"), time_s=("duration_s", "sum"), sessions=("n_msgs", "size"))
             rows.append(dict(run_id=rid, seed=s, N=n, vehicles=len(veh), sessions=len(cd), sessions_per_vehicle=len(cd) / len(veh),
                              recalib_share=cd.is_recalib.mean(), valid_share=cd.profile_ok.mean(),
@@ -69,7 +75,8 @@ def calibration_and_channel():
                              msgs_per_vehicle=veh.msgs.mean(), bytes_per_vehicle=veh.bytes.mean(), time_per_vehicle_s=veh.time_s.mean(),
                              calib_frames=cd.n_msgs.sum(), all_frames=sent, frame_share=cd.n_msgs.sum() / sent if sent else np.nan,
                              calib_airtime_s=cal_air_s, channel_time_share=cal_air_s / SIM_T,
-                             calib_airtime_ms_per_s=1000 * cal_air_s / SIM_T, mac_nodes=nn))
+                             calib_airtime_ms_per_s=1000 * cal_air_s / SIM_T, mac_nodes=nn,
+                             regular_answers=n_ans, regular_answer_airtime_share=reg_air_s / SIM_T))
         print(f"calibration/channel seed {s} done", flush=True)
     R = pd.DataFrame(rows); R.to_csv(OUT / "E5_calibration_per_run.csv", index=False)
     S = R.drop(columns=["run_id"]).groupby("N").agg(["mean", "std"]); S.columns = [f"{a}_{b}" for a, b in S.columns]
@@ -141,7 +148,7 @@ if __name__ == "__main__":
         R = calibration_and_channel()
         M = fog_memory()
         cols = ["vehicles", "sessions_per_vehicle", "valid_share", "msgs_per_calibration", "bytes_per_calibration", "time_per_calibration_s",
-                "msgs_per_vehicle", "bytes_per_vehicle", "time_per_vehicle_s", "frame_share", "channel_time_share", "calib_airtime_ms_per_s"]
+                "msgs_per_vehicle", "bytes_per_vehicle", "time_per_vehicle_s", "frame_share", "channel_time_share", "calib_airtime_ms_per_s", "regular_answer_airtime_share"]
         with pd.option_context("display.width", 250, "display.max_columns", 30):
             print(R.groupby("N")[cols].mean().round(4).to_string())
             print(M.round(2).to_string(index=False)); print(M.mean(numeric_only=True).round(2).to_string())

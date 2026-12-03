@@ -1,0 +1,33 @@
+{
+  "test_seeds": [
+    8,
+    9,
+    10
+  ],
+  "n_journeys_per_run": 500,
+  "clean_runs_sanity": {},
+  "r1_attack_effect": {
+    "overall_pdr": NaN,
+    "dropped_intentional_rate": NaN,
+    "lost_channel_rate": NaN,
+    "der": NaN
+  },
+  "summary": [
+    {
+      "router": "R3_Base_NoBH",
+      "N": 150,
+      "pdr_mean": 0.29466666666666663,
+      "pdr_std": 0.007571877794400371,
+      "der_mean": 0.322,
+      "der_std": 0.05023942674832186,
+      "bar_mean": 1.0,
+      "bar_std": 0.0,
+      "hops_mean": 5.7558329813363365,
+      "hops_std": 0.05715864477170899,
+      "delay_mean_s": 0.003453499788801802,
+      "delay_std_s": 3.4295186863025754e-05,
+      "unblacklisted_bh_share": 0.322,
+      "intentional_drops_per_journey": 0.17600000000000002
+    }
+  ]
+}

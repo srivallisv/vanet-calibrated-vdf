@@ -807,7 +807,7 @@ DATA_COLUMNS: List[ColumnDef] = [
         name="blacklisted",
         group="Predictions",
         meaning="Blacklist status flag under D12.1 (candidate dropped from routing)",
-        formula="1 from first beacon where trust < theta (theta=0.2450) else 0",
+        formula="1 from first beacon where trust < theta (theta from models/thresholds.json) else 0",
         role="prediction",
         unit="binary",
         valid_range="{0, 1}",

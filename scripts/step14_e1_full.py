@@ -66,7 +66,9 @@ def score_level():
             rows.append(dict(run_id=rid, mix=mix, seed=seed, method=m, tpr_at_05=fl[y == 1].mean(), fpr_at_05=fl[h].mean(),
                              fpr_H=fpr_c["H"], fpr_M=fpr_c["M"], fpr_L=fpr_c["L"], fairness_gap=(max(v) - min(v)) if len(v) > 1 else 0.0,
                              roc_auc=roc_auc_score(y, s) if 0 < y.sum() < len(y) else np.nan,
-                             tpr_at_fpr5=(s[y == 1] > thr5).mean(), n_honest=int(h.sum()), n_sybil=int((y == 1).sum())))
+                             tpr_at_fpr5=(s[y == 1] > thr5).mean(), n_honest=int(h.sum()), n_sybil=int((y == 1).sum()),
+                             **{f"n_honest_{c}": int((h & (cls == c)).sum()) for c in "HML"},
+                             **{f"fp_{c}": int((fl & h & (cls == c)).sum()) for c in "HML"}))
     R = pd.DataFrame(rows); R.to_csv(OUT / "E1_score_per_run.csv", index=False)
     summ = []
     for (mix, m), g in R.groupby(["mix", "method"], sort=False):

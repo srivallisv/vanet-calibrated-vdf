@@ -1,0 +1,2 @@
+router,N,pdr_mean,pdr_std,der_mean,der_std,bar_mean,bar_std,hops_mean,hops_std,delay_mean_s,delay_std_s,unblacklisted_bh_share,intentional_drops_per_journey
+R4_ProposedDQN,150,0.2793333333333334,0.012858201014657254,0.276,0.03810511776651528,1.0,0.0,5.634959991025337,0.2296518829449949,0.003380975994615202,0.00013779112976699702,0.276,0.154

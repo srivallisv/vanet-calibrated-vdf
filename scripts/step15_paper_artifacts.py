@@ -57,13 +57,21 @@ def ci(x):
     return m, s, m - h, m + h, n
 
 
-def fmt(m, lo=None, hi=None, d=3, pct=False):
+def fmt(m, lo=None, hi=None, d=3, pct=False, clip_zero=True):
     if not np.isfinite(m):
         return "n/a"
     k = 100 if pct else 1; f = f"{{:.{d - 2 if pct else d}f}}"
-    s = f.format(m * k)
+    eps = 0.5 * 10 ** (-(d - 2 if pct else d))
+    mv = 0.0 if abs(m * k) < eps else m * k
+    s = f.format(mv)
     if lo is not None and np.isfinite(lo):
-        s += f" [{f.format(max(lo, 0.0) * k)}, {f.format(hi * k)}]"      # all reported quantities are non-negative
+        lv = (max(lo, 0.0) if clip_zero else lo) * k
+        hv = hi * k
+        if abs(lv) < eps:
+            lv = 0.0
+        if abs(hv) < eps:
+            hv = 0.0
+        s += f" [{f.format(lv)}, {f.format(hv)}]"
     return s
 
 
@@ -385,7 +393,7 @@ def e3():
 
 # ================================================================== E4: Table 7 + Figure (ablation)
 VLAB = {"V0": "V0 base (FIX, no C2)", "V1": "V1 +C1 (CAL)", "V2": "V2 +C2 (FIX)", "V3": "V3 C1+C2 (proposed)", "V3-noBR": "V3 without burst ratio",
-        "V3-noDD": "V3 without delay deviation", "V3-noW": "V3 without confidence weight", "V3-noGate": "V3 without black-hole gate", "V3-noPB": r"V3 without $P_B$ in trust"}
+        "V3-noDD": "V3 without delay deviation", "V3-noW": "V3 without confidence weight", "V3-noGate": "V3 without black-hole gate", "V3-noPB": "V3 without P_B in trust"}
 
 
 def e4():
@@ -502,7 +510,7 @@ def e6():
         row["FPR with check"] = fmt(float(rb.u_fpr.iloc[0])) if len(rb) else "-"
         rows.append(row)
     save_table(pd.DataFrame(rows), "table8_E6", "E6, robustness of C1 (N 150, S1, rho 0.20, seeds 11-15): device noise, calibration length and "
-               "calibration sandbagging; the two-sided VDF check (D14.9) with its threshold re-calibrated on honest vehicles of the other seeds. "
+               "calibration sandbagging; the two-sided VDF check with its threshold re-calibrated on honest vehicles of the other four seeds (leave-one-seed-out). "
                "Mean [95% CI over 5 seeds].", 8)
     fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.2), sharey=True)
     for ax, (st, xl) in zip(axs, (("sigma_L", r"device noise $\sigma_L$"), ("m_cal", r"calibration puzzles $m_{\mathrm{cal}}$"), ("sandbag", r"sandbagging factor $\eta$"))):
@@ -531,7 +539,7 @@ def baselines():
             out.append({"Target": lab, "Method": r.method, "Window PR-AUC": f"{r.win_pr_auc:.3f}", "Identity F1": f"{r.id_f1:.3f}",
                         "Identity FPR": f"{r.id_fpr:.3f}", "Seed F1 mean [95% CI]": f"{r.seed_f1_mean:.3f} [{r.seed_f1_ci95_low:.3f}, {r.seed_f1_ci95_high:.3f}]",
                         "Median delay (s)": f"{r.id_delay_median_s:.1f}" if np.isfinite(r.id_delay_median_s) else "-"})
-    save_table(pd.DataFrame(out), "table10_baselines", f"Comparison with re-implemented baselines on the campaign A test seeds (Part B protocol D14.3{', trajectory eps grid to 150 m' if suf else ''}).", 10)
+    save_table(pd.DataFrame(out), "table10_baselines", "Comparison with re-implemented baselines on the campaign A test seeds (validation-tuned thresholds, trajectory eps grid to 150 m).", 10)
     w = []
     for t in ("sybil", "blackhole", "full"):
         x = pd.read_csv(RES / f"step14B_{t}_wilcoxon{suf}.csv"); x.insert(0, "Target", t); w.append(x)
@@ -555,12 +563,12 @@ def schematics():
     ax.add_patch(FancyBboxPatch((1.95, -0.15), 8.0, 3.5, boxstyle="round,pad=0.02,rounding_size=0.06", fc="none", ec="#999999", lw=1, ls="--"))
     ax.text(9.9, 3.22, "fog node", ha="right", va="center", fontsize=9, style="italic", color="#666666")
     box(ax, 0.05, 1.0, 1.55, 1.9, "Vehicles\n(via RSUs):\nbeacons,\nVDF answers,\noverheard\nforwarding\nreports", "#eeeeee")
-    box(ax, 2.15, 2.35, 2.0, 0.8, "C1: per-vehicle\ncalibration $(a_v, r_v, \sigma_{\mathrm{rel},v})$", L)
+    box(ax, 2.15, 2.35, 2.0, 0.8, "C1: calibration\n$\\to$ unlinkable token\n$(\\tilde a_v, r_{\\mathrm{ref}}, \\tilde\\sigma)$", L)
     box(ax, 2.15, 1.25, 2.0, 0.8, "Layer 1: calibrated VDF,\nspatial, temporal and\nhistory scores $\\to SS_i$", L)
     box(ax, 2.15, 0.05, 2.0, 0.9, "C2: forwarding monitor\n$FR_j,\\ \\hat p_j,\\ BR_j,\\ DD_j$\n$\\to \mathrm{BH}_j$", M)
     box(ax, 4.55, 1.0, 1.55, 1.2, "Gate\n$SS_i > T_{ss}$\nor\n$\mathrm{BH}_i > T_{bh}$", "#f4ecd6")
     box(ax, 6.45, 1.0, 1.55, 1.2, "CNN-LSTM\n29 inputs, $W=7$\n$\\to P_S,\\ P_B$", R_)
-    box(ax, 8.35, 1.85, 1.5, 1.0, "Trust and\nblacklist\n($\\theta = 0.245$)", R_)
+    box(ax, 8.35, 1.85, 1.5, 1.0, "Trust and\nblacklist\n($\\theta = " + f"{json.load(open(ROOT / 'models' / 'thresholds.json'))['trust']['theta']:.3f}" + "$)", R_)
     box(ax, 8.35, 0.2, 1.5, 1.0, "R4 risk-aware\nDQN router", R_)
     arrow(ax, 1.65, 2.5, 2.15, 2.75); arrow(ax, 1.65, 1.95, 2.15, 1.65); arrow(ax, 1.65, 1.3, 2.15, 0.5)
     arrow(ax, 3.15, 2.35, 3.15, 2.05); arrow(ax, 4.15, 1.65, 4.55, 1.65); arrow(ax, 4.15, 0.5, 4.55, 1.2)
@@ -628,8 +636,9 @@ def e7():
                "training seeds); * marks the selected weight.", None)
     P = pd.read_csv(d / "E7_test_per_run_mean_over_training_seeds.csv"); rows = []
     for (st, sy), g in P.groupby(["set", "system"]):
+        w_lab = f"R4 (w* = {sel['w_star']:.2f})" if sy == f"R4_w{sel['w_star']:.2f}" else (f"R4 (w = {sy.split('_w')[-1]})" if "_w" in sy else sy)
         row = {"Test set": {"E4": "E4 test seeds (mixed attackers)", "C": "Campaign C (S3, p = 1)"}[st],
-               "Router": {"R3_Base": "R3 (Sybil-only)"}.get(sy, f"R4 (w* = {sy.split('_w')[-1]})" if "_w" in sy else sy)}
+               "Router": {"R3_Base": "R3 (Sybil-only)"}.get(sy, w_lab)}
         for k, lab in (("pdr", "PDR"), ("drops", "Black-hole drops / journey"), ("der", "DER"), ("lost", "Channel-loss share")):
             mu, s_, l, h, n = ci(g[k]); row[lab] = fmt(mu, l, h)
         rows.append(row); NUM[f"E7_{st}_{sy}_PDR"] = float(g.pdr.mean())
@@ -638,10 +647,75 @@ def e7():
     W = pd.read_csv(d / "E7_test_wilcoxon.csv"); W["p (Holm, per set)"] = np.concatenate([holm(g.p.values) for _, g in W.groupby("set", sort=False)])
     save_table(W.round(4), "table11b_E7_wilcoxon", "E7, paired Wilcoxon tests per test run.", None)
 
+# ================================================================== Step 17 (review response): VDF benchmark, token, LQ, revocation, seeds
+def step17():
+    S17 = RES / "step17"
+    # VDF construction measured on real processors (scripts/step17_hw_benchmark.py)
+    rows = []
+    for f, lab in (("hw_benchmark_cloud-xeon.json", "Cloud server (Intel Xeon, 2 vCPU)"), ("hw_benchmark_laptop.json", "Laptop (Intel hybrid, 12 logical)")):
+        if not (S17 / f).is_file():
+            continue
+        b = json.load(open(S17 / f)); c = b["concurrency"]
+        k_c = next((x for x in c if x["k"] == b["logical_cpus"]), c[-1]); k_2c = c[-1]
+        rows.append({"Platform": lab, "Squaring (us)": f"{b['per_squaring_us']:.2f}", "R2 of Ta = aT + r": f"{b['r2_linear']:.3f}",
+                     "Relative spread": f"{b['rel_residual_sd']:.3f}", "Proof / evaluation time": f"{b['prove_over_eval']:.2f}",
+                     "Verification (ms)": f"{b['verify_ms_median']:.1f}", "Proofs verified": "all" if b["all_proofs_verified"] else "NO",
+                     "Slowdown k = c": f"{k_c['slowdown']:.2f} (model {k_c['model_kappa']:.1f})",
+                     "Slowdown k = 2c": f"{k_2c['slowdown']:.2f} (model {k_2c['model_kappa']:.1f})"})
+        NUM[f"hw_{f[13:-5]}_rel_spread"] = b["rel_residual_sd"]; NUM[f"hw_{f[13:-5]}_verify_ms"] = b["verify_ms_median"]
+    if rows:
+        save_table(pd.DataFrame(rows), "table13_vdf_benchmark", "Wesolowski VDF (RSA-2048, pure Python integers) measured on two real processors: "
+                   "time per squaring, linearity of the evaluation time in T (T = 5,000 to 30,000, 5 repetitions each), relative spread of the "
+                   "evaluation time around the fit, cost of the proof relative to the evaluation, verification time, and the slowdown of one "
+                   "puzzle when k puzzles run at once on c logical cores (model: max(1, k/c)).", 13)
+    if (S17 / "token_anonymity_summary.json").is_file():
+        t = json.load(open(S17 / "token_anonymity_summary.json"))
+        NUM.update({f"token_{k}": v for k, v in t.items()})
+    if (S17 / "lq_validation_hops.csv").is_file():
+        h = pd.read_csv(S17 / "lq_validation_hops.csv"); w = pd.read_csv(S17 / "lq_validation_windows.csv")
+        sm = json.load(open(S17 / "lq_validation_summary.json")); NUM.update({f"lq_{k}": v for k, v in sm.items() if k != "runs"})
+        fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+        hh = h[h.hops >= 100]
+        axs[0].plot(hh["bin"] + 0.05, hh.observed_fr, marker="o", color=C[0], label="observed, honest relays (test seeds)")
+        axs[0].plot(hh["bin"] + 0.05, hh.frexp, marker="s", color=C[1], label=r"$FR_{\exp}(LQ)$ fitted on attack-free runs")
+        axs[0].set_xlabel("link quality LQ (beacon reception share)"); axs[0].set_ylabel("overheard forwarding ratio"); axs[0].legend(frameon=False, fontsize=8)
+        for j, (g, d) in enumerate(w[w.windows >= 50].groupby("group")):
+            axs[1].plot(d["bin"] + 0.05, d.share_phat_gt_05, marker=MK[j], color=C[j], label=g)
+        axs[1].set_xlabel("link quality LQ"); axs[1].set_ylabel(r"share of 30 s windows with $\hat p > 0.5$"); axs[1].legend(frameon=False, fontsize=8)
+        panels(axs, ("expected vs observed forwarding", "drop-probability alarms"))
+        fig.tight_layout(); save_fig(fig, "figure10_lq_validation", "Validation of the link-quality normalisation on held-out runs (campaign A, seeds 8-10): "
+                                     "(a) observed forwarding of honest relays against the expected ratio fitted on attack-free runs; (b) share of "
+                                     "30 s windows with an estimated drop probability above 0.5, for honest relays and black holes of each p.", 10)
+    if (S17 / "revocation_summary.csv").is_file():
+        R = pd.read_csv(S17 / "revocation_per_run.csv"); rows = []
+        for dl, g in R.groupby("delay", sort=False):
+            rec = {"CA revocation delay": "none (per pseudonym)" if str(dl) == "none" else f"{float(dl):.0f} s"}
+            for k, lab in (("tpr", "TPR (malicious)"), ("fpr", "FPR (honest)"), ("f1", "F1 (malicious)"),
+                           ("attacker_beacons_after_detection_active", "Attacker beacons still accepted after first detection")):
+                mu, s_, l, hi_, n = ci(g[k]); rec[lab] = fmt(mu, l, hi_)
+            rows.append(rec)
+        save_table(pd.DataFrame(rows), "table14_revocation", "CA revocation across pseudonyms on the ten E4 test seeds (deployed system V3): "
+                   "once any pseudonym of a vehicle is blacklisted, the CA revokes the certificate and all its pseudonyms after the given delay. "
+                   "Mean [95% CI over seeds].", 14)
+        for dl, g in R.groupby("delay"):
+            NUM[f"revocation_{dl}_f1"] = float(g.f1.mean()); NUM[f"revocation_{dl}_tpr"] = float(g.tpr.mean()); NUM[f"revocation_{dl}_leak"] = float(g.attacker_beacons_after_detection_active.mean())
+    if (S17 / "seed_cluster_bootstrap.csv").is_file():
+        B = pd.read_csv(S17 / "seed_cluster_bootstrap.csv")
+        T = pd.DataFrame({"Experiment": B.experiment + " " + B.table.astype(str), "Comparison": B.comparison, "Metric": B.metric,
+                          "Mean paired difference [95% seed-clustered CI]": [fmt(m, l, h, clip_zero=False) for m, l, h in zip(B.mean_diff, B.ci_low, B.ci_high)],
+                          "Seeds +/-": B.seeds_positive.astype(str) + "/" + B.seeds_negative.astype(str), "Runs (seeds)": B.n_runs.astype(str) + " (" + B.n_seeds.astype(str) + ")"})
+        save_table(T, "table15_seedboot", "Seed-clustered bootstrap of the main paired comparisons (10,000 resamples of whole seeds); seeds +/-: "
+                   "number of seeds in which the mean difference is positive / negative.", 15)
+    if (S17 / "fpr_upper_bounds.csv").is_file():
+        U = pd.read_csv(S17 / "fpr_upper_bounds.csv")
+        for _, r in U.iterrows():
+            NUM[f"fprub_{r.fleet}_{r.method}_{r.cls}"] = dict(fp=int(r.fp), n=int(r.n), upper95=float(r.upper95))
+
+
 
 if __name__ == "__main__":
     steps = [("Figures 1-2", schematics), ("Table 2", table_parameters), ("Table 3", table_inputs), ("Figure 3", figure_fixed_te), ("E1", e1),
-             ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6), ("E7", e7), ("baselines", baselines)]
+             ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6), ("E7", e7), ("baselines", baselines), ("step17", step17)]
     only = [x for x in A.only.split(",") if x]
     for name, fn in steps:
         if only and name not in only:

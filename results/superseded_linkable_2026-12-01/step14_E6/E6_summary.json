@@ -1,0 +1,15 @@
+{
+  "reference": {
+    "sigma_L": "sig08",
+    "m_cal": "mcal06",
+    "sandbag": "sig08"
+  },
+  "n_runs": 50,
+  "reproducibility_max_abs_diff_sig08_vs_mcal06": {
+    "id_tpr": 0.0,
+    "id_fpr": 0.0,
+    "vdf_auc_CAL": 0.0,
+    "honest_abs_err_median": 0.0
+  },
+  "note": "m_cal 6 / sigma_L 0.08 / sandbag 1.0 are the same 5 runs (identical config); 5 seeds per setting, Wilcoxon on 5 paired seeds has a minimum two-sided p of 0.0625, so report effect sizes and per-seed signs."
+}

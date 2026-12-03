@@ -1,0 +1,52 @@
+\section{System and threat model}\label{sec:model}
+
+\subsection{Network and trust assumptions}
+We consider an urban VANET in which vehicles carry an on-board unit (OBU) and communicate over IEEE 802.11p.
+Road-side units (RSUs) are connected by a wired link to a fog node that runs the detection pipeline.
+Each vehicle holds one long-term certificate, issued by a certification authority (CA), and uses short-lived
+pseudonyms on the air. As in conditional-privacy VANET architectures, the CA is trusted and holds the mapping between
+long-term certificates and pseudonyms; \textbf{the fog node does not hold that mapping}. Calibration puzzles run under the
+long-term certificate (Section~\ref{sec:c1}), after which the fog node issues a coarse, blind-signed \emph{profile
+token} that the vehicle attaches to its pseudonyms. Because many vehicles share each token value, the fog node cannot
+link pseudonyms of the same vehicle or detect Sybils by counting pseudonyms per certificate. Only when a pseudonym is
+blacklisted does the fog node report it to the CA, which then revokes the vehicle's certificate and remaining
+pseudonyms within delay $D_{\mathrm{rev}}$. Vehicles broadcast a beacon every second with their claimed position, speed
+and heading, and forward data packets for each other using geographic next-hop selection. The fog node observes beacons
+through the RSUs, VDF answers (Section~\ref{sec:c1}), and sender reports of overheard forwarding (Section~\ref{sec:c2}).
+
+\subsection{Heterogeneous vehicle hardware}
+OBUs differ in computing power. In the network simulations we model three device classes, H (reference speed $s=1$,
+$c=4$ cores), M ($s=0.5$, $c=2$) and L ($s=0.25$, $c=1$), and three fleet compositions: Mix-0 (only class H), Mix-1
+(30/40/30\,\% H/M/L) and Mix-2 (20/30/50\,\%). Within a class, the true speed of vehicle $v$ is
+$s_v = s_{\mathrm{cls}}\,e^{Z_v}$ with $Z_v\sim\mathcal{N}(0,0.10^2)$. Attackers draw their class and speed from the
+same fleet mix as honest vehicles. We explicitly distinguish this simulated hardware-factor model from our empirical
+2048-bit VDF measurements on two real processors (a cloud Xeon server and an Intel hybrid laptop,
+Section~\ref{sec:res-hw}). The device class written in a certificate is only a claim; the true speed is never known to
+the fog node.
+
+\subsection{Threat model}
+An attacker is an authenticated vehicle (an insider) that holds a valid certificate. We evaluate three scenarios
+(Fig.~\ref{fig:threat}):
+\begin{itemize}
+\item \textbf{S1, Sybil.} A vehicle runs $k\in\{2,3,5\}$ identities by using several pseudonyms at once and
+fabricating their positions (offset by about \SI{30}{m} from its own, with noisy speeds); the identities beacon and answer puzzles like honest vehicles.
+\item \textbf{S2, black hole and gray hole.} A vehicle with a single identity drops the data packets it is asked
+to forward with fixed probability $p\in\{0.3,0.5,0.7,1\}$ ($p=1$: black hole; $p<1$: gray hole), while beaconing normally.
+\item \textbf{S3, Sybil-assisted black hole.} A Sybil vehicle uses its identities to appear in more neighbour
+tables and attract routes, and drops the packets it receives with probability $p$.
+\end{itemize}
+The attacker knows the detection scheme. In particular, an attacker with $k$ concurrent identities on $c_v$ cores may
+select a calibration slowdown factor $\eta \ge 1$ to solve
+$\max_{\eta} P(\text{Evade detection} \mid \eta, k, c_v)$: during calibration under its long-term certificate it slows
+answers by $\eta$ (\emph{calibration sandbagging}), hoping to inflate its profile so that later concurrency slowdowns
+look normal. We evaluate constant-slowdown sandbagging ($\eta \in \{1.5, 2.0\}$ during calibration, followed by normal
+concurrency $\kappa_i$ in operation) in Section~\ref{sec:res-e6}; an adaptive attacker that artificially pads every
+later operational answer to keep its load constant throughout cannot be caught by timing alone and is discussed in
+Section~\ref{sec:discussion}. Selective dropping of safety messages, on-off/bursty dropping schedules, colluding black
+holes, attacks on the CA, RSUs or fog node, jamming, and false data injection without identity abuse are out of scope.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure2_threat_model}
+\caption{Threat model: the three attack scenarios S1 to S3.}\label{fig:threat}
+\end{figure}

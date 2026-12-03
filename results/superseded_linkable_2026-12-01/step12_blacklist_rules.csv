@@ -1,0 +1,6 @@
+rule,description,parameter,val_tpr,val_fpr,val_precision,val_f1,val_f_beta,val_median_delay,test_tpr,test_fpr,test_precision,test_f1,test_f_beta,test_median_delay,test_p90_delay
+Guide_D8 (m=1),Blacklist after 1 window with P_S >= tau_S or P_B >= tau_B,m=1,0.8543,0.2747,0.6737,0.7534,0.7892,20.98,0.836,0.2836,0.6685,0.7429,0.7762,21.06,56.13
+Consecutive_m2,Blacklist after 2 consecutive alarming windows,m=2,0.8416,0.2459,0.6944,0.7609,0.79,22.89,0.8205,0.2543,0.6882,0.7485,0.7747,23.08,58.22
+Consecutive_m3,Blacklist after 3 consecutive alarming windows,m=3,0.8256,0.2189,0.7146,0.7661,0.7879,24.08,0.8061,0.2306,0.7051,0.7522,0.7721,25.02,61.17
+Consecutive_m5,Blacklist after 5 consecutive alarming windows,m=5,0.8046,0.1683,0.7605,0.7819,0.7905,27.72,0.7823,0.1856,0.7424,0.7618,0.7696,28.02,65.17
+Trust_Threshold,Blacklist when Trust < theta (theta* tuned on validation to max F_1.5),theta=0.2450,0.7785,0.0552,0.9036,0.8364,0.8132,26.06,0.7599,0.0625,0.8926,0.8209,0.7963,26.13,62.25

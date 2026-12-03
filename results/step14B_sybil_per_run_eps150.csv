@@ -1,0 +1,109 @@
+table,method,run_id,f1
+sybil,Proposed (standalone),s08_n050_r20_m1_aMIX_pMIX,0.8473282442748092
+sybil,Proposed (standalone),s08_n100_r20_m1_aMIX_pMIX,0.9056603773584905
+sybil,Proposed (standalone),s08_n150_r20_m1_aMIX_pMIX,0.8747913188647748
+sybil,Proposed (standalone),s08_n200_r20_m1_aMIX_pMIX,0.8450292397660819
+sybil,Proposed (standalone),s08_n250_r20_m1_aMIX_pMIX,0.8308525033829499
+sybil,Proposed (standalone),s08_n300_r20_m1_aMIX_pMIX,0.8372739916550764
+sybil,Proposed (standalone),s09_n050_r20_m1_aMIX_pMIX,0.8641114982578396
+sybil,Proposed (standalone),s09_n100_r20_m1_aMIX_pMIX,0.8867924528301887
+sybil,Proposed (standalone),s09_n150_r20_m1_aMIX_pMIX,0.8469750889679716
+sybil,Proposed (standalone),s09_n200_r20_m1_aMIX_pMIX,0.8850574712643678
+sybil,Proposed (standalone),s09_n250_r20_m1_aMIX_pMIX,0.8411214953271029
+sybil,Proposed (standalone),s09_n300_r20_m1_aMIX_pMIX,0.831615120274914
+sybil,Proposed (standalone),s10_n050_r20_m1_aMIX_pMIX,0.8955223880597015
+sybil,Proposed (standalone),s10_n100_r20_m1_aMIX_pMIX,0.8809946714031971
+sybil,Proposed (standalone),s10_n150_r20_m1_aMIX_pMIX,0.8506151142355007
+sybil,Proposed (standalone),s10_n200_r20_m1_aMIX_pMIX,0.888888888888889
+sybil,Proposed (standalone),s10_n250_r20_m1_aMIX_pMIX,0.8689809630459127
+sybil,Proposed (standalone),s10_n300_r20_m1_aMIX_pMIX,0.8493150684931505
+sybil,Proposed (pipeline),s08_n050_r20_m1_aMIX_pMIX,0.8249027237354085
+sybil,Proposed (pipeline),s08_n100_r20_m1_aMIX_pMIX,0.8801498127340823
+sybil,Proposed (pipeline),s08_n150_r20_m1_aMIX_pMIX,0.8580968280467446
+sybil,Proposed (pipeline),s08_n200_r20_m1_aMIX_pMIX,0.8452380952380952
+sybil,Proposed (pipeline),s08_n250_r20_m1_aMIX_pMIX,0.8199445983379501
+sybil,Proposed (pipeline),s08_n300_r20_m1_aMIX_pMIX,0.8333333333333333
+sybil,Proposed (pipeline),s09_n050_r20_m1_aMIX_pMIX,0.8417266187050358
+sybil,Proposed (pipeline),s09_n100_r20_m1_aMIX_pMIX,0.8740458015267175
+sybil,Proposed (pipeline),s09_n150_r20_m1_aMIX_pMIX,0.8137432188065099
+sybil,Proposed (pipeline),s09_n200_r20_m1_aMIX_pMIX,0.8712011577424025
+sybil,Proposed (pipeline),s09_n250_r20_m1_aMIX_pMIX,0.8446866485013624
+sybil,Proposed (pipeline),s09_n300_r20_m1_aMIX_pMIX,0.8278301886792453
+sybil,Proposed (pipeline),s10_n050_r20_m1_aMIX_pMIX,0.8838951310861424
+sybil,Proposed (pipeline),s10_n100_r20_m1_aMIX_pMIX,0.8478260869565218
+sybil,Proposed (pipeline),s10_n150_r20_m1_aMIX_pMIX,0.8208695652173912
+sybil,Proposed (pipeline),s10_n200_r20_m1_aMIX_pMIX,0.8736263736263737
+sybil,Proposed (pipeline),s10_n250_r20_m1_aMIX_pMIX,0.855530474040632
+sybil,Proposed (pipeline),s10_n300_r20_m1_aMIX_pMIX,0.8511627906976745
+sybil,GBDT (7x29 flattened),s08_n050_r20_m1_aMIX_pMIX,0.8494208494208495
+sybil,GBDT (7x29 flattened),s08_n100_r20_m1_aMIX_pMIX,0.9016697588126159
+sybil,GBDT (7x29 flattened),s08_n150_r20_m1_aMIX_pMIX,0.8632619439868203
+sybil,GBDT (7x29 flattened),s08_n200_r20_m1_aMIX_pMIX,0.8563049853372434
+sybil,GBDT (7x29 flattened),s08_n250_r20_m1_aMIX_pMIX,0.834710743801653
+sybil,GBDT (7x29 flattened),s08_n300_r20_m1_aMIX_pMIX,0.8310249307479225
+sybil,GBDT (7x29 flattened),s09_n050_r20_m1_aMIX_pMIX,0.8600682593856656
+sybil,GBDT (7x29 flattened),s09_n100_r20_m1_aMIX_pMIX,0.8859315589353612
+sybil,GBDT (7x29 flattened),s09_n150_r20_m1_aMIX_pMIX,0.8530465949820789
+sybil,GBDT (7x29 flattened),s09_n200_r20_m1_aMIX_pMIX,0.8853868194842406
+sybil,GBDT (7x29 flattened),s09_n250_r20_m1_aMIX_pMIX,0.8342105263157894
+sybil,GBDT (7x29 flattened),s09_n300_r20_m1_aMIX_pMIX,0.8290993071593533
+sybil,GBDT (7x29 flattened),s10_n050_r20_m1_aMIX_pMIX,0.8832116788321167
+sybil,GBDT (7x29 flattened),s10_n100_r20_m1_aMIX_pMIX,0.8792792792792792
+sybil,GBDT (7x29 flattened),s10_n150_r20_m1_aMIX_pMIX,0.8541666666666667
+sybil,GBDT (7x29 flattened),s10_n200_r20_m1_aMIX_pMIX,0.8937329700272478
+sybil,GBDT (7x29 flattened),s10_n250_r20_m1_aMIX_pMIX,0.8738738738738738
+sybil,GBDT (7x29 flattened),s10_n300_r20_m1_aMIX_pMIX,0.8506271379703535
+sybil,VeMisNet-style Bi-LSTM,s08_n050_r20_m1_aMIX_pMIX,0.7043478260869566
+sybil,VeMisNet-style Bi-LSTM,s08_n100_r20_m1_aMIX_pMIX,0.7530864197530863
+sybil,VeMisNet-style Bi-LSTM,s08_n150_r20_m1_aMIX_pMIX,0.731958762886598
+sybil,VeMisNet-style Bi-LSTM,s08_n200_r20_m1_aMIX_pMIX,0.7366818873668188
+sybil,VeMisNet-style Bi-LSTM,s08_n250_r20_m1_aMIX_pMIX,0.6847090663058187
+sybil,VeMisNet-style Bi-LSTM,s08_n300_r20_m1_aMIX_pMIX,0.7140783744557329
+sybil,VeMisNet-style Bi-LSTM,s09_n050_r20_m1_aMIX_pMIX,0.7580645161290321
+sybil,VeMisNet-style Bi-LSTM,s09_n100_r20_m1_aMIX_pMIX,0.7689075630252101
+sybil,VeMisNet-style Bi-LSTM,s09_n150_r20_m1_aMIX_pMIX,0.7030075187969925
+sybil,VeMisNet-style Bi-LSTM,s09_n200_r20_m1_aMIX_pMIX,0.7574850299401198
+sybil,VeMisNet-style Bi-LSTM,s09_n250_r20_m1_aMIX_pMIX,0.7386363636363636
+sybil,VeMisNet-style Bi-LSTM,s09_n300_r20_m1_aMIX_pMIX,0.7085852478839177
+sybil,VeMisNet-style Bi-LSTM,s10_n050_r20_m1_aMIX_pMIX,0.7583333333333333
+sybil,VeMisNet-style Bi-LSTM,s10_n100_r20_m1_aMIX_pMIX,0.7578125
+sybil,VeMisNet-style Bi-LSTM,s10_n150_r20_m1_aMIX_pMIX,0.6956521739130435
+sybil,VeMisNet-style Bi-LSTM,s10_n200_r20_m1_aMIX_pMIX,0.7474747474747475
+sybil,VeMisNet-style Bi-LSTM,s10_n250_r20_m1_aMIX_pMIX,0.7238979118329466
+sybil,VeMisNet-style Bi-LSTM,s10_n300_r20_m1_aMIX_pMIX,0.6874999999999999
+sybil,Voiceprint (RSSI-DTW),s08_n050_r20_m1_aMIX_pMIX,0.46774193548387094
+sybil,Voiceprint (RSSI-DTW),s08_n100_r20_m1_aMIX_pMIX,0.5534188034188035
+sybil,Voiceprint (RSSI-DTW),s08_n150_r20_m1_aMIX_pMIX,0.549686660698299
+sybil,Voiceprint (RSSI-DTW),s08_n200_r20_m1_aMIX_pMIX,0.5252201761409128
+sybil,Voiceprint (RSSI-DTW),s08_n250_r20_m1_aMIX_pMIX,0.5028901734104048
+sybil,Voiceprint (RSSI-DTW),s08_n300_r20_m1_aMIX_pMIX,0.47409510290986523
+sybil,Voiceprint (RSSI-DTW),s09_n050_r20_m1_aMIX_pMIX,0.5257142857142858
+sybil,Voiceprint (RSSI-DTW),s09_n100_r20_m1_aMIX_pMIX,0.5470085470085471
+sybil,Voiceprint (RSSI-DTW),s09_n150_r20_m1_aMIX_pMIX,0.4917431192660551
+sybil,Voiceprint (RSSI-DTW),s09_n200_r20_m1_aMIX_pMIX,0.5198776758409785
+sybil,Voiceprint (RSSI-DTW),s09_n250_r20_m1_aMIX_pMIX,0.5007012622720898
+sybil,Voiceprint (RSSI-DTW),s09_n300_r20_m1_aMIX_pMIX,0.5094102885821832
+sybil,Voiceprint (RSSI-DTW),s10_n050_r20_m1_aMIX_pMIX,0.5167652859960552
+sybil,Voiceprint (RSSI-DTW),s10_n100_r20_m1_aMIX_pMIX,0.5621734587251829
+sybil,Voiceprint (RSSI-DTW),s10_n150_r20_m1_aMIX_pMIX,0.5009041591320071
+sybil,Voiceprint (RSSI-DTW),s10_n200_r20_m1_aMIX_pMIX,0.5583913379737045
+sybil,Voiceprint (RSSI-DTW),s10_n250_r20_m1_aMIX_pMIX,0.5598958333333334
+sybil,Voiceprint (RSSI-DTW),s10_n300_r20_m1_aMIX_pMIX,0.5286624203821655
+sybil,Trajectory clustering (PoW+location),s08_n050_r20_m1_aMIX_pMIX,0.5967741935483871
+sybil,Trajectory clustering (PoW+location),s08_n100_r20_m1_aMIX_pMIX,0.616751269035533
+sybil,Trajectory clustering (PoW+location),s08_n150_r20_m1_aMIX_pMIX,0.5913757700205338
+sybil,Trajectory clustering (PoW+location),s08_n200_r20_m1_aMIX_pMIX,0.5403445149592022
+sybil,Trajectory clustering (PoW+location),s08_n250_r20_m1_aMIX_pMIX,0.5129032258064515
+sybil,Trajectory clustering (PoW+location),s08_n300_r20_m1_aMIX_pMIX,0.4788069073783359
+sybil,Trajectory clustering (PoW+location),s09_n050_r20_m1_aMIX_pMIX,0.680628272251309
+sybil,Trajectory clustering (PoW+location),s09_n100_r20_m1_aMIX_pMIX,0.6090425531914894
+sybil,Trajectory clustering (PoW+location),s09_n150_r20_m1_aMIX_pMIX,0.5210970464135021
+sybil,Trajectory clustering (PoW+location),s09_n200_r20_m1_aMIX_pMIX,0.5586690017513135
+sybil,Trajectory clustering (PoW+location),s09_n250_r20_m1_aMIX_pMIX,0.5288239815526519
+sybil,Trajectory clustering (PoW+location),s09_n300_r20_m1_aMIX_pMIX,0.5204152249134948
+sybil,Trajectory clustering (PoW+location),s10_n050_r20_m1_aMIX_pMIX,0.6703601108033241
+sybil,Trajectory clustering (PoW+location),s10_n100_r20_m1_aMIX_pMIX,0.5909090909090908
+sybil,Trajectory clustering (PoW+location),s10_n150_r20_m1_aMIX_pMIX,0.5218295218295219
+sybil,Trajectory clustering (PoW+location),s10_n200_r20_m1_aMIX_pMIX,0.5664939550949913
+sybil,Trajectory clustering (PoW+location),s10_n250_r20_m1_aMIX_pMIX,0.5847457627118643
+sybil,Trajectory clustering (PoW+location),s10_n300_r20_m1_aMIX_pMIX,0.5490463215258855

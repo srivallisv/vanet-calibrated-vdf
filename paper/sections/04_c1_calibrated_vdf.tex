@@ -1,0 +1,135 @@
+\section{Contribution 1: unlinkable hardware-calibrated VDF}\label{sec:c1}
+
+\subsection{Wesolowski VDF construction and timing model}
+A verifiable delay function (VDF) requires a prescribed number $T$ of \emph{sequential} steps to evaluate, while the
+output and a short proof can be verified quickly \citep{boneh2018vdf,wesolowski2019,pietrzak2019}. We instantiate
+\citet{wesolowski2019} in an RSA group $(\mathbb{Z}/n\mathbb{Z})^\times$ with a 2048-bit modulus $n = pq$ generated
+by the trusted CA (or a multi-party setup) with the factors $p, q$ discarded so the group order $\phi(n)$ is unknown.
+Given a puzzle broadcast binding the fog node, identity, timestamp and nonce, a challenge is mapped into the group and
+solved as
+\begin{equation}\label{eq:vdf}
+x = H_{\mathbb{G}}(\mathrm{FID}\,\|\,\mathrm{VID}\,\|\,\mathrm{TS}\,\|\,\mathrm{RN}) \in \mathbb{Z}_n^\times, \qquad
+y = x^{2^{T}} \bmod n,
+\end{equation}
+where $H_{\mathbb{G}}$ expands SHA-256 outputs to $2048 + 128$ bits before reducing modulo $n$. After computing $y$ via
+$T$ sequential squarings, the vehicle derives a 128-bit prime $\ell = H_{\mathrm{prime}}(x \,\|\, y)$ (iterated
+SHA-256 tested with 40-round Miller--Rabin) and produces the 256-byte Wesolowski proof
+\begin{equation}\label{eq:wesolowski}
+\pi = x^{\lfloor 2^T / \ell \rfloor} \bmod n, \qquad
+\text{verified at the fog node via } \pi^\ell \cdot x^{\,2^T \bmod \ell} \equiv y \pmod n.
+\end{equation}
+Long division of $2^T$ by $\ell$ streams during proof computation without materialising $2^T$, and verification takes
+only $O(\log \ell)$ group operations ($2.4$--$2.8$\,ms in our real-CPU measurements, Section~\ref{sec:res-hw}). Soundness
+and sequentiality rely on the adaptive root / low-order assumption in $(\mathbb{Z}/n\mathbb{Z})^\times$
+\citep{wesolowski2019}; proofs prevent precomputation or forgery, and each answer frame carries $(y,\pi)$
+(\SI{512}{B}, accounted for in overhead Section~\ref{sec:res-e5}).
+
+Because a device cannot parallelise repeated squarings of one puzzle, answering for $k$ identities concurrently
+slows evaluation once $k$ exceeds its cores. Each RSU broadcasts a puzzle every \SI{10}{s}; its base difficulty adapts
+to local density $D_n$, threat level $L_n$ and mean speed $S_n$,
+$T = 10\,\mathrm{round}\bigl(500 + 2500\cdot\mathrm{clip}(0.45D_n + 0.35L_n + 0.20(1-S_n),0,1)\bigr)$, dithered per
+identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a keyed hash.
+
+\paragraph{Solver and timing model}
+In the network simulations (which sample compute latency rather than executing full 2048-bit arithmetic per frame),
+the fog node measures the answer time $T_{a,i}$ from sending the puzzle to receiving the response:
+\begin{equation}\label{eq:solver}
+T_{a,i} = C_i + R_i, \qquad C_i = \kappa_i\, u_i\, \frac{t_{\mathrm{ref}}}{s_v}\, T_i, \qquad
+\kappa_i = \max\!\left(1, \frac{k_{\mathrm{conc},i}}{c_v}\right), \qquad u_i = e^{Z_i},\ Z_i\sim\mathcal{N}(0,\sigma_L^2).
+\end{equation}
+Here $t_{\mathrm{ref}}$ is the reference per-squaring time measured with real 2048-bit modular squarings
+(\SI{7.263}{\micro s}), $k_{\mathrm{conc},i}$ is the number of concurrent puzzles solved by the vehicle, $c_v$ its
+core count, and $u_i$ a load noise factor with $\sigma_L=0.08$ by default. An honest vehicle has $\kappa_i = 1$; a
+4-core class-H attacker running $k \le 4$ identities is uncontended ($\kappa_i = 1$) and invisible to timing alone, a
+hardware boundary verified in our multi-core benchmark and discussed in Section~\ref{sec:discussion}.
+
+\subsection{Why a fixed expected time fails}
+A conventional VDF score compares $T_{a,i}$ with one expected time for the whole fleet,
+$T_{e,i}^{\mathrm{FIX}} = t_{\mathrm{ref}}T_i + r_{\mathrm{ref}}$, made for the reference device. Fig.~\ref{fig:fixte}
+shows answers of honest vehicles in a Mix-2 fleet: class-H answers lie on the fixed line, but honest class-M and L
+devices take two to four times longer (median $3.73\times$ for class L) and overlap with a Sybil slowdown. A fixed
+expected time therefore either flags slow honest devices or must use a tolerance so wide that it misses Sybils.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figure3_fixed_te}
+\caption{Answer times of honest vehicles in a Mix-2 fleet (campaign B, seed 1) against puzzle difficulty. A single
+fixed expected time fits only the fastest class; slower honest devices exceed it.}\label{fig:fixte}
+\end{figure}
+
+\subsection{Per-vehicle calibration and unlinkable profile token}
+When a vehicle first meets an RSU, and again every \SI{300}{s}, it solves $m_{\mathrm{cal}}$ calibration puzzles
+(default 6: $\{1000, 1000, 2000, 2000, 4000, 4000\}$; for $m_{\mathrm{cal}}=2$: $\{1000, 4000\}$; for $m_{\mathrm{cal}}=4$:
+$\{1000, 4000, 2000, 2000\}$) one at a time under its long-term certificate before any pseudonym answers regular puzzles.
+Algorithm~\ref{tab:alg1} summarises calibration regression, outlier pruning, and fallback. The fog node fits
+\begin{equation}\label{eq:fit}
+a_v = \frac{\sum_j (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_j (T_j-\bar T)^2}, \qquad r_v = \bar T_a - a_v\bar T, \qquad
+\sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m-2}\sum_j \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},
+\end{equation}
+where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m-2=0$, so the fleet value $\sigma_{\mathrm{fleet}}$
+is substituted.
+
+\paragraph{Unlinkable profile token}
+To prevent the fog node from linking pseudonyms via unique $(a_v, r_v, \sigma_{\mathrm{rel},v})$ triples, the fog node
+does not store profiles per certificate against pseudonyms. Instead, it quantises the valid calibration into a coarse
+profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$:
+\begin{equation}\label{eq:token}
+\tilde{a}_v = \exp\!\left(\mathrm{round}\!\left(\frac{\ln a_v}{\ln 1.20}\right)\ln 1.20\right), \qquad
+r_v^{\mathrm{tok}} = r_{\mathrm{ref}}, \qquad
+\tilde{\sigma}_{\mathrm{rel},v} = \min\bigl\{b \in \{0.10, 0.25\} : \sigma_{\mathrm{rel},v} \le b\bigr\},
+\end{equation}
+(clamped to $0.25$ at the top) and blind-signs it. The vehicle attaches this token to its regular pseudonym VDF answers,
+and the fog node evaluates expected times using the latest valid token at or before puzzle broadcast time
+$t_{\mathrm{send}}$ (falling back to CLS if none exists yet). Because a token contains no vehicle-specific round trip
+and uses a 20\,\% logarithmic slope grid with two noise buckets, many vehicles share each token (Section~\ref{sec:res-token}).
+
+\begin{table}[tbp]
+\centering
+\caption{Algorithm 1: Per-vehicle VDF calibration, outlier rejection, and unlinkable token issuance at the fog node.}\label{tab:alg1}
+\footnotesize
+\begin{tabular}{p{0.94\linewidth}}
+\toprule
+\textbf{Input:} $m_{\mathrm{cal}}$ puzzle-answer pairs $\{(T_j, T_{a,j})\}$ under long-term cert; fleet constants $(r_{\mathrm{ref}}, \sigma_{\mathrm{fleet}})$; previous token $(\tilde{a}_{\mathrm{prev}}, \tilde{\sigma}_{\mathrm{prev}})$ if recalibrating. \\
+\midrule
+1.\ Compute initial OLS slope $a_v$ and intercept $r_v$ (Eq.~\ref{eq:fit}); residuals $e_j = |T_{a,j} - (a_v T_j + r_v)|$. \\
+2.\ Remove outliers with $e_j > \max(\SI{5}{ms},\, 3\,\mathrm{MAD}(e))$; if $\ge 4$ points remain (for $m_{\mathrm{cal}} \ge 6$), refit $(a_v, r_v)$. \\
+3.\ If $m_{\mathrm{cal}} = 2$, set $\sigma_{\mathrm{rel},v} \leftarrow \sigma_{\mathrm{fleet}}$; else compute $\sigma_{\mathrm{rel},v}$ from Eq.~\ref{eq:fit} over retained points. \\
+4.\ Clip $r_v \leftarrow \mathrm{clip}(r_v, 0, \SI{0.5}{s})$. Valid iff $a_v > 0$, $\sigma_{\mathrm{rel},v} < 0.25$, and std$(e) < 0.5\,\bar{T}_a$; retry once on failure, else fall back to CLS. \\
+5.\ On recalibration: if $|a_v - a_{\mathrm{prev}}| / a_{\mathrm{prev}} > 0.50$, flag profile drift and retain $(a_{\mathrm{prev}}, \sigma_{\mathrm{prev}})$; else smooth $a_v \leftarrow 0.7a_{\mathrm{prev}} + 0.3a_v$. \\
+6.\ Quantise $(a_v, \sigma_{\mathrm{rel},v})$ via Eq.~\eqref{eq:token} with $r_{\mathrm{ref}}$ and blind-sign the unlinkable profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Calibrated VDF score and directional evidence}
+For a regular puzzle, the expected time of the proposed method (CAL) and three comparison methods is
+\begin{equation}\label{eq:te}
+T_{e,i} =
+\begin{cases}
+t_{\mathrm{ref}}T_i + r_{\mathrm{ref}} & \text{FIX (fleet-wide reference)}\\
+(t_{\mathrm{ref}}/s_{\mathrm{cls}})\,T_i + r_{\mathrm{ref}} & \text{CLS (declared class)}\\
+\tilde{a}_vT_i + r_{\mathrm{ref}} & \text{CAL (proposed unlinkable token)}\\
+(t_{\mathrm{ref}}/s_v)\,T_i + r_{\mathrm{ref}} & \text{ORC (oracle true speed, not realisable)}
+\end{cases}
+\end{equation}
+The symmetric Layer-1 score and the signed timing ratio are
+\begin{equation}\label{eq:score}
+D_i = \frac{|T_{a,i}-T_{e,i}|}{T_{e,i}}, \qquad \delta_i = \max(\delta_0, z\,\sigma_{\mathrm{rel},i}), \qquad
+\mathrm{VDF}_i = \mathrm{clip}(D_i-\delta_i, 0, 1), \qquad q_i = \frac{T_{a,i}}{T_{e,i}},
+\end{equation}
+with $\delta_0 = 0.05$, $z = 2$, $\sigma_{\mathrm{rel},i} = \tilde{\sigma}_{\mathrm{rel},v}$ for CAL and
+$\sigma_{\mathrm{fleet}}$ for the other methods. Because $D_i$ treats fast and slow deviations symmetrically at Layer 1,
+directional evidence is separated downstream: the detector explicitly receives the signed ratio $q_i$ alongside
+$\mathrm{VDF}_i$ (distinguishing slow Sybil contention $q_i > 1$ from benign variance), while unusually fast responses
+($q_i < 1$) are handled by the dedicated two-sided rule below. Consecutive misses (two successive in-range puzzles)
+receive score $1.0$; isolated misses at radio range boundaries are treated as missing. The Layer-1 VDF score is the
+median of the identity's last three scored answers.
+
+\subsection{Two-sided check against constant-slowdown sandbagging}\label{sec:twosided}
+An attacker that slows calibration by $\eta > 1$ obtains $\tilde{a}_v \approx \eta (t_{\mathrm{ref}}/s_v)$. Whenever it
+later solves puzzles at lower concurrency than $\eta c_v$ (e.g.\ $\kappa_i = 1$), $q_i$ concentrates near $1/\eta \ll 1$,
+whereas an honest vehicle distributes around $q_i \approx 1$ with spread $\sigma_L$. We add an under-time blacklist rule
+alongside trust: an identity is blacklisted when its $n_{\min}$-th distinct valid answer satisfies $q_i < q_{\mathrm{low}}$.
+Using $n_{\min} = 2$ (tolerating a single transient fast outlier) and setting $q_{\mathrm{low}}$ strictly on honest
+validation identities under an added false-positive budget $\le 1\,\%$ ($q_{\mathrm{low}} = 0.67$ on campaign A) requires
+no sandbagging training data, though $q_{\mathrm{low}}$ must match the fleet's noise $\sigma_L$ (Section~\ref{sec:res-e6}).

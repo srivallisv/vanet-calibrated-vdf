@@ -1,0 +1,26 @@
+\begin{sidewaystable}
+\centering
+\caption{E1, paired Wilcoxon signed-rank tests CAL vs FIX over 10 seeds.}
+\label{tab:table4b_E1_wilcoxon}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllllll}
+\toprule
+Fleet & Metric & Median diff (CAL-FIX) & CAL higher & CAL lower & n & p & p (Holm, per fleet) \\
+\midrule
+Mix-0 & roc\_auc & -0.0436 & 0 & 10 & 10 & 0.002 & 0.0039 \\
+Mix-0 & tpr\_at\_fpr5 & -0.0742 & 1 & 9 & 10 & 0.0137 & 0.0137 \\
+Mix-0 & fpr\_L & nan & 0 & 0 & 0 & nan & nan \\
+Mix-0 & fairness\_gap & 0.0 & 0 & 0 & 10 & nan & nan \\
+Mix-1 & roc\_auc & 0.265 & 10 & 0 & 10 & 0.002 & 0.0078 \\
+Mix-1 & tpr\_at\_fpr5 & 0.5726 & 10 & 0 & 10 & 0.002 & 0.0078 \\
+Mix-1 & fpr\_L & -0.936 & 0 & 10 & 10 & 0.002 & 0.0078 \\
+Mix-1 & fairness\_gap & -0.936 & 0 & 10 & 10 & 0.002 & 0.0078 \\
+Mix-2 & roc\_auc & 0.3115 & 10 & 0 & 10 & 0.002 & 0.0078 \\
+Mix-2 & tpr\_at\_fpr5 & 0.6965 & 10 & 0 & 10 & 0.002 & 0.0078 \\
+Mix-2 & fpr\_L & -0.9303 & 0 & 10 & 10 & 0.002 & 0.0078 \\
+Mix-2 & fairness\_gap & -0.9303 & 0 & 10 & 10 & 0.002 & 0.0078 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{sidewaystable}

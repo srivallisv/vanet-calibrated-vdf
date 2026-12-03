@@ -1,0 +1,127 @@
+table,method,run_id,f1
+blackhole,Proposed (standalone),s08_n050_r20_m1_aMIX_pMIX,0.7280701754385964
+blackhole,Proposed (standalone),s08_n100_r20_m1_aMIX_pMIX,0.8024439918533605
+blackhole,Proposed (standalone),s08_n150_r20_m1_aMIX_pMIX,0.6552380952380952
+blackhole,Proposed (standalone),s08_n200_r20_m1_aMIX_pMIX,0.6598639455782312
+blackhole,Proposed (standalone),s08_n250_r20_m1_aMIX_pMIX,0.6734397677793904
+blackhole,Proposed (standalone),s08_n300_r20_m1_aMIX_pMIX,0.6923076923076924
+blackhole,Proposed (standalone),s09_n050_r20_m1_aMIX_pMIX,0.6896551724137931
+blackhole,Proposed (standalone),s09_n100_r20_m1_aMIX_pMIX,0.6966292134831462
+blackhole,Proposed (standalone),s09_n150_r20_m1_aMIX_pMIX,0.6411889596602973
+blackhole,Proposed (standalone),s09_n200_r20_m1_aMIX_pMIX,0.7330316742081447
+blackhole,Proposed (standalone),s09_n250_r20_m1_aMIX_pMIX,0.6374622356495468
+blackhole,Proposed (standalone),s09_n300_r20_m1_aMIX_pMIX,0.6699507389162562
+blackhole,Proposed (standalone),s10_n050_r20_m1_aMIX_pMIX,0.6936936936936936
+blackhole,Proposed (standalone),s10_n100_r20_m1_aMIX_pMIX,0.6817155756207675
+blackhole,Proposed (standalone),s10_n150_r20_m1_aMIX_pMIX,0.703476482617587
+blackhole,Proposed (standalone),s10_n200_r20_m1_aMIX_pMIX,0.6990595611285266
+blackhole,Proposed (standalone),s10_n250_r20_m1_aMIX_pMIX,0.6777645659928656
+blackhole,Proposed (standalone),s10_n300_r20_m1_aMIX_pMIX,0.7281437125748502
+blackhole,Proposed (pipeline),s08_n050_r20_m1_aMIX_pMIX,0.7232142857142858
+blackhole,Proposed (pipeline),s08_n100_r20_m1_aMIX_pMIX,0.8008213552361396
+blackhole,Proposed (pipeline),s08_n150_r20_m1_aMIX_pMIX,0.6576923076923078
+blackhole,Proposed (pipeline),s08_n200_r20_m1_aMIX_pMIX,0.6564102564102564
+blackhole,Proposed (pipeline),s08_n250_r20_m1_aMIX_pMIX,0.6725403817914831
+blackhole,Proposed (pipeline),s08_n300_r20_m1_aMIX_pMIX,0.6916426512968299
+blackhole,Proposed (pipeline),s09_n050_r20_m1_aMIX_pMIX,0.669603524229075
+blackhole,Proposed (pipeline),s09_n100_r20_m1_aMIX_pMIX,0.7077625570776256
+blackhole,Proposed (pipeline),s09_n150_r20_m1_aMIX_pMIX,0.6282051282051283
+blackhole,Proposed (pipeline),s09_n200_r20_m1_aMIX_pMIX,0.7308270676691729
+blackhole,Proposed (pipeline),s09_n250_r20_m1_aMIX_pMIX,0.625563909774436
+blackhole,Proposed (pipeline),s09_n300_r20_m1_aMIX_pMIX,0.670807453416149
+blackhole,Proposed (pipeline),s10_n050_r20_m1_aMIX_pMIX,0.6905829596412556
+blackhole,Proposed (pipeline),s10_n100_r20_m1_aMIX_pMIX,0.6651376146788991
+blackhole,Proposed (pipeline),s10_n150_r20_m1_aMIX_pMIX,0.6956521739130435
+blackhole,Proposed (pipeline),s10_n200_r20_m1_aMIX_pMIX,0.6868044515103339
+blackhole,Proposed (pipeline),s10_n250_r20_m1_aMIX_pMIX,0.6770708283313326
+blackhole,Proposed (pipeline),s10_n300_r20_m1_aMIX_pMIX,0.7226277372262774
+blackhole,GBDT (7x29 flattened),s08_n050_r20_m1_aMIX_pMIX,0.7479674796747968
+blackhole,GBDT (7x29 flattened),s08_n100_r20_m1_aMIX_pMIX,0.7967806841046278
+blackhole,GBDT (7x29 flattened),s08_n150_r20_m1_aMIX_pMIX,0.6482504604051565
+blackhole,GBDT (7x29 flattened),s08_n200_r20_m1_aMIX_pMIX,0.667763157894737
+blackhole,GBDT (7x29 flattened),s08_n250_r20_m1_aMIX_pMIX,0.6845827439886847
+blackhole,GBDT (7x29 flattened),s08_n300_r20_m1_aMIX_pMIX,0.6702412868632708
+blackhole,GBDT (7x29 flattened),s09_n050_r20_m1_aMIX_pMIX,0.7419354838709676
+blackhole,GBDT (7x29 flattened),s09_n100_r20_m1_aMIX_pMIX,0.7155172413793103
+blackhole,GBDT (7x29 flattened),s09_n150_r20_m1_aMIX_pMIX,0.6346555323590815
+blackhole,GBDT (7x29 flattened),s09_n200_r20_m1_aMIX_pMIX,0.7246376811594203
+blackhole,GBDT (7x29 flattened),s09_n250_r20_m1_aMIX_pMIX,0.6393210749646393
+blackhole,GBDT (7x29 flattened),s09_n300_r20_m1_aMIX_pMIX,0.6705744431418523
+blackhole,GBDT (7x29 flattened),s10_n050_r20_m1_aMIX_pMIX,0.6854838709677419
+blackhole,GBDT (7x29 flattened),s10_n100_r20_m1_aMIX_pMIX,0.6826086956521739
+blackhole,GBDT (7x29 flattened),s10_n150_r20_m1_aMIX_pMIX,0.7042801556420234
+blackhole,GBDT (7x29 flattened),s10_n200_r20_m1_aMIX_pMIX,0.7035330261136713
+blackhole,GBDT (7x29 flattened),s10_n250_r20_m1_aMIX_pMIX,0.6950354609929078
+blackhole,GBDT (7x29 flattened),s10_n300_r20_m1_aMIX_pMIX,0.7227488151658766
+blackhole,VeMisNet-style Bi-LSTM,s08_n050_r20_m1_aMIX_pMIX,0.5658536585365854
+blackhole,VeMisNet-style Bi-LSTM,s08_n100_r20_m1_aMIX_pMIX,0.639080459770115
+blackhole,VeMisNet-style Bi-LSTM,s08_n150_r20_m1_aMIX_pMIX,0.5454545454545455
+blackhole,VeMisNet-style Bi-LSTM,s08_n200_r20_m1_aMIX_pMIX,0.528735632183908
+blackhole,VeMisNet-style Bi-LSTM,s08_n250_r20_m1_aMIX_pMIX,0.5691823899371069
+blackhole,VeMisNet-style Bi-LSTM,s08_n300_r20_m1_aMIX_pMIX,0.5791245791245792
+blackhole,VeMisNet-style Bi-LSTM,s09_n050_r20_m1_aMIX_pMIX,0.5922330097087379
+blackhole,VeMisNet-style Bi-LSTM,s09_n100_r20_m1_aMIX_pMIX,0.6045340050377833
+blackhole,VeMisNet-style Bi-LSTM,s09_n150_r20_m1_aMIX_pMIX,0.4879227053140097
+blackhole,VeMisNet-style Bi-LSTM,s09_n200_r20_m1_aMIX_pMIX,0.6153846153846154
+blackhole,VeMisNet-style Bi-LSTM,s09_n250_r20_m1_aMIX_pMIX,0.5396825396825397
+blackhole,VeMisNet-style Bi-LSTM,s09_n300_r20_m1_aMIX_pMIX,0.5601131541725601
+blackhole,VeMisNet-style Bi-LSTM,s10_n050_r20_m1_aMIX_pMIX,0.5560975609756097
+blackhole,VeMisNet-style Bi-LSTM,s10_n100_r20_m1_aMIX_pMIX,0.5574572127139364
+blackhole,VeMisNet-style Bi-LSTM,s10_n150_r20_m1_aMIX_pMIX,0.5434782608695652
+blackhole,VeMisNet-style Bi-LSTM,s10_n200_r20_m1_aMIX_pMIX,0.5865724381625441
+blackhole,VeMisNet-style Bi-LSTM,s10_n250_r20_m1_aMIX_pMIX,0.5859697386519945
+blackhole,VeMisNet-style Bi-LSTM,s10_n300_r20_m1_aMIX_pMIX,0.5695006747638326
+blackhole,Classical ML on forwarding features (RF),s08_n050_r20_m1_aMIX_pMIX,0.6160337552742615
+blackhole,Classical ML on forwarding features (RF),s08_n100_r20_m1_aMIX_pMIX,0.6272401433691757
+blackhole,Classical ML on forwarding features (RF),s08_n150_r20_m1_aMIX_pMIX,0.5446808510638298
+blackhole,Classical ML on forwarding features (RF),s08_n200_r20_m1_aMIX_pMIX,0.4740740740740741
+blackhole,Classical ML on forwarding features (RF),s08_n250_r20_m1_aMIX_pMIX,0.5060483870967741
+blackhole,Classical ML on forwarding features (RF),s08_n300_r20_m1_aMIX_pMIX,0.4677268475210477
+blackhole,Classical ML on forwarding features (RF),s09_n050_r20_m1_aMIX_pMIX,0.6902654867256638
+blackhole,Classical ML on forwarding features (RF),s09_n100_r20_m1_aMIX_pMIX,0.5737373737373737
+blackhole,Classical ML on forwarding features (RF),s09_n150_r20_m1_aMIX_pMIX,0.5032679738562091
+blackhole,Classical ML on forwarding features (RF),s09_n200_r20_m1_aMIX_pMIX,0.509719222462203
+blackhole,Classical ML on forwarding features (RF),s09_n250_r20_m1_aMIX_pMIX,0.4557956777996071
+blackhole,Classical ML on forwarding features (RF),s09_n300_r20_m1_aMIX_pMIX,0.4632107023411371
+blackhole,Classical ML on forwarding features (RF),s10_n050_r20_m1_aMIX_pMIX,0.6382978723404255
+blackhole,Classical ML on forwarding features (RF),s10_n100_r20_m1_aMIX_pMIX,0.5949367088607596
+blackhole,Classical ML on forwarding features (RF),s10_n150_r20_m1_aMIX_pMIX,0.5501618122977346
+blackhole,Classical ML on forwarding features (RF),s10_n200_r20_m1_aMIX_pMIX,0.5498783454987834
+blackhole,Classical ML on forwarding features (RF),s10_n250_r20_m1_aMIX_pMIX,0.5288376220053239
+blackhole,Classical ML on forwarding features (RF),s10_n300_r20_m1_aMIX_pMIX,0.51209341117598
+blackhole,Classic watchdog (1 - FR),s08_n050_r20_m1_aMIX_pMIX,0.6499999999999999
+blackhole,Classic watchdog (1 - FR),s08_n100_r20_m1_aMIX_pMIX,0.6058394160583942
+blackhole,Classic watchdog (1 - FR),s08_n150_r20_m1_aMIX_pMIX,0.5035161744022505
+blackhole,Classic watchdog (1 - FR),s08_n200_r20_m1_aMIX_pMIX,0.4490291262135922
+blackhole,Classic watchdog (1 - FR),s08_n250_r20_m1_aMIX_pMIX,0.4763819095477386
+blackhole,Classic watchdog (1 - FR),s08_n300_r20_m1_aMIX_pMIX,0.44662095984329087
+blackhole,Classic watchdog (1 - FR),s09_n050_r20_m1_aMIX_pMIX,0.5892857142857142
+blackhole,Classic watchdog (1 - FR),s09_n100_r20_m1_aMIX_pMIX,0.5650406504065041
+blackhole,Classic watchdog (1 - FR),s09_n150_r20_m1_aMIX_pMIX,0.4608
+blackhole,Classic watchdog (1 - FR),s09_n200_r20_m1_aMIX_pMIX,0.4535637149028078
+blackhole,Classic watchdog (1 - FR),s09_n250_r20_m1_aMIX_pMIX,0.4127310061601642
+blackhole,Classic watchdog (1 - FR),s09_n300_r20_m1_aMIX_pMIX,0.44656820156385757
+blackhole,Classic watchdog (1 - FR),s10_n050_r20_m1_aMIX_pMIX,0.6044444444444443
+blackhole,Classic watchdog (1 - FR),s10_n100_r20_m1_aMIX_pMIX,0.5395537525354969
+blackhole,Classic watchdog (1 - FR),s10_n150_r20_m1_aMIX_pMIX,0.4992248062015503
+blackhole,Classic watchdog (1 - FR),s10_n200_r20_m1_aMIX_pMIX,0.5194805194805194
+blackhole,Classic watchdog (1 - FR),s10_n250_r20_m1_aMIX_pMIX,0.48495897903372825
+blackhole,Classic watchdog (1 - FR),s10_n300_r20_m1_aMIX_pMIX,0.49222797927461137
+blackhole,Step 9 BH_score (heuristic),s08_n050_r20_m1_aMIX_pMIX,0.6209386281588447
+blackhole,Step 9 BH_score (heuristic),s08_n100_r20_m1_aMIX_pMIX,0.5532544378698225
+blackhole,Step 9 BH_score (heuristic),s08_n150_r20_m1_aMIX_pMIX,0.47355769230769235
+blackhole,Step 9 BH_score (heuristic),s08_n200_r20_m1_aMIX_pMIX,0.44257112750263433
+blackhole,Step 9 BH_score (heuristic),s08_n250_r20_m1_aMIX_pMIX,0.45652173913043476
+blackhole,Step 9 BH_score (heuristic),s08_n300_r20_m1_aMIX_pMIX,0.452863436123348
+blackhole,Step 9 BH_score (heuristic),s09_n050_r20_m1_aMIX_pMIX,0.5878136200716847
+blackhole,Step 9 BH_score (heuristic),s09_n100_r20_m1_aMIX_pMIX,0.540453074433657
+blackhole,Step 9 BH_score (heuristic),s09_n150_r20_m1_aMIX_pMIX,0.408796895213454
+blackhole,Step 9 BH_score (heuristic),s09_n200_r20_m1_aMIX_pMIX,0.449480642115203
+blackhole,Step 9 BH_score (heuristic),s09_n250_r20_m1_aMIX_pMIX,0.40508628519527706
+blackhole,Step 9 BH_score (heuristic),s09_n300_r20_m1_aMIX_pMIX,0.4341801385681293
+blackhole,Step 9 BH_score (heuristic),s10_n050_r20_m1_aMIX_pMIX,0.5576208178438662
+blackhole,Step 9 BH_score (heuristic),s10_n100_r20_m1_aMIX_pMIX,0.50231124807396
+blackhole,Step 9 BH_score (heuristic),s10_n150_r20_m1_aMIX_pMIX,0.4634448574969021
+blackhole,Step 9 BH_score (heuristic),s10_n200_r20_m1_aMIX_pMIX,0.47686116700201203
+blackhole,Step 9 BH_score (heuristic),s10_n250_r20_m1_aMIX_pMIX,0.47744052502050865
+blackhole,Step 9 BH_score (heuristic),s10_n300_r20_m1_aMIX_pMIX,0.4815384615384615

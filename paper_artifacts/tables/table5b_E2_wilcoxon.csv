@@ -1,4 +1,4 @@
 Comparison,Median diff (per run),D4 higher,D4 lower,n runs,p,p (Holm)
-D4 vs D1 fixed BH score,0.2065,138,22,160,0.0,0.0
-D4 vs D2 Layer 1 only,0.07,119,41,160,0.0,0.0
-"D4 vs D3 CNN-LSTM, 23 inputs",0.0919,114,46,160,0.0,0.0
+D4 vs D1 fixed BH score,0.2084,136,24,160,0.0,0.0
+D4 vs D2 Layer 1 only,0.065,124,36,160,0.0,0.0
+"D4 vs D3 CNN-LSTM, 23 inputs",0.0892,117,43,160,0.0,0.0

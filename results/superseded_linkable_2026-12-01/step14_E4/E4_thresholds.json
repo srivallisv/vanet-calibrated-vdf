@@ -1,0 +1,65 @@
+{
+  "V0": {
+    "theta": 0.72,
+    "tau_S": 0.23653266331658293,
+    "tau_B": null,
+    "val_identities": 5174,
+    "label": "y_sybil"
+  },
+  "V1": {
+    "theta": 0.8,
+    "tau_S": 0.1577386934673367,
+    "tau_B": null,
+    "val_identities": 5174,
+    "label": "y_sybil"
+  },
+  "V2": {
+    "theta": 0.35000000000000003,
+    "tau_S": 0.33010050251256284,
+    "tau_B": 0.4088944723618091,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3": {
+    "theta": 0.24500000000000002,
+    "tau_S": 0.33010050251256284,
+    "tau_B": 0.3842713567839196,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3-noBR": {
+    "theta": 0.195,
+    "tau_S": 0.3793467336683417,
+    "tau_B": 0.4335175879396985,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3-noDD": {
+    "theta": 0.24500000000000002,
+    "tau_S": 0.3547236180904523,
+    "tau_B": 0.42366834170854273,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3-noW": {
+    "theta": 0.24500000000000002,
+    "tau_S": 0.33010050251256284,
+    "tau_B": 0.3842713567839196,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3-noGate": {
+    "theta": 0.845,
+    "tau_S": 0.18236180904522614,
+    "tau_B": 0.275929648241206,
+    "val_identities": 5174,
+    "label": "y_mal"
+  },
+  "V3-noPB": {
+    "theta": 0.715,
+    "tau_S": 0.33010050251256284,
+    "tau_B": 0.3842713567839196,
+    "val_identities": 5174,
+    "label": "y_mal"
+  }
+}

@@ -1,6 +1,6 @@
 # Leakage and Window Verification Report (Step 11)
 
-**Date:** 2026-11-27 12:29:04  
+**Date:** 2026-12-01 23:28:20  
 **Status:** ALL DONE WHEN CRITERIA VERIFIED (Zero Leakage)
 
 ---
@@ -11,10 +11,10 @@
   *Evidence:* The model input list has $F = 29$ columns exactly matching `get_full_29_inputs()`. There is exactly zero overlap with ground truth columns (`scenario`, `k_v`, `p_drop`, `device_class_true`, `true_speed_factor`), labels (`y_sybil`, `y_bh`, `y_mal`), or metadata columns (`run_id`, `seed`, `N`, `rho`, `mix_id`, `t`, `phys_id`, `identity_id`).
 
 - [x] **2. The history score and thresholds were computed from past pipeline flags only.**  
-  *Evidence:* Step 7 suspicion scores and circular history windows ($W = 7$, $B = 200$) were evaluated forward in time using causal filtering. Black-hole overhearing monitor (Step 9) strictly observed past packet forwarding opportunities.
+  *Evidence:* Step 7 suspicion scores and circular history windows (window length 7, $B = 200$) were evaluated forward in time using causal filtering. Black-hole overhearing monitor (Step 9) strictly observed past packet forwarding opportunities.
 
 - [x] **3. No window crosses a group, run or split boundary.**  
-  *Evidence:* Windows of length $W = 7$ with stride 1 were formed strictly per identity within a single run. Rows with `warmup_flag == 1` were excluded from window rows (Decision D10.2). Physical vehicles are partitioned by `(seed, phys_id)`, grouping all pseudonyms of an attacker into the exact same split. Overlap between splits:
+  *Evidence:* Windows of length 7 with stride 1 were formed strictly per identity within a single run. Rows with `warmup_flag == 1` were excluded from window rows (Decision D10.2). Physical vehicles are partitioned by `(seed, phys_id)`, grouping all pseudonyms of an attacker into the exact same split. Overlap between splits:
   - Overlap(Train, Val) = **0**
   - Overlap(Train, Test) = **0**
   - Overlap(Val, Test) = **0**
@@ -45,10 +45,10 @@
 
 | Split | Sybil Windows ($y_{sybil}=1$) | Black-Hole Windows ($y_{bh}=1$) | Any Malicious ($y_{mal}=1$) | Layer-1 Gated Windows (E34) |
 |---|---|---|---|---|
-| **Train** | 782,922 (36.12%) | 600,297 (27.69%) | 869,476 (40.11%) | 1,079,765 (49.81%) |
-| **Validation** | 137,001 (38.07%) | 105,260 (29.25%) | 149,064 (41.42%) | 182,725 (50.78%) |
-| **Test (Natural)** | 406,812 (35.75%) | 309,557 (27.20%) | 451,594 (39.68%) | 572,194 (50.28%) |
-| **Test (Balanced)** | 406,812 (50.00%) | 289,720 (35.61%) | 431,757 (53.07%) | 481,891 (59.23%) |
+| **Train** | 782,922 (36.12%) | 600,297 (27.69%) | 869,476 (40.11%) | 1,077,112 (49.69%) |
+| **Validation** | 137,001 (38.07%) | 105,260 (29.25%) | 149,064 (41.42%) | 182,477 (50.71%) |
+| **Test (Natural)** | 406,812 (35.75%) | 309,557 (27.20%) | 451,594 (39.68%) | 570,613 (50.14%) |
+| **Test (Balanced)** | 406,812 (50.00%) | 289,720 (35.61%) | 431,757 (53.07%) | 480,171 (59.02%) |
 
 ---
 

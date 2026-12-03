@@ -1,27 +1,17 @@
 {
   "beta": 1.5,
   "sybil": {
-    "tau_S": 0.3301,
-    "val_f_beta": 0.9158,
-    "val_precision": 0.9472,
-    "val_recall": 0.9025,
-    "val_f1": 0.9243
+    "tau_S": 0.335,
+    "val_f_beta": 0.9099,
+    "val_precision": 0.936,
+    "val_recall": 0.8987,
+    "val_f1": 0.917
   },
   "black_hole": {
-    "tau_B": 0.4237,
-    "val_f_beta": 0.7935,
-    "val_precision": 0.6836,
-    "val_recall": 0.8546,
-    "val_f1": 0.7596
-  },
-  "trust": {
-    "theta": 0.2450,
-    "decision": "D12.1",
-    "val_f_beta": 0.8132,
-    "val_precision": 0.9036,
-    "val_recall": 0.7785,
-    "val_f1": 0.8364,
-    "val_fpr": 0.0552,
-    "val_median_delay": 26.06
+    "tau_B": 0.4286,
+    "val_f_beta": 0.7915,
+    "val_precision": 0.6795,
+    "val_recall": 0.854,
+    "val_f1": 0.7568
   }
 }

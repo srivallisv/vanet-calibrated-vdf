@@ -129,6 +129,11 @@ vdf:
   dither_enabled: true
   dither_range: 0.50  # D7.7 adopted after sweep 0.20/0.35/0.50 (results/step07_f74c_recheck*.json)
   cal_net_noise: false
+  profile_token:            # D17.1 unlinkable profile token (fog node cannot link pseudonyms of one vehicle)
+    enabled: true
+    a_step: 0.20            # relative grid step of the slope a_v (logarithmic grid)
+    r_mode: ref             # round trip: fleet value r_ref, not the vehicle's own
+    sigma_buckets: [0.10, 0.25]
   weight_density: 0.45
   weight_threat: 0.35
   weight_speed: 0.2

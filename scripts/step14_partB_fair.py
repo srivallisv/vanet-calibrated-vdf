@@ -511,6 +511,8 @@ for tname, cfg in TABLES.items():
         log(f"[{tname}] {name}: win F1 {wm['win_f1']:.4f} PR-AUC {wm['win_pr_auc']:.4f} | id F1 {im['id_f1']:.4f} FPR {im['id_fpr']:.4f} theta {theta:.3f}")
     T = pd.DataFrame(rows)
     T.to_csv(RES / f"step14B_{tname}{suffix}.csv", index=False)
+    pd.DataFrame([dict(table=tname, method=m, run_id=r, f1=v) for m, pr in runf1.items() for r, v in pr.items()]).to_csv(
+        RES / f"step14B_{tname}_per_run{suffix}.csv", index=False)          # D17.3: per-run F1 for the seed-clustered bootstrap
     ref = "Proposed (standalone)"
     st_rows, ps = [], []
     if ref in runf1:
