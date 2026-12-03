@@ -53,12 +53,17 @@ FR_j = \frac{f_j+1}{n_j+2}, \qquad
 \mathrm{BH}_j = \bigl(1-e^{-n_j/n_0}\bigr)\,\hat p_j, \label{eq:bh}\\
 BR_j = \frac{L^{\max}_j}{n_j+\epsilon}, \qquad DD_j = \mathrm{clip}\!\left(\frac{|\bar d_j - \tilde d|}{\tilde d+\epsilon},0,1\right).\nonumber
 \end{gather}
-Here $FR_j$ is a $\mathrm{Beta}(1,1)$ Bayesian-smoothed empirical forwarding ratio. Because honest relays lose packets
-on weak links and 512-byte data frames suffer higher error rates than 1\,Hz beacons, we normalise by an expected ratio
-$FR_{\exp}(LQ_j)$ indexed by beacon-derived link quality $LQ_j$ (share of expected beacons received in the last
-\SI{10}{s}), fitted by isotonic regression on 262,841 forwarding hops of attack-free runs (floor $0.05$). We validate
-this link-quality normalisation independently on 789,272 held-out honest hops in Section~\ref{sec:res-lq}. The
-confidence factor $1 - e^{-n_j/n_0}$ with $n_0=5$ discounts identities with sparse observations; $L^{\max}_j$ is the
+Here $FR_j$ is a $\mathrm{Beta}(1,1)$ Bayesian-smoothed empirical forwarding ratio (evaluating to $0.5$ with $\mathrm{BH}_j = 0$
+when $n_j = 0$). Because honest relays lose packets on weak links and 512-byte data frames suffer higher error rates
+than 1\,Hz beacons, we normalise by an expected ratio $FR_{\exp}(LQ_j)$ indexed by beacon-derived link quality $LQ_j$
+(share of expected beacons received in the last \SI{10}{s}, clamped to the isotonic training bounds $[0,1]$ and
+floored at $\max(FR_{\exp}(LQ_j), 0.05)$), fitted by isotonic regression on 262,841 forwarding hops of attack-free
+runs. We validate this link-quality normalisation independently on 789,272 held-out honest hops and across LQ/density
+strata in Section~\ref{sec:res-lq}. The confidence factor $1 - e^{-n_j/n_0}$ with $n_0=5$ discounts identities with sparse
+observations ($n_j < 5$ receives under $63\,\%$ weight; missing or sparse beacons simply leave $LQ_j$ at its latest valid
+estimate or lower clip). Because passive overhearing within $\tau_{fw}=\SI{0.3}{s}$ cannot separate non-forwarding from
+hidden-terminal overhearing misses or selective low-rate drops, those effects raise raw shortfall, motivating Eq.~\eqref{eq:bh}'s
+LQ normalisation and downstream temporal filtering (while on-off selective schedules remain out of scope). Meanwhile, $L^{\max}_j$ is the
 longest run of consecutive unforwarded packets for $j$ in $W_f$ (normalised with $\epsilon=10^{-6}$ to form burst ratio
 $BR_j$); and $DD_j$ measures the relative deviation of $j$'s mean relay delay $\bar d_j$ from the serving RSU area
 median $\tilde d$. A moving threshold $T_{bh}$, computed like $T_{ss}$, marks black-hole alarms.
@@ -104,13 +109,16 @@ quantifies the resulting gain over per-pseudonym blacklisting alone.
 \subsection{Risk-aware next-hop selection (trace-driven evaluation)}
 We evaluate next-hop selection via trace-driven replay using a deep Q-network (DQN) \citep{mnih2015} that scores every candidate next hop $n$
 among fresh, non-blacklisted neighbours making forward progress towards the destination. Its 11-element state uses strictly decision-time observations:
-normalised claimed distances (to $n$ and from $n$ to destination), $n$'s 60\,s observed forwarding ratio, distance-based
+normalised claimed distances (to $n$ and from $n$ to destination), $n$'s causal 60\,s historical forwarding ratio $FR_n^{(60)} = (\mathrm{fwd}+1)/(\mathrm{tot}+1)$ (defaulting to $1.0$ if $\mathrm{tot}=0$; never future outcome), distance-based
 link-quality proxy, delay deviation, local density and speed, blacklist flag $BL_n$, $\mathrm{Trust}_n$, $FR_n$ and
 $\mathrm{BH}_n$. The per-hop reward is
 \begin{equation}\label{eq:reward}
-r = \bigl(0.40\,\mathrm{PDR}_n - 0.25\,DD_n - 0.15\bigr) - w_{\mathrm{risk}}\,\max\bigl(BL_n,\ 1-\mathrm{Trust}_n,\ \mathrm{BH}_n\bigr),
+r = \bigl(0.40\,FR_n^{(60)} - 0.25\,DD_n - 0.15\bigr) - w_{\mathrm{risk}}\,\max\bigl(BL_n,\ 1-\mathrm{Trust}_n,\ \mathrm{BH}_n\bigr),
 \end{equation}
-using bounded inputs ($\mathrm{PDR}_n \in [0,1]$, $DD_n \in [0,1]$) with design coefficients $(0.40, -0.25)$ balancing reliable throughput against relay delay jitter, a fixed $-0.15$ hop penalty discouraging meandering multi-hop paths, and risk penalty weighted by $w_{\mathrm{risk}}$, combined with a $+1$ terminal delivery bonus and $-1$ packet-drop/channel-loss penalty that anchor multi-hop return over per-hop costs. The network (two hidden layers of 64 units) is trained for 3,000 episodes
+using strictly pre-decision historical/current observations ($FR_n^{(60)} \in [0,1]$, $DD_n \in [0,1]$) with design
+coefficients $(0.40, -0.25)$ balancing historical forwarding reliability against relay delay jitter, a fixed $-0.15$ hop
+penalty discouraging meandering multi-hop paths, and risk penalty weighted by $w_{\mathrm{risk}}$ (retaining $BL_n$ for
+interface uniformity across routers and fallback states, though $BL_n=0$ for non-blacklisted candidates), combined with a $+1$ terminal delivery bonus and $-1$ packet-drop/channel-loss penalty measured at episode end that anchor multi-hop return over per-hop costs. The network (two hidden layers of 64 units) is trained for 3,000 episodes
 ($\gamma = 0.95$, $\epsilon$ decaying $0.1 \to 0.01$, replay buffer 20,000, batch 64, target update every 200 steps).
 The Sybil-only base router (R3) uses 9 inputs with Sybil-only trust and blacklist; R4 adds the black-hole inputs and
 $w_{\mathrm{risk}}$ tuned on validation runs (Section~\ref{sec:res-e7}).

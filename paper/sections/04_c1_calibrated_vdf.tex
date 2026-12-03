@@ -32,8 +32,7 @@ and sequentiality rely on the adaptive root / low-order assumption in $(\mathbb{
 Because a device cannot parallelise repeated squarings of one puzzle, answering for $k$ identities concurrently
 slows evaluation once $k$ exceeds its cores. Each RSU broadcasts a puzzle every \SI{10}{s}; its base difficulty adapts
 to local density $D_n$, threat level $L_n$ and mean speed $S_n$,
-$T = 10\,\mathrm{round}\bigl(500 + 2500\cdot\mathrm{clip}(0.45D_n + 0.35L_n + 0.20(1-S_n),0,1)\bigr)$, dithered per
-identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a keyed hash.
+$T = 10\,\mathrm{round}\bigl(500 + 2500\cdot\mathrm{clip}(0.45D_n + 0.35L_n + 0.20(1-S_n),0,1)\bigr)$ (base range $T \in [5000, 30000]$), dithered per identity as $T_i = \mathrm{round}(T(1+d_i))$ with $d_i \in [-0.5, 0.5]$ from a keyed hash (yielding $T_i \in [2500, 45000]$; at the maximum difficulty even slow class-L honest hardware solves in $\approx \SI{1.3}{s}$, well within the \SI{5}{s} puzzle timeout).
 
 \paragraph{Solver and timing model}
 In the network simulations (which sample compute latency rather than executing full 2048-bit arithmetic per frame),
@@ -80,21 +79,37 @@ a_v = \frac{\sum_{j=1}^{m_{\mathrm{cal}}} (T_j-\bar T)(T_{a,j}-\bar T_a)}{\sum_{
 \sigma_{\mathrm{rel},v} = \sqrt{\frac{1}{m_{\mathrm{cal}}-2}\sum_{j=1}^{m_{\mathrm{cal}}} \left(\frac{T_{a,j}-\hat T_{a,j}}{\hat T_{a,j}}\right)^2},
 \end{equation}
 where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m_{\mathrm{cal}}-2=0$, so the fleet value $\sigma_{\mathrm{fleet}}$
-is substituted. For $m_{\mathrm{cal}} \in \{2,4\}$, small sample size increases slope and spread variance; the wide $\{1000,4000\}$ lever reduces OLS variance, MAD pruning guards against network spikes, and substituting $\sigma_{\mathrm{fleet}}$ prevents zero-degree-of-freedom collapse.
+is substituted. Fitting $r_v$ alongside $a_v$ prevents fixed per-vehicle round-trip latency from biasing the solving slope
+upward, while clipping $r_v \in [0, \SI{0.5}{s}]$ filters corrupted sessions. Substituting the fleet constant $r_{\mathrm{ref}}$
+in the token avoids leaking per-vehicle RTT differences; across all 30 campaign-B runs, $|r_v - r_{\mathrm{ref}}|$ has
+median \SI{1.49}{ms} (90th percentile \SI{5.17}{ms}), under 5\,\% of a single puzzle evaluation and absorbed by the
+tolerance margin $\delta_i \ge 0.05$. For $m_{\mathrm{cal}} \in \{2,4\}$, small sample size increases slope and spread
+variance; the wide $\{1000,4000\}$ lever reduces OLS variance, MAD pruning guards against network spikes, and
+substituting $\sigma_{\mathrm{fleet}}$ prevents zero-degree-of-freedom collapse.
 
-\paragraph{Coarse-grained profile token and blind-signature issuance}
-To reduce pseudonym linkability across calibration and data phases, the fog node does not index stored speed profiles
-against pseudonyms. Instead, it quantises the valid calibration into a coarse profile tuple $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$:
+\paragraph{Coarse-grained profile token and per-role visibility}
+To reduce profile-based pseudonym linkability across calibration and data phases, the fog node does not index stored
+speed profiles against pseudonyms. Instead, it quantises valid calibration parameters into a shared coarse bucket tuple
+$(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$:
 \begin{equation}\label{eq:token}
 \tilde{a}_v = \exp\!\left(\mathrm{round}\!\left(\frac{\ln a_v}{\ln 1.20}\right)\ln 1.20\right), \qquad
 r_v^{\mathrm{tok}} = r_{\mathrm{ref}}, \qquad
 \tilde{\sigma}_{\mathrm{rel},v} = \min\bigl\{b \in \{0.10, 0.25\} : \sigma_{\mathrm{rel},v} \le b\bigr\},
 \end{equation}
-(clamped to $0.25$ at the top). Issuance uses a Chaum RSA blind signature keyed per coarse token bin and calibration
-epoch ($t_{\mathrm{exp}}$ set to a \SI{300}{s} window): the vehicle blinds a fresh random serial number $\rho_{\mathrm{tok}}$
-using RSA blind factors matching the verified token bucket, the fog node signs at most once per long-term certificate per
-\SI{300}{s} epoch (preventing arbitrary multi-token minting or uncalibrated faster-class claims), and the vehicle unblinds
-the signed token and attaches it to regular VDF answers. The fog node verifies the RSA signature and token expiry $t_{\mathrm{send}} \le t_{\mathrm{exp}}$, logs $(\rho_{\mathrm{tok}}, t_{\mathrm{epoch}})$ to block duplicate-nonce token replay across distinct active Sybils, and evaluates $T_{e,i}$ using the latest valid token at $t_{\mathrm{send}}$ (falling back to CLS if none exists yet). Because each token carries $r_{\mathrm{ref}}$ on a 20\,\% logarithmic slope grid with two noise buckets, dozens of vehicles share one signature bin (Section~\ref{sec:res-token}). We emphasise that this mechanism prevents direct cryptographic linkage between calibration certificates and pseudonyms via unique timing profiles; timing-pattern, trajectory, and spatiotemporal continuity correlation outside the coarse profile token remain out of scope.
+(clamped to $0.25$ at the top; $r_v^{\mathrm{tok}}=r_{\mathrm{ref}}$ holds uniformly in Eq.~\ref{eq:te}). The verified
+on-air token carries \emph{strictly} those shared bucket fields and expiry $t_{\mathrm{exp}}$ (300\,s calibration epoch)
+with \textbf{no unique per-vehicle or per-pseudonym serial number}, so every vehicle in that bucket presents identical
+token attributes: (1) during calibration, the fog node sees $(\mathrm{cert}_v, a_v, \sigma_{\mathrm{rel},v})$ only to
+verify timing validity, rate-limit issuance to once per certificate per 300\,s epoch (blocking repeated faster-class
+probing), and blindly sign / certify membership in bucket $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v},
+t_{\mathrm{exp}})$ \citep{chaum1983blind}; (2) during regular VDF operation, the vehicle attaches the bucket token to
+its active pseudonym without revealing $\mathrm{cert}_v$, so the fog node observes only $(\mathrm{pseudonym},
+\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$ shared across dozens of vehicles
+(Section~\ref{sec:res-token}), while the CA retains the certificate-to-pseudonym mapping solely for blacklisting
+revocation. In simulation we evaluate the statistical anonymity of the shared tuple directly; production deployment
+replaces the placeholder with a formal bucket-keyed anonymous credential (e.g.\ BSS+/Camenisch--Lysyanskaya or blind
+bucket signature) to bind tokens against cross-device transfer, and colluding vehicles or trajectory/timing
+correlation remain out of scope.
 
 \begin{table}[tbp]
 \centering

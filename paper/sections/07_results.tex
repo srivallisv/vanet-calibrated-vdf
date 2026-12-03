@@ -118,7 +118,10 @@ PDR points against R3 ($p=0.050$); Section~\ref{sec:res-e7} separates risk-weigh
 Table~\ref{tab:table7_E4} and Fig.~\ref{fig:e4} isolate C1 and C2 across ten unseen test seeds (8--10, 16--22). Base
 system V0 reaches F1 0.573; adding C1 (V1) lifts F1 to 0.795, adding C2 alone (V2) to 0.740, and both together (V3) to
 0.818, beating V0, V1 and V2 in all ten seeds (Holm $p=0.016$). C1 slashes honest class-L FPR from 20.2\,\% (V0) to
-0.3\,\% (V1) and 7.1\,\% (V3), while C2 raises black-hole TPR from 0.638 (V1) to 0.772 (V3). Removing the black-hole
+0.3\,\% (V1) and 7.1\,\% (V3). Note that V0 and V1 lack a dedicated black-hole output (\texttt{Window PR-AUC BH} is
+dashed); their non-zero \texttt{Black-hole TPR} (0.430 and 0.638) counts $y_{\mathrm{bh}}=1$ attackers (Sybil-assisted
+S3) caught incidentally by Sybil trust, whereas adding C2 (V2/V3) enables standalone S2 detection and raises overall
+black-hole TPR to 0.772--0.773. Removing the black-hole
 gate costs 2.2 F1 points in all ten seeds (Holm $p=0.016$), whereas dropping burst ratio, delay deviation, confidence
 weight or $P_B$ in trust shifts F1 by at most 0.002 ($p=1.000$): these signals are redundant given the remaining C2
 inputs and we report them as such. Crucially, retraining the detector without the three coordinate features
@@ -127,11 +130,13 @@ test seeds (FPR 7.7\,\%, Sybil PR-AUC 0.925, BH PR-AUC 0.820) vs 0.818 for V3 (d
 confirming that detection does not rely on memorising SUMO map coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
 and the $\pm 1$ terminal reward is vital (0.108 without vs 0.267 with it).
 
-Table~\ref{tab:table14_revocation} closes the pseudonym-rotation loophole on the same ten test seeds: reporting any
-blacklisted pseudonym to the CA so it revokes all pseudonyms of that certificate within delay $D_{\mathrm{rev}}=1$\,s
-lifts malicious F1 from 0.818 to 0.867 (TPR $0.762 \to 0.841$) and cuts attacker beacons still accepted post-detection
-from 11.1\,\% to 0.7\,\%, while honest FPR remains unchanged at 7.0\,\% (conditional privacy holds because honest
-identities remain unlinked unless blacklisted).
+Table~\ref{tab:table14_revocation} closes the pseudonym-rotation loophole on the same ten test seeds. All detection metrics
+in Table~\ref{tab:table14_revocation} use individual pseudonyms as the evaluation unit (since the fog node operates per
+pseudonym). Because each honest vehicle maintains a single active pseudonym per interval, CA revocation leaves honest
+exclusions completely unchanged across every $D_{\mathrm{rev}}$ ($36.9 / 529.8 = 6.96\,\%$ per 9-minute run, i.e.\
+$\approx 70$ false exclusions per 1,000 honest vehicles), while reporting a blacklisted pseudonym so the CA revokes all
+pseudonyms of that physical attacker within delay $D_{\mathrm{rev}}=1$\,s lifts malicious pseudonym F1 from 0.818 to
+0.867 (TPR $0.762 \to 0.841$) and cuts attacker beacons still accepted post-detection from 11.1\,\% to 0.7\,\%.
 
 \input{tables/table7_E4}
 \input{tables/table14_revocation}
@@ -144,12 +149,15 @@ identities remain unlinked unless blacklisted).
 \end{figure}
 
 \subsection{E5: communication/fog overhead and real-CPU VDF benchmark}\label{sec:res-e5}\label{sec:res-hw}
-Counting the 512-byte $(y,\pi)$ answer payload, 56\,B of WSMP/LLC/MAC/FCS headers, and 22\,bits of OFDM service/tail
-framing at 6\,Mbps (excluding DIFS/SIFS inter-frame gaps, contention backoff, and PHY preambles), one 6-puzzle calibration
-costs 12 messages, 4,128 bytes and \SI{0.274}{s}.
-Over \SI{600}{s} at $N=300$, a vehicle calibrates 1.28 times on average (15.32 messages, 5,269\,B, \SI{0.39}{s}), which
-represents 3.25\,\% of all MAC frames and 2.63\,\% of one channel's payload transmission time (Table~\ref{tab:table9_E5_calibration},
-Fig.~\ref{fig:e5}); regular VDF answers consume a further 5.43\,\% upper bound without spatial reuse. At the fog node
+Each 6-puzzle calibration transfers 12 messages and 4,128 application bytes (6$\times$80\,B challenges plus
+6$\times$(96+512)\,B answers with $(y,\pi)$ proofs). Including \SI{56}{B} of WSMP/LLC/MAC/FCS headers, \SI{40}{\micro s}
+802.11p PLCP preambles, and 22 service/tail bits at \SI{6}{Mbps} (excluding DIFS/SIFS inter-frame spaces and contention
+backoff), radio transmission airtime is $6\times 416 + 6\times 1824 = \SI{13.44}{ms}$ per session, while sequential
+puzzle solving and round trips give a wall-clock session duration of \SI{0.274}{s} (\SI{0.39}{s} per vehicle over
+\SI{600}{s} at $N=300$ with 1.28 sessions per vehicle). Across the $\sim$920 cumulative vehicles entering and exiting at
+$N=300$ ($\approx$1,175 sessions), total radio airtime sums to \SI{15.8}{s} over \SI{600}{s}, or 2.63\,\% of one
+channel's time (3.25\,\% of MAC frames; Table~\ref{tab:table9_E5_calibration}, Fig.~\ref{fig:e5}); regular VDF answers
+consume a further 5.43\,\% upper bound without spatial reuse. At the fog node
 ($N=300$), the profile table uses 130\,KiB (921 entries) and forwarding counters use 312\,KiB. The CNN-LSTM takes
 \SI{2.16}{ms} per window on CPU and processes the busiest second (476 identities) in \SI{9.4}{ms} (106$\times$ real time).
 

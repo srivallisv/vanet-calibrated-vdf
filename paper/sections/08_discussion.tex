@@ -38,9 +38,12 @@ All network results come from simulation on one $4\times4$ urban grid with three
 two benchmarked x86 processors is represented by speed-factor simulation; cross-fleet deployment of the Mix-1-trained
 pipeline onto homogeneous all-class-H Mix-0 exhibits an elevated 19.1\,\% honest FPR because Mix-0 sits outside the
 training speed distribution; routing is assessed via trace-driven next-hop evaluation rather than a full packet-level
-OMNeT++ routing protocol; and the CA/RSUs are trusted. Cryptographically, coarse token sharing prevents direct
-profile-based linkage at the fog node rather than offering a formal indistinguishability proof against timing-trace,
-trajectory, or spatiotemporal continuity linkage. Attack
+OMNeT++ routing protocol; and the CA/RSUs are trusted. Operationally, tuning $\theta=0.255$ for $F_{1.5}$ recall
+leaves a 7.0\,\% system-level honest FPR ($\approx 70$ false exclusions per 1,000 honest vehicles per 9-minute window),
+so safety-critical deployments would pair trust blacklisting with higher precision thresholds, temporary soft penalties,
+or safety-beacon exemption. Cryptographically, coarse bucket sharing prevents direct profile-based linkage at the fog
+node rather than offering a formal security proof against timing-trace, trajectory, spatiotemporal continuity linkage, or
+colluding vehicles sharing credentials across devices. Attack
 variants not evaluated here --- on-off or bursty black-hole schedules, selective safety-message dropping, colluding
-black holes, a second road topology (such as highway mobility), wider/adaptive sandbagging strategies, and physical OBU
-testbed deployment --- remain important directions for future work.
+black holes, a second road topology (such as highway mobility), wider/adaptive sandbagging strategies, formal anonymous
+credential protocols, and physical OBU testbed deployment --- remain important directions for future work.

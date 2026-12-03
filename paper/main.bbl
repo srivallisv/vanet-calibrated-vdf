@@ -1,4 +1,4 @@
-\begin{thebibliography}{22}
+\begin{thebibliography}{23}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -54,6 +54,13 @@
   \bibinfo{booktitle}{Advances in Cryptology -- CRYPTO 2018}, pp.
   \bibinfo{pages}{757--788}.
 \newblock \DOIprefix\doi{10.1007/978-3-319-96884-1_25}.
+%Type = Inproceedings
+\bibitem[{Chaum(1983)}]{chaum1983blind}
+\bibinfo{author}{Chaum, D.}, \bibinfo{year}{1983}.
+\newblock \bibinfo{title}{Blind signatures for untraceable payments}, in:
+  \bibinfo{booktitle}{Advances in Cryptology}, \bibinfo{publisher}{Springer},
+  pp. \bibinfo{pages}{199--203}.
+\newblock \DOIprefix\doi{10.1007/978-1-4757-0602-4_18}.
 %Type = Article
 \bibitem[{Chen et~al.(2025)Chen, Lai and Zeng}]{chen2025gat}
 \bibinfo{author}{Chen, Y.}, \bibinfo{author}{Lai, Y.}, \bibinfo{author}{Zeng,

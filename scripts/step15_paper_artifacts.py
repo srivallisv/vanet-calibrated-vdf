@@ -180,7 +180,7 @@ def table_parameters():
             ("Device classes (speed s, cores c)", "; ".join(f"{k}: s={x['s']}, c={x['c']}" for k, x in dv["classes"].items())),
             ("Fleet mixes (H/M/L %)", "; ".join(f"{k}: {x['H']}/{x['M']}/{x['L']}" for k, x in dv["mixes"].items())),
             ("Device noise sigma_L", f"{dv['sigma_L']} (E: " + ", ".join(str(x) for x in dv["sigma_L_values"]) + ")"),
-            ("VDF difficulty T", f"{v['T_min']} to {v['T_max']}, broadcast every {v['broadcast_period']:.0f} s, timeout {v['timeout']:.0f} s"),
+            ("VDF difficulty T", f"base {v['T_min']} to {v['T_max']} (dithered {int(0.5*v['T_min'])} to {int(1.5*v['T_max'])}), broadcast every {v['broadcast_period']:.0f} s, timeout {v['timeout']:.0f} s"),
             ("Calibration", f"m_cal = {ca['m_cal']} puzzles (F: " + ", ".join(str(x) for x in ca["m_cal_values"]) + f"), recalibration every {ca['recalibration_period']:.0f} s"),
             ("Fleet constants (clean run)", f"t_ref = {cc['t_ref']:.4g} s, r_ref = {cc['r_ref']:.4g} s, sigma_fleet = {cc['sigma_fleet']:.4f}"),
             ("Layer 1", f"window W = {l1['window_W']}, lambda_hist = {l1['lambda_hist']}, softmax tau = {l1['weight_tau']}"),
@@ -433,7 +433,8 @@ def e4():
     T["dF1 vs V3 (median), Holm p"] = [("-" if v == "V3" else f"{pv[v][0]:+.3f}, p={hmap[v]:.3f}") for v in VLAB]
     save_table(T, "table7_E4", "E4, ablation (N 150, mixed attackers, rho 0.20, 10 test seeds 8-10 and 16-22). Mean [95% CI over seeds]; "
                "window PR-AUC with a bootstrap interval over vehicles; routing with R3 (V0, V1) or R4 (V2, V3), 500 journeys per seed; "
-               "paired Wilcoxon vs V3 with Holm over the 8 comparisons. A dash marks a metric that does not apply (V0 and V1 have no black-hole output).", 7)
+               "paired Wilcoxon vs V3 with Holm over the 8 comparisons. Window PR-AUC BH is dashed (-) for V0/V1 because they have no P_B head "
+               "(their Black-hole TPR reflects S3 Sybil+BH identities caught via P_S).", 7)
     rt = Rt.copy(); rows = []
     for (v, r), g in rt.groupby(["variant", "router_used"], sort=False):
         row = dict(System=VLAB.get(v, v), Router=r)
@@ -467,11 +468,11 @@ def e5():
     rows = []
     for n, g in R.groupby("N"):
         row = dict(N=n)
-        for k, lab, sc in (("msgs_per_vehicle", "Messages / vehicle", 1), ("bytes_per_vehicle", "Bytes / vehicle", 1), ("time_per_vehicle_s", "Calibration time / vehicle (s)", 1),
-                           ("frame_share", "Calibration share of frames (%)", 100), ("channel_time_share", "Channel time (%)", 100)):
+        for k, lab, sc in (("msgs_per_vehicle", "Messages / vehicle", 1), ("bytes_per_vehicle", "Bytes / vehicle", 1), ("time_per_vehicle_s", "Session wall time / vehicle (s)", 1),
+                           ("frame_share", "Calibration share of frames (%)", 100), ("channel_time_share", "Network channel airtime (%)", 100)):
             mu, s, l, h, n_ = ci(g[k] * sc); row[lab] = f"{mu:.2f} [{l:.2f}, {h:.2f}]"
         rows.append(row)
-    save_table(pd.DataFrame(rows), "table9_E5_calibration", "E5, calibration overhead per vehicle over 600 s (m_cal 6) and channel share, mean [95% CI over 10 seeds].", 9)
+    save_table(pd.DataFrame(rows), "table9_E5_calibration", "E5, calibration overhead per cumulative vehicle over 600 s (m_cal 6) and network-wide channel airtime share, mean [95% CI over 10 seeds].", 9)
     mem = pd.DataFrame([("Profile table (N 300)", f"{M.profile_table_kib.mean():.0f} KiB ({M.profile_entries.mean():.0f} entries)"),
                         ("Forwarding counters, W_f 30 s (N 300)", f"{M.fw_counters_kib.mean():.0f} KiB (peak {M.fw_records_peak_30s.mean():.0f} records)"),
                         ("CNN-LSTM latency, one window", f"{inf['latency_single_window_ms_median']:.2f} ms (p95 {inf['latency_single_window_ms_p95']:.2f} ms)"),
@@ -744,7 +745,7 @@ def step17():
         la = pd.read_csv(S18 / "lq_strat_CamA_test_by_lq.csv")
         na = pd.read_csv(S18 / "lq_strat_CamA_test_by_N.csv")
         t17 = []
-        for r in la[la["windows"] >= 10].itertuples():
+        for r in la.itertuples():
             t17.append({"Stratum": f"LQ in {r.lq_bin}", "Honest windows": f"{int(r.windows):,}", "Mean LQ": f"{r.mean_lq:.3f}",
                         "Raw watchdog (1-FR > 0.5)": f"{r.raw_wd_gt05:.3f}", "phat > 0.5": f"{r.phat_gt05:.3f}", "BH_j > 0.5": f"{r.bh_score_gt05:.3f}"})
         for r in na.itertuples():
