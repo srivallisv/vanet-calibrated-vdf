@@ -4,6 +4,7 @@ Table 1 (comparison with related work) is written with the paper text.
 
 | Kind | No. | File | Caption |
 |---|---|---|---|
+| Figure | supp. | figure0_architecture | End-to-end system architecture and workflow: vehicles interact over 802.11p; the CA manages certificates and revocation only; the RSU/fog engine executes C1 VDF calibration with coarse profile tokens, C2 link-quality-normalised forwarding monitoring, and dual-head detection. |
 | Figure | 1 | figure1_pipeline | The pipeline at the fog node: the calibrated VDF score (C1) enters Layer 1, the forwarding monitor (C2) adds black-hole evidence; the gate passes identities to the CNN-LSTM, whose outputs drive the trust blacklist and the router. |
 | Figure | 2 | figure2_threat_model | Threat model: (a) Sybil identities, (b) black and gray holes, (c) Sybil-assisted black holes. |
 | Table | 2 | table2_parameters | Simulation and system parameters. |

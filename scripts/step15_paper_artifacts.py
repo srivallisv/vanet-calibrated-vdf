@@ -118,14 +118,19 @@ def save_table(df, name, caption, number=None, code_cols=()):
     wide = len(df.columns) >= 8                      # wide tables go on a landscape page instead of being shrunk
     env = "sidewaystable" if wide else "table"
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
-        pos = "" if wide else ("[!tbp]" if len(df) >= 25 else "[tbp]")
+        tall = len(df) >= 25
+        pos = "" if wide else ("[!htbp]" if tall else "[tbp]")
         f.write(f"\\begin{{{env}}}{pos}\n\\centering\n\\caption{{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
-        nlong = sum(longest[c] > 45 for c in df.columns)
-        long_total = 0.36 if len(df.columns) >= 5 else 0.50
-        spec = "".join(f"p{{{long_total / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
-        tabsep = "\\setlength{\\tabcolsep}{4pt}\n" if len(df) >= 25 else ""
-        f.write("\\footnotesize\n" + tabsep + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
+        if tall:
+            spec = "l" * len(df.columns)
+            style = "\\scriptsize\n\\setlength{\\tabcolsep}{4pt}\n\\renewcommand{\\arraystretch}{0.88}\n"
+        else:
+            nlong = sum(longest[c] > 45 for c in df.columns)
+            long_total = 0.36 if len(df.columns) >= 5 else 0.50
+            spec = "".join(f"p{{{long_total / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
+            style = "\\footnotesize\n"
+        f.write(style + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
             f.write(" & ".join(f"\\texttt{{{tex(v, False)}}}" if c in code_cols else tex(v) for c, v in zip(df.columns, row)) + " \\\\\n")
         f.write(f"\\bottomrule\n\\end{{tabular}}\n\\end{{adjustbox}}\n\\end{{{env}}}\n")
@@ -566,6 +571,47 @@ def arrow(ax, x1, y1, x2, y2, col="#444444", ls="-"):
 
 
 def schematics():
+    # Figure 0: end-to-end system architecture (placed in Section 1)
+    fig, ax = plt.subplots(figsize=(10.5, 4.35)); ax.set_xlim(-0.05, 10.55); ax.set_ylim(-0.2, 4.30); ax.axis("off")
+    L, M, R_, CA_C, ATT_C = "#dbe9fa", "#fde3d4", "#d5f3ec", "#ede7f6", "#fbe4e4"
+    # Zone backgrounds
+    ax.add_patch(FancyBboxPatch((0.05, -0.08), 2.30, 4.18, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#fafafa", ec="#aaaaaa", lw=1, ls="--"))
+    ax.text(1.20, 3.84, "Vehicular Network\n(SUMO / Veins / 802.11p)", ha="center", va="center", fontsize=8.2, weight="bold", color="#444444")
+    ax.add_patch(FancyBboxPatch((3.00, 2.82), 4.40, 1.28, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#f8f6fc", ec="#8e7cc3", lw=1, ls="--"))
+    ax.text(5.20, 3.92, "Trusted Certificate Authority (CA)", ha="center", va="center", fontsize=8.2, weight="bold", color="#5b4b8a")
+    ax.add_patch(FancyBboxPatch((2.75, -0.08), 4.85, 2.68, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#fafcff", ec="#5c8ab8", lw=1, ls="--"))
+    ax.text(5.18, 2.42, "RSU + Fog Security Engine (no Cert-to-Pseudonym map)", ha="center", va="center", fontsize=8.0, weight="bold", color="#2f5c8f")
+    ax.add_patch(FancyBboxPatch((7.95, -0.08), 2.50, 4.18, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#f7fbf9", ec="#4f9d8c", lw=1, ls="--"))
+    ax.text(9.20, 3.90, "Enforcement & Routing", ha="center", va="center", fontsize=8.2, weight="bold", color="#2b6b5e")
+
+    # Zone boxes
+    box(ax, 0.18, 2.05, 2.04, 1.35, "Honest OBUs\n(Classes H, M, L)\n1 Hz beacons, VDF proofs,\npacket relaying", "#eef4fc", fs=7.8)
+    box(ax, 0.18, 0.22, 2.04, 1.42, "Insider Attackers\nS1: Sybil  |  S2: BH/GH\nS3: Sybil-BH\nCalibration sandbagging", ATT_C, fs=7.8)
+    box(ax, 3.16, 2.90, 4.08, 0.84, "Long-term Certs & Short-lived Pseudonyms\nHolds Cert $\\leftrightarrow$ Pseudonym mapping\nsolely for revocation ($D_{\\mathrm{rev}}$)", CA_C, fs=7.6)
+    box(ax, 2.90, 1.18, 2.12, 1.04, "C1: VDF Calibration\nOLS fit $\\to$ blind-signed\ncoarse token $(\\tilde a_v, r_{\\mathrm{ref}}, \\tilde\\sigma)$\n+ two-sided $q_i < q_{\\mathrm{low}}$", L, fs=7.6)
+    box(ax, 2.90, 0.06, 2.12, 0.98, "C2: Forwarding Monitor\nOverheard relays $\\to$\n$FR_{\\exp}(LQ)$ normalisation\n$\\to \\mathrm{BH}_j$ + Layer-1 gate", M, fs=7.6)
+    box(ax, 5.32, 0.48, 2.12, 1.38, "Joint Detector & Trust\n$7\\times 29$ window $\\to$\nCNN-LSTM (or GBDT)\n$\\to P_S, P_B \\to \\mathrm{Trust}_i$", R_, fs=7.6)
+    box(ax, 8.10, 2.25, 2.20, 1.14, "Blacklist & Revocation\n$\\mathrm{Trust}_i < 0.255$ or $q_i < q_{\\mathrm{low}}$\nCA revokes all pseudonyms\nof physical attacker", "#f4ecd6", fs=7.6)
+    box(ax, 8.10, 0.42, 2.20, 1.24, "Risk-Aware DQN Router\nTrace-driven next-hop\nselection using $\\mathrm{Trust}_n$,\n$FR_n^{(60)}$, $\\mathrm{BH}_n$, $DD_n$", R_, fs=7.6)
+
+    # Arrows
+    arrow(ax, 3.16, 3.30, 2.22, 2.95, col="#5b4b8a", ls="--")
+    ax.text(2.68, 3.32, "certs &\npseudonyms", ha="center", va="bottom", fontsize=6.6, color="#5b4b8a",
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+    arrow(ax, 2.22, 2.38, 2.90, 1.88)
+    arrow(ax, 2.22, 1.15, 2.90, 1.52)
+    arrow(ax, 2.22, 0.65, 2.90, 0.50)
+    arrow(ax, 5.02, 1.70, 5.32, 1.36)
+    arrow(ax, 5.02, 0.55, 5.32, 0.94)
+    arrow(ax, 7.44, 1.50, 8.10, 2.70)
+    arrow(ax, 8.10, 3.05, 7.24, 3.32, col="#b34d00", ls="--")
+    ax.text(7.68, 3.35, "revoke\nreport", ha="center", va="bottom", fontsize=6.6, color="#b34d00",
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+    arrow(ax, 7.44, 1.00, 8.10, 1.02)
+    arrow(ax, 9.20, 2.25, 9.20, 1.66)
+    save_fig(fig, "figure0_architecture", "End-to-end system architecture and workflow: vehicles interact over 802.11p; the CA manages certificates and revocation "
+             "only; the RSU/fog engine executes C1 VDF calibration with coarse profile tokens, C2 link-quality-normalised forwarding monitoring, and dual-head detection.", 0)
+
     # Figure 1: processing pipeline at the fog node (D16.3: no internal step codes, symbols as in the text)
     fig, ax = plt.subplots(figsize=(10, 3.7)); ax.set_xlim(0, 10); ax.set_ylim(-0.25, 3.45); ax.axis("off")
     L, M, R_ = "#dbe9fa", "#fde3d4", "#d5f3ec"

@@ -27,6 +27,14 @@ detector, and a deep-Q-network next-hop selector), this paper makes two technica
 \item \textbf{Evaluation and reproducibility.} We evaluate across 344 simulated runs (OMNeT++/Veins/SUMO: 42 training/validation, 7 clean reference, and 295 held-out test/sweep runs), with re-implemented baselines on the same data, validation-only threshold selection, seed-clustered bootstrap intervals, exact 95\,\% upper bounds for zero-FPR cells, and negative/null results (including the GBDT comparison, redundant features, Mix-0 cross-fleet FPR, and routing training variance). Every table and figure is regenerated from the stored per-run results by one script.
 \end{enumerate}
 
+Fig.~\ref{fig:arch} summarises the overall architecture and data flow across vehicles, the certification authority (CA), the RSU/fog detection engine (C1 and C2), and routing.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure0_architecture}
+\caption{End-to-end system architecture and workflow: vehicles exchange beacons, VDF puzzles, and relayed packets over IEEE 802.11p; the CA holds the certificate-to-pseudonym mapping solely for revocation upon blacklisting; the RSU/fog node runs C1 hardware-calibrated VDF scoring (via coarse blind-signed profile tokens and two-sided sandbagging checks), C2 link-quality-normalised forwarding monitoring, and joint CNN-LSTM detection driving trust, CA revocation, and trace-evaluated DQN next-hop selection.}\label{fig:arch}
+\end{figure}
+
 The two contributions are complementary: in an ablation on ten unseen seeds, C1 raises the identity-level F1 of the
 base system from 0.573 to 0.795, C2 to 0.740, and both together to 0.818 (0.867 with 1\,s CA revocation across
 pseudonyms), beating either contribution alone in all ten seeds. For trace-driven next-hop evaluation, averaging over multiple DQN
