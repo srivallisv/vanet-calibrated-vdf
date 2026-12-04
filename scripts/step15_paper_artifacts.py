@@ -119,7 +119,7 @@ def save_table(df, name, caption, number=None, code_cols=()):
     env = "sidewaystable" if wide else "table"
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
         compact_seed = (name == "table15_seedboot")
-        pos = "" if wide else "[H]"
+        pos = "" if wide else "[!htbp]"
         f.write(f"\\begin{{{env}}}{pos}\n\\centering\n\\caption{{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
         if compact_seed:

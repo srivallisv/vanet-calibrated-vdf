@@ -28,13 +28,12 @@ under a two-sided symmetric check, an attacker matching its declared class to it
 \input{tables/table4_E1}
 \input{tables/table16_cls_spoofing}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure4_E1_fpr_by_class}
 \caption{E1: false-positive rate of the VDF score (threshold 0.5) by device class and method for three fleet mixes
 (mean and 95\,\% CI over 10 seeds). Mix-0 has only class-H devices.}\label{fig:e1}
 \end{figure}
-\FloatBarrier
 
 \subsection{Token anonymity across 344 runs}\label{sec:res-token}
 Measuring token sharing across all 344 runs confirms that coarse profile tokens substantially reduce profile-based
@@ -84,26 +83,25 @@ sequential trust are needed alongside $\hat{p}_j$.
 \input{tables/table5_E2}
 \input{tables/table17_lq_strat}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure11_cls_lq}
 \caption{Additional robustness checks: (a) declared-class VDF spoofing across fleets (campaign B, S1, 10 seeds per fleet; Table~\ref{tab:table16_cls_spoofing}) and (b) honest 30\,s forwarding-monitor false-alarm rates vs vehicle density $N$ on held-out campaign-A test and campaign-D runs (Table~\ref{tab:table17_lq_strat}).}\label{fig:cls_lq}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure5_E2}
 \caption{E2: identity-level F1 of the four black-hole detectors against drop probability $p$ and attacker ratio
 $\rho$ (mean and 95\,\% CI over 5 seeds).}\label{fig:e2}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure10_lq_validation}
 \caption{Validation of link-quality normalisation on held-out runs (campaign A, seeds 8--10): (a) observed forwarding
 of honest relays vs $FR_{\exp}(LQ)$ fitted on attack-free runs; (b) share of 30\,s windows with $\hat{p}_j>0.5$.}\label{fig:lqval}
 \end{figure}
-\FloatBarrier
 
 \subsection{E3: next-hop selection under attack}\label{sec:res-e3}
 Table~\ref{tab:table6_E3} and Fig.~\ref{fig:e3} evaluate trace-driven next-hop selection on the campaign-C grid. The
@@ -115,7 +113,7 @@ PDR points against R3 ($p=0.050$); Section~\ref{sec:res-e7} separates risk-weigh
 
 \input{tables/table6_E3}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure6_E3}
 \caption{E3: delivery ratio and black-hole drops under attack against attacker ratio and density (mean and 95\,\% CI;
@@ -149,13 +147,12 @@ pseudonyms of that physical attacker within delay $D_{\mathrm{rev}}=1$\,s lifts 
 \input{tables/table7_E4}
 \input{tables/table14_revocation}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure8_E4}
 \caption{E4 ablation: identity-level F1 of V0--V3 and drop-one variants, and delivery ratio (mean and 95\,\% CI over
 10 seeds).}\label{fig:e4}
 \end{figure}
-\FloatBarrier
 
 \subsection{E5: communication/fog overhead and real-CPU VDF benchmark}\label{sec:res-e5}\label{sec:res-hw}
 Each 6-puzzle calibration transfers 12 messages and 4,128 application bytes (6$\times$80\,B challenges plus
@@ -180,13 +177,12 @@ performance/efficiency cores and shared cache/power limits.
 \input{tables/table9_E5_calibration}
 \input{tables/table13_vdf_benchmark}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figure7_E5}
 \caption{E5: calibration airtime and share of MAC frames against density ($m_{\mathrm{cal}}=6$, mean and 95\,\% CI over
 10 seeds).}\label{fig:e5}
 \end{figure}
-\FloatBarrier
 
 \subsection{E6: calibration robustness and constant-slowdown sandbagging}\label{sec:res-e6}
 Table~\ref{tab:table8_E6} and Fig.~\ref{fig:e6} stress-test C1 across seeds 11--15. Increasing device noise $\sigma_L$
@@ -202,13 +198,12 @@ at $\sigma_L=0.20$ inflates honest FPR to 23.9\,\%, whereas leave-one-seed-out (
 
 \input{tables/table8_E6}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figure9_E6}
 \caption{E6: Sybil detection F1 against device noise, calibration length and constant sandbagging, without and with
 the two-sided VDF check (mean and 95\,\% CI over 5 seeds).}\label{fig:e6}
 \end{figure}
-\FloatBarrier
 
 \subsection{E7: risk-weight tuning and seed-clustered statistics}\label{sec:res-e7}
 E7 trains every router across three training seeds (42--44) per grid setting and averages test runs across those three
