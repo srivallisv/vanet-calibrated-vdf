@@ -25,7 +25,7 @@ by 4--6 AUC points due to calibration regression and token quantisation noise. C
 (mean and 95\,\% CI over 10 seeds). Mix-0 has only class-H devices.}\label{fig:e1}
 \end{figure}
 
-At the full-pipeline level, CAL lifts Sybil F1 from 0.692 to 0.800 in Mix-1 and from 0.702 to 0.837 in Mix-2, while
+At the full-pipeline level (applying the campaign-A detector trained on seeds 1--7 across fleet mixes, whereas VDF scores use no ML training and E4 uses held-out seeds 8--10, 16--22), CAL lifts Sybil F1 from 0.692 to 0.800 in Mix-1 and from 0.702 to 0.837 in Mix-2, while
 halving honest FPR (17.1\,\% to 8.0\,\% and 13.7\,\% to 5.3\,\%) across all ten seeds; in all-class-H Mix-0, FPR drops
 from 37.1\,\% to 19.1\,\% (Section~\ref{sec:discussion}). Table~\ref{tab:table16_cls_spoofing} and Fig.~\ref{fig:cls_lq}a further verify why
 empirical calibration cannot be replaced by self-declared hardware classes (\texttt{CLS}): under a one-sided slow
@@ -63,7 +63,7 @@ CI $[-0.010, -0.001]$, 0/3 seeds), and trails slightly overall (0.811 vs 0.815/0
 Table~\ref{tab:table5_E2} and Fig.~\ref{fig:e2} report black-hole detection on campaign C (160 runs across unseen seeds
 11--15). The proposed detector (D4) reaches identity F1 0.785 at 4.7\,\% FPR, vs 0.567 for a fixed 0.5 threshold on
 $\mathrm{BH}_j$ (22.0\,\% FPR), 0.703 for Layer 1 alone and 0.708 for the 23-input CNN-LSTM without C2 features; D4
-beats them in 136, 124 and 117 of 160 runs (Holm $p<10^{-4}$). Single-identity black holes (S2) are largely missed by
+beats them in 136, 124 and 117 of 160 runs (exploratory per-run Holm $p<10^{-4}$ across 5 mobility seeds; seed-clustered bootstrap in Table~\ref{tab:table15_seedboot} confirms D4 beats D1--D3 in all 5/5 independent seeds). Single-identity black holes (S2) are largely missed by
 non-forwarding models ($\mathrm{F1}\le 0.08$), whereas D4 reaches F1 0.793 ($p=1.0$), 0.686 ($p=0.7$) and 0.477
 ($p=0.5$). Low-rate gray holes ($p=0.3$) remain difficult (0.232 vs 0.340 for fixed $\mathrm{BH}_j$) because a 30\,\%
 drop rate overlaps with benign weak-link losses.
@@ -123,7 +123,7 @@ PDR points against R3 ($p=0.050$); Section~\ref{sec:res-e7} separates risk-weigh
 \end{figure}
 
 \subsection{E4: ablation and CA pseudonym revocation}\label{sec:res-e4}\label{sec:res-rev}
-Table~\ref{tab:table7_E4} and Fig.~\ref{fig:e4} isolate C1 and C2 across ten unseen test seeds (8--10, 16--22). Base
+Table~\ref{tab:table7_E4} and Fig.~\ref{fig:e4} isolate C1 and C2 across ten held-out test seeds (8--10 plus seven fresh seeds 16--22). Base
 system V0 reaches F1 0.573; adding C1 (V1) lifts F1 to 0.795, adding C2 alone (V2) to 0.740, and both together (V3) to
 0.818, beating V0, V1 and V2 in all ten seeds (Holm $p=0.016$). C1 slashes honest class-L FPR from 20.2\,\% (V0) to
 0.3\,\% (V1) and 7.1\,\% (V3). Note that V0 and V1 lack a dedicated black-hole output (\texttt{Window PR-AUC BH} is
@@ -132,10 +132,10 @@ S3) caught incidentally by Sybil trust, whereas adding C2 (V2/V3) enables standa
 black-hole TPR to 0.772--0.773. Removing the black-hole
 gate costs 2.2 F1 points in all ten seeds (Holm $p=0.016$), whereas dropping burst ratio, delay deviation, confidence
 weight or $P_B$ in trust shifts F1 by at most 0.002 ($p=1.000$): these signals are redundant given the remaining C2
-inputs and we report them as such. Retraining the detector without the three coordinate features
-(\texttt{claimed\_\allowbreak x}, \texttt{claimed\_\allowbreak y}, \texttt{dist\_\allowbreak to\_\allowbreak rsu}; 26 inputs) achieves 0.816 malicious F1 across the ten
+inputs and we report them as such. Retraining the detector without the three absolute coordinate features
+(\texttt{claimed\_\allowbreak x}, \texttt{claimed\_\allowbreak y}, \texttt{dist\_\allowbreak to\_\allowbreak rsu}; 26 inputs, retaining relative motion and neighbour-count features) achieves 0.816 malicious F1 across the ten
 test seeds (FPR 7.7\,\%, Sybil PR-AUC 0.925, BH PR-AUC 0.820) vs 0.818 for V3 (difference 0.0025, Wilcoxon $p=0.129$),
-confirming that detection does not rely on memorising SUMO map coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
+confirming that detection does not depend on absolute SUMO coordinates. In routing, C1 improves delivery (0.281$\to$0.292 for R3; 0.250$\to$0.262 for R4),
 and the $\pm 1$ terminal reward is vital (0.108 without vs 0.267 with it).
 
 \input{tables/table7_E4}
@@ -164,8 +164,8 @@ Each 6-puzzle calibration transfers 12 messages and 4,128 application bytes (6$\
 backoff), radio transmission airtime is $6\times 416 + 6\times 1824 = \SI{13.44}{ms}$ per session, while sequential
 puzzle solving and round trips give a wall-clock session duration of \SI{0.274}{s} (\SI{0.39}{s} per vehicle over
 \SI{600}{s} at $N=300$ with 1.28 sessions per vehicle). Across the $\sim$920 cumulative vehicles entering and exiting at
-$N=300$ ($\approx$1,175 sessions), total radio airtime sums to \SI{15.8}{s} over \SI{600}{s}, or 2.63\,\% of one
-channel's time (3.25\,\% of MAC frames; Table~\ref{tab:table9_E5_calibration}, Fig.~\ref{fig:e5}); regular VDF answers
+$N=300$ ($\approx$1,175 sessions), total radio airtime sums to \SI{15.8}{s} over \SI{600}{s}, or 2.63\,\% idealised
+transmission airtime excluding contention backoff and inter-frame spaces (3.25\,\% of MAC frames; Table~\ref{tab:table9_E5_calibration}, Fig.~\ref{fig:e5}); regular VDF answers
 consume a further 5.43\,\% upper bound without spatial reuse. At the fog node
 ($N=300$), the profile table uses 130\,KiB (921 entries) and forwarding counters use 312\,KiB. The CNN-LSTM takes
 \SI{2.16}{ms} per window on CPU and processes the busiest second (476 identities) in \SI{9.4}{ms} (106$\times$ real time).
