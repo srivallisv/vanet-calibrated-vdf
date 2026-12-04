@@ -31,6 +31,13 @@ clean/calibration reference runs (7 runs), and held-out test/sweep campaigns (29
 expected-forwarding fit $FR_{\exp}(LQ)$ uses solely the five attack-free S0 runs (seeds 1--5, 262,841 hops, completely
 disjoint from held-out test seeds 8--22 and campaign C--G seeds 11--15), and standard-scaler statistics come strictly
 from campaign-A training windows (seeds 1--7).
+Seeds 11--22 never appear in neural-network training, scaler fitting, or campaign-A threshold selection ($\tau_S$,
+$\tau_B$, $\theta$, $w_{\mathrm{risk}}$). In E6b (Section~\ref{sec:res-e6}), the fixed under-time threshold
+$q_{\mathrm{low}}=0.67$ is chosen strictly on honest identities of the campaign-A validation split. When testing
+noise-matched recalibration of $q_{\mathrm{low}}$ in campaigns E--G (seeds 11--15), each seed $s \in \{11,\dots,15\}$
+is evaluated using a threshold selected strictly via \emph{leave-one-seed-out (LOSO) cross-fitting} over the honest
+identities of the remaining four seeds $\{11,\dots,15\}\setminus\{s\}$ within that setting; no attacker labels and no
+target evaluation-seed data ever influence the threshold applied to seed $s$.
 
 \begin{table}[H]
 \centering
@@ -57,14 +64,6 @@ Total unique runs & 1--22 & Sum of unique datasets in manifest & \textbf{344} & 
 \end{tabular}
 \end{adjustbox}
 \end{table}
-
-Seeds 11--22 never appear in neural-network training, scaler fitting, or campaign-A threshold selection ($\tau_S$,
-$\tau_B$, $\theta$, $w_{\mathrm{risk}}$). In E6b (Section~\ref{sec:res-e6}), the fixed under-time threshold
-$q_{\mathrm{low}}=0.67$ is chosen strictly on honest identities of the campaign-A validation split. When testing
-noise-matched recalibration of $q_{\mathrm{low}}$ in campaigns E--G (seeds 11--15), each seed $s \in \{11,\dots,15\}$
-is evaluated using a threshold selected strictly via \emph{leave-one-seed-out (LOSO) cross-fitting} over the honest
-identities of the remaining four seeds $\{11,\dots,15\}\setminus\{s\}$ within that setting; no attacker labels and no
-target evaluation-seed data ever influence the threshold applied to seed $s$.
 
 \subsection{Trace-driven next-hop evaluation}
 Next-hop selection (E3, E4, E7) is assessed by \emph{trace-driven next-hop evaluation} rather than live packet-level OMNeT++ routing integration: for

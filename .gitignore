@@ -49,4 +49,6 @@ Thumbs.db
 .vscode/
 .idea/
 results/.mpl/
+results/.keras/
+trips.trips.xml
 

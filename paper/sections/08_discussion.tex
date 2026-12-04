@@ -26,7 +26,7 @@ as confirmed by the LOSO recalibration experiment.
 \paragraph{Black holes, next-hop selection, and conditional privacy}
 Low-rate gray holes ($p=0.3$) overlap with benign weak-link packet losses ($\hat{p}_j > 0.5$ in 10.5\,\% of honest 30\,s
 windows vs 26.5\,\% for $p=0.3$), making single-node watchdog inference noisy. In trace-driven next-hop evaluation, E7 shows that C2's black-hole risk penalty trades delivery for reduced exposure (e.g., $w=0.2$ cuts drops by 11\,\% on E4 at a 0.9-point
-PDR cost relative to R3, whereas $w^*=0.0$ maximises PDR at 0.278--0.286) because R3 already sees each candidate's
+PDR cost relative to R3---or 3.1 points vs R4 at $w^*=0.0$---whereas $w^*=0.0$ maximises PDR at 0.278--0.286) because R3 already sees each candidate's
 observed forwarding ratio in its state and avoiding weak or suspected relays in sparse regions forces weaker multi-hop
 links. Training variance across DQN seeds can span 2--3 PDR points, so multi-seed averaging is essential. Finally, our
 coarse blind-signed profile token reduces pseudonym linkability at the fog node via token sharing (median anonymity set
@@ -43,5 +43,5 @@ so safety-critical deployments would pair trust blacklisting with higher precisi
 or safety-beacon exemption. Cryptographically, coarse bucket sharing prevents direct profile-based linkage at the fog
 node rather than offering a formal security proof against timing-trace, trajectory, spatiotemporal continuity linkage, or
 colluding vehicles sharing credentials across devices. Attack variants and system extensions not evaluated here (on-off or bursty black-hole schedules, selective safety-message dropping, colluding
-black holes, premature pseudonym rotation before trust falls below $\theta$, non-linear multi-core scaling across embedded OBUs beyond the two x86 hosts, a second road topology such as highway mobility, wider/adaptive sandbagging strategies, formal anonymous
+black holes, fabricated non-forwarding reports from malicious senders (mitigated operationally by reporter trust weighting and multi-sender corroboration), premature pseudonym rotation before trust falls below $\theta$, non-linear multi-core scaling across embedded OBUs beyond the two x86 hosts, a second road topology such as highway mobility, wider/adaptive sandbagging strategies, formal anonymous
 credential protocols, and physical OBU testbed deployment) remain important directions for future work.

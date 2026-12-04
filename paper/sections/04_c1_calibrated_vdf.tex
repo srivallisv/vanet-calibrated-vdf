@@ -87,8 +87,10 @@ where $\hat T_{a,j} = a_vT_j + r_v$. When $m_{\mathrm{cal}}=2$, $m_{\mathrm{cal}
 is substituted. Fitting $r_v$ alongside $a_v$ prevents fixed per-vehicle round-trip latency from biasing the solving slope
 upward, while clipping $r_v \in [0, \SI{0.5}{s}]$ filters corrupted sessions. Substituting the fleet constant $r_{\mathrm{ref}}$
 in the token avoids leaking per-vehicle RTT differences; across all 30 campaign-B runs, $|r_v - r_{\mathrm{ref}}|$ has
-median \SI{1.49}{ms} (90th percentile \SI{5.17}{ms}), under 5\,\% of a single puzzle evaluation and absorbed by the
-tolerance margin $\delta_i \ge 0.05$. For $m_{\mathrm{cal}} \in \{2,4\}$, small sample size increases slope and spread
+median \SI{1.49}{ms} (90th percentile \SI{5.17}{ms}), which is under 5\,\% of a puzzle evaluation at mid-to-high
+difficulty ($T \ge 15{,}000$ on class~H, or on slower M/L devices) and reaches at most 28.5\,\% at the minimum
+class-H puzzle ($T=2{,}500$, \SI{18.16}{ms}), where the tolerance margin $\delta_i \ge 0.05$ combined with the
+calibrated spread absorbs typical variation. For $m_{\mathrm{cal}} \in \{2,4\}$, small sample size increases slope and spread
 variance; the wide $\{1000,4000\}$ lever reduces OLS variance, MAD pruning guards against network spikes, and
 substituting $\sigma_{\mathrm{fleet}}$ prevents zero-degree-of-freedom collapse.
 
@@ -112,7 +114,7 @@ its active pseudonym without revealing $\mathrm{cert}_v$, so the fog node observ
 \tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v}, t_{\mathrm{exp}})$ shared across dozens of vehicles
 (Section~\ref{sec:res-token}), while the CA retains the certificate-to-pseudonym mapping solely for blacklisting
 revocation. In simulation we evaluate this privacy-enhancing coarse-token prototype directly via the statistical anonymity of the shared tuple; production deployment
-replaces it with a formal bucket-keyed anonymous credential (e.g.\ BSS+/Camenisch--Lysyanskaya or blind
+replaces it with a formal bucket-keyed anonymous credential (e.g.\ BBS+/Camenisch--Lysyanskaya or blind
 bucket signature) to bind tokens against cross-device transfer, and colluding vehicles or trajectory/\allowbreak timing
 correlation remain out of scope.
 
@@ -127,7 +129,7 @@ correlation remain out of scope.
 1.\ Compute initial OLS slope $a_v$ and intercept $r_v$ (Eq.~\ref{eq:fit}); residuals $e_j = |T_{a,j} - (a_v T_j + r_v)|$. \\
 2.\ Remove outliers with $e_j > \max(\SI{5}{ms},\, 3\,\mathrm{MAD}(e))$; if $\ge 4$ points remain (for $m_{\mathrm{cal}} \ge 6$), refit $(a_v, r_v)$. \\
 3.\ If $m_{\mathrm{cal}} = 2$, set $\sigma_{\mathrm{rel},v} \leftarrow \sigma_{\mathrm{fleet}}$; else compute $\sigma_{\mathrm{rel},v}$ from Eq.~\ref{eq:fit} over retained points. \\
-4.\ Clip $r_v \leftarrow \mathrm{clip}(r_v, 0, \SI{0.5}{s})$. Valid iff $a_v > 0$, $\sigma_{\mathrm{rel},v} < 0.25$, and std$(e) < 0.5\,\bar{T}_a$; retry once on failure, else fall back to CLS. \\
+4.\ Clip $r_v \leftarrow \mathrm{clip}(r_v, 0, \SI{0.5}{s})$. Valid iff $a_v > 0$, $\sigma_{\mathrm{rel},v} < 0.25$, and std$(e) < 0.5\,\bar{T}_a$; retry once on transient channel failure, else fall back to a class-based prior (CLS) while retaining downstream Layer-1/CNN-LSTM monitoring. \\
 5.\ On recalibration: if $|a_v - a_{\mathrm{prev}}| / a_{\mathrm{prev}} > 0.50$, flag profile drift and retain $(a_{\mathrm{prev}}, \sigma_{\mathrm{prev}})$; else smooth $a_v \leftarrow 0.7a_{\mathrm{prev}} + 0.3a_v$. \\
 6.\ Quantise $(a_v, \sigma_{\mathrm{rel},v})$ via Eq.~\eqref{eq:token} with $r_{\mathrm{ref}}$ and blind-sign the coarse profile token $(\tilde{a}_v, r_{\mathrm{ref}}, \tilde{\sigma}_{\mathrm{rel},v})$. \\
 \bottomrule

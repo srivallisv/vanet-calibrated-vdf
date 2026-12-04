@@ -40,7 +40,7 @@ base system from 0.573 to 0.795, C2 to 0.740, and both together to 0.818 (0.867 
 pseudonyms), beating either contribution alone in all ten seeds. For trace-driven next-hop evaluation, averaging over multiple DQN
 training seeds shows that the validation-selected weight $w^*=0$ achieves PDR 0.278 vs 0.256 for the Sybil-only
 baseline on the ten E4 test seeds, whereas positive risk weighting ($w_{\mathrm{risk}}=0.2$) cuts black-hole drops by
-11\,\% (0.141 vs 0.159) at a modest delivery cost (0.247 vs 0.256); larger differences seen with single trained models
+11\,\% relative to R3 (0.141 vs 0.159) at a 0.9-point PDR cost vs R3 (0.247 vs 0.256, or 3.1 points below R4 at $w^*=0$ [0.278, 0.169 drops]); larger differences seen with single trained models
 lie within DQN training variance.
 
 The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:model}

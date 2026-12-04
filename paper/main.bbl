@@ -200,7 +200,7 @@
 \newblock \bibinfo{title}{Efficient verifiable delay functions}, in:
   \bibinfo{booktitle}{Advances in Cryptology -- EUROCRYPT 2019}, pp.
   \bibinfo{pages}{379--407}.
-\newblock \DOIprefix\doi{10.1007/978-3-030-17659-5_13}.
+\newblock \DOIprefix\doi{10.1007/978-3-030-17659-4_13}.
 %Type = Inproceedings
 \bibitem[{Yao et~al.(2017)Yao, Xiao, Wu, Liu, Yu, Zhang and
   Zhou}]{yao2017voiceprint}

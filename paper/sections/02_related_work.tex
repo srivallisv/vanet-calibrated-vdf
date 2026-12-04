@@ -6,9 +6,9 @@ the number of trajectories one vehicle can obtain with a proof-of-work puzzle, a
 overlap. \citet{rajendra2024vdf} use chains of VDF evaluations, signed by RSUs and neighbouring vehicles, as
 tamper-resistant trajectories. Closest to our work, \citet{hadri2026vdf} verify repeated-squaring RSA VDF
 challenge-response exchanges at fog nodes in a hierarchical fog-cloud architecture, combine them with spatiotemporal
-suspicion scores and a machine-learning classifier, and adjust difficulty by declared hardware class (adapting when
-answers return faster than expected). Beyond \citet{hadri2026vdf}, our work differs in four respects: (i) instead of
-trusting a declared device class, which we show an attacker can spoof, we measure each vehicle's empirical solving
+suspicion scores and a machine-learning classifier, and scale difficulty by hardware class with adaptive
+adjustments on fast responses. Beyond \citet{hadri2026vdf}, our work differs in four respects: (i) whereas trusting an
+unverified declared device class (evaluated as baseline CLS) can be defeated by class spoofing, we measure each vehicle's empirical solving
 speed and issue a coarse profile token so the fog node need not map pseudonyms to certificates; (ii) we
 explicitly model and test calibration sandbagging with a two-sided timing check; (iii) we pair calibrated VDF evidence
 with forwarding-monitor features for joint Sybil and black-hole/gray-hole detection and next-hop selection; and (iv) we
@@ -47,7 +47,8 @@ and (iv) compares against re-implemented baselines under one validation-tuned pr
 \begin{table}[H]
 \centering
 \caption{Comparison with related work (Y = yes, P = partly, -- = no, n/a = not applicable, n.s. = not stated). ``Fair re-impl.\ baselines'': all compared methods re-implemented and evaluated on the same data and protocol.}\label{tab:related}
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccc}
 \toprule
@@ -55,7 +56,7 @@ Work & Sybil & Resource test & Per-device cal. & Sandbagging & BH/GH & Next-hop 
 \midrule
 \citet{baza2019pow} & Y & PoW & -- & -- & -- & -- & -- \\
 \citet{rajendra2024vdf} & Y & VDF & -- & -- & -- & -- & n.s. \\
-\citet{hadri2026vdf} & Y & VDF & P (declared classes) & -- & -- & -- & P \\
+\citet{hadri2026vdf} & Y & VDF & P (adaptive/class) & -- & -- & -- & P \\
 \citet{khan2026robust} (preprint) & Y & -- & n/a & n/a & -- & -- & P \\
 \citet{yao2017voiceprint} & Y & -- & n/a & n/a & -- & -- & -- \\
 \citet{youness2025vemisnet} & Y & -- & n/a & n/a & -- & -- & -- \\
