@@ -29,7 +29,7 @@ detector, and a deep-Q-network next-hop selector), this paper makes two technica
 
 Fig.~\ref{fig:arch} summarises the overall architecture and data flow across vehicles, the certification authority (CA), the RSU/fog detection engine (C1 and C2), and routing.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figure0_architecture}
 \caption{End-to-end system architecture and workflow: vehicles exchange beacons, VDF puzzles, and relayed packets over IEEE 802.11p; the CA holds the certificate-to-pseudonym mapping solely for revocation upon blacklisting; the RSU/fog node runs C1 hardware-calibrated VDF scoring (via coarse blind-signed profile tokens and two-sided sandbagging checks), C2 link-quality-normalised forwarding monitoring, and joint CNN-LSTM detection driving trust, CA revocation, and trace-evaluated DQN next-hop selection.}\label{fig:arch}

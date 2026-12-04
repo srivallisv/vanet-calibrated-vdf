@@ -118,18 +118,18 @@ def save_table(df, name, caption, number=None, code_cols=()):
     wide = len(df.columns) >= 8                      # wide tables go on a landscape page instead of being shrunk
     env = "sidewaystable" if wide else "table"
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
-        tall = len(df) >= 25
-        pos = "" if wide else ("[!htbp]" if tall else "[tbp]")
+        compact_seed = (name == "table15_seedboot")
+        pos = "" if wide else "[H]"
         f.write(f"\\begin{{{env}}}{pos}\n\\centering\n\\caption{{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
-        if tall:
+        if compact_seed:
             spec = "l" * len(df.columns)
             style = "\\scriptsize\n\\setlength{\\tabcolsep}{4pt}\n\\renewcommand{\\arraystretch}{0.88}\n"
         else:
             nlong = sum(longest[c] > 45 for c in df.columns)
             long_total = 0.36 if len(df.columns) >= 5 else 0.50
             spec = "".join(f"p{{{long_total / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
-            style = "\\footnotesize\n"
+            style = "\\footnotesize\n\\renewcommand{\\arraystretch}{0.92}\n" if len(df) >= 20 else "\\footnotesize\n"
         f.write(style + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
             f.write(" & ".join(f"\\texttt{{{tex(v, False)}}}" if c in code_cols else tex(v) for c, v in zip(df.columns, row)) + " \\\\\n")
