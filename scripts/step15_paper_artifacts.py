@@ -13,7 +13,7 @@ categorical colours in a fixed order with distinct markers/hatches as secondary 
 Table 1 (comparison with related work) is written with the paper text (it needs the verified literature), not here.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, re, sys
 from pathlib import Path
 
 ap = argparse.ArgumentParser(); ap.add_argument("--boot", type=int, default=1000)
@@ -115,24 +115,48 @@ def tex(x, math=True):
 
 def save_table(df, name, caption, number=None, code_cols=()):
     df.to_csv(TAB / f"{name}.csv", index=False)
-    wide = len(df.columns) >= 8                      # wide tables go on a landscape page instead of being shrunk
+    wide = name in ("table10b_baselines_wilcoxon", "table11b_E7_wilcoxon")
     env = "sidewaystable" if wide else "table"
+    def wrap_hdr(h):
+        if len(df.columns) < 8 or len(h) <= 10 or " " not in h:
+            return tex(h)
+        mid = len(h) // 2
+        splits = [i for i, ch in enumerate(h) if ch == " "]
+        idx = min(splits, key=lambda i: abs(i - mid))
+        return f"\\makecell[l]{{{tex(h[:idx])}\\\\[-1pt]{tex(h[idx + 1:])}}}"
+    def fmt_cell(c, v):
+        if c in code_cols:
+            return f"\\texttt{{{tex(v, False)}}}"
+        s = tex(v)
+        if len(df.columns) >= 9 and not wide:
+            m = re.match(r"^([-+]?\d+\.\d+)\s+(\[[^\]]+\])$", s)
+            if m:
+                return f"\\makecell[l]{{{m.group(1)}\\\\[-1.5pt]{{\\tiny {m.group(2)}}}}}"
+            m2 = re.match(r"^([-+]?\d+\.\d+,\s*p=[\d.]+)$", s)
+            if m2 and "," in s:
+                a, b = [x.strip() for x in s.split(",", 1)]
+                return f"\\makecell[l]{{{a}\\\\[-1.5pt]{{\\tiny {b}}}}}"
+        return s
     with open(TAB / f"{name}.tex", "w", encoding="utf-8") as f:     # plain LaTeX (booktabs), no jinja2 dependency
         compact_seed = (name == "table15_seedboot")
-        pos = "" if wide else "[!htbp]"
+        many_cols = len(df.columns) >= 8 and not wide
+        pos = "" if wide else "[H]"
         f.write(f"\\begin{{{env}}}{pos}\n\\centering\n\\caption{{" + tex(caption) + "}\n\\label{tab:" + name + "}\n")
         longest = {c: max([len(str(c))] + [len(str(v)) for v in df[c]]) for c in df.columns}
         if compact_seed:
             spec = "l" * len(df.columns)
             style = "\\scriptsize\n\\setlength{\\tabcolsep}{4pt}\n\\renewcommand{\\arraystretch}{0.88}\n"
+        elif many_cols:
+            spec = "l" * len(df.columns)
+            style = "\\scriptsize\n\\setlength{\\tabcolsep}{3pt}\n\\renewcommand{\\arraystretch}{1.02}\n"
         else:
             nlong = sum(longest[c] > 45 for c in df.columns)
             long_total = 0.36 if len(df.columns) >= 5 else 0.50
             spec = "".join(f"p{{{long_total / max(nlong, 1):.2f}\\linewidth}}" if longest[c] > 45 else "l" for c in df.columns)
             style = "\\footnotesize\n\\renewcommand{\\arraystretch}{0.92}\n" if len(df) >= 20 else "\\footnotesize\n"
-        f.write(style + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(tex(c) for c in df.columns) + " \\\\\n\\midrule\n")
+        f.write(style + "\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tabular}{" + spec + "}\n\\toprule\n" + " & ".join(wrap_hdr(c) for c in df.columns) + " \\\\\n\\midrule\n")
         for row in df.itertuples(index=False):
-            f.write(" & ".join(f"\\texttt{{{tex(v, False)}}}" if c in code_cols else tex(v) for c, v in zip(df.columns, row)) + " \\\\\n")
+            f.write(" & ".join(fmt_cell(c, v) for c, v in zip(df.columns, row)) + " \\\\\n")
         f.write(f"\\bottomrule\n\\end{{tabular}}\n\\end{{adjustbox}}\n\\end{{{env}}}\n")
     MANIFEST.append(("Table", number, name, caption))
 

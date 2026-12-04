@@ -2,13 +2,13 @@
 
 Fig.~\ref{fig:pipeline} shows the complete pipeline at the fog node, and Table~\ref{tab:nomenclature} summarises the main symbols. The calibrated VDF score of Section~\ref{sec:c1} enters a Layer-1 suspicion score; a forwarding monitor adds black-hole evidence; a two-part gate selects identities for a CNN-LSTM with two outputs; its outputs drive an identity trust value, a blacklist (triggering CA certificate revocation across pseudonyms) and trace-driven next-hop selection.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figure1_pipeline}
+\includegraphics[width=0.92\linewidth]{figure1_pipeline}
 \caption{The pipeline: calibrated VDF token evidence (C1) and the forwarding monitor (C2) feed the Layer-1 gate and the CNN-LSTM; its outputs drive the trust blacklist (with CA revocation) and the risk-aware DQN next-hop selector.}\label{fig:pipeline}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \caption{Nomenclature of key variables used across C1 and C2.}\label{tab:nomenclature}
 \footnotesize
