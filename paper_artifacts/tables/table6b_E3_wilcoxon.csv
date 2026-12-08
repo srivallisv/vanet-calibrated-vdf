@@ -1,8 +1,0 @@
-Comparison,Median PDR diff (per run),R4 higher,R4 lower,n runs,p,p (Holm)
-R4 vs R1 greedy,0.227,60,0,60,0.0,0.0
-R4 vs R1b progress-LQ,0.086,57,2,60,0.0,0.0
-R4 vs R2 trust-greedy,0.198,60,0,60,0.0,0.0
-R4 vs R2b trust+progress-LQ,0.081,55,4,60,0.0,0.0
-R4 vs R3 DQN (Sybil-only),-0.002,20,33,60,0.0503,0.0503
-R4 vs R3 DQN + blacklist,-0.017,11,45,60,0.0,0.0
-R4 vs R5 Liu et al. 2023,0.189,60,0,60,0.0,0.0
